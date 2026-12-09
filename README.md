@@ -37,3 +37,9 @@ LD_LIBRARY_PATH=/workspace/tmp/deblibs/root/usr/lib/x86_64-linux-gnu python3 qa/
 LD_LIBRARY_PATH=... python3 qa/netcheck.py
 → 총 요청 1(문서 1건) · 외부 요청 0 · localStorage 0 / sessionStorage 0 / cookie ''
 ```
+
+## 배포
+
+- **라이브**: `https://ansimlog.kr/` · `https://www.ansimlog.kr/` (Vercel 프로젝트 `ansimlog`, Git 연결 `aihp777/ansimlog` main 브랜치)
+- DNS: 가비아 외부 DNS — `A @ 216.198.79.1`, `CNAME www 320bea0445fc188e.vercel-dns-017.com.` (TTL 600)
+- `main`에 푸시하면 프로덕션 자동 배포.

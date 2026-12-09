@@ -1,3 +1,5 @@
 __pycache__/
 qa/*.png
 qa/*.pdf
+
+DEPLOY.md
