@@ -9,7 +9,7 @@
  5) 보호자 확인 게이트, [ ] 빈칸 경고, 익명 ○○ 기본값, 금지 표현 0건
  6) 모바일 390/320 가로 넘침 0 · 터치 44px · 콘솔 에러 0 · 외부 요청 0 · 저장소 0
 """
-import asyncio, json, re, pathlib
+import asyncio, json, re, pathlib, hashlib, zlib, struct
 from playwright.async_api import async_playwright
 
 BASE = pathlib.Path('/workspace/work/ansimlog-site')
@@ -271,7 +271,7 @@ async def main():
         dl3 = await d3.value
         f3 = DL / 'ansimlog-backup.json'; await dl3.save_as(str(f3))
         j3 = json.loads(f3.read_text(encoding='utf-8'))
-        chk("백업: type·version2", j3.get('type') == 'ansimlog-backup' and j3.get('version') == 2, j3.get('version'))
+        chk("백업: type·version3", j3.get('type') == 'ansimlog-backup' and j3.get('version') == 3, j3.get('version'))
         chk("백업: mode 필드(스토킹)", j3.get('mode') == 'stalking', j3.get('mode'))
         chk("백업: 체크 상태", j3.get('checks') == {'c4':True,'c1':True}, j3.get('checks'))
         chk("백업: 증거·사건·이름", len(j3.get('evidence',{})) == 1 and len(j3.get('events',[])) == 2 and j3.get('name') == '김OO')
@@ -302,6 +302,145 @@ async def main():
         await pg.click('#btn-save-html'); await pg.wait_for_timeout(400)
         chk("빈 상태 → 저장 안내", '저장할 내용이 없습니다' in (await pg.inner_text('#toast')))
         chk("빈 상태 → 다운로드 없음", len(dls) == 0, dls)
+
+        # ── G2. 채증 자료 첨부(사진·영상) + SHA-256 지문 ────────────
+        chk("촬영 입력: image/* + capture=environment",
+            await pg.get_attribute('#f-cam','accept') == 'image/*' and await pg.get_attribute('#f-cam','capture') == 'environment',
+            [await pg.get_attribute('#f-cam','accept'), await pg.get_attribute('#f-cam','capture')])
+        chk("사진 선택 입력: image/* multiple·capture 없음",
+            await pg.get_attribute('#f-photo','accept') == 'image/*' and
+            await pg.evaluate("document.getElementById('f-photo').multiple") is True and
+            await pg.get_attribute('#f-photo','capture') is None)
+        chk("영상 입력: video/*", await pg.get_attribute('#f-video','accept') == 'video/*')
+        chk("첨부 버튼 3종 노출",
+            await pg.is_visible('#btn-cam') and await pg.is_visible('#btn-photo') and await pg.is_visible('#btn-video'))
+        attach_note = await pg.inner_text('#attach-note')
+        chk("첨부 안내 문구(요약표·백업·영상 원본)",
+            all(x in attach_note for x in ['요약표','백업','파일명·시각·용량','원본은 내 기기에 보관']),
+            attach_note)
+
+        def make_png(w, h, rgb):
+            raw = b''.join(b'\x00' + bytes(rgb) * w for _ in range(h))
+            def _ck(t, d):
+                return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+            return (b'\x89PNG\r\n\x1a\n' +
+                    _ck(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) +
+                    _ck(b'IDAT', zlib.compress(raw, 6)) + _ck(b'IEND', b''))
+        png_a = make_png(1600, 1200, (198, 40, 40))
+        png_b = make_png(900, 900, (40, 90, 198))
+        png_c = make_png(700, 500, (40, 160, 90))
+        hash_a = hashlib.sha256(png_a).hexdigest()
+        vid_bytes = bytes(range(256)) * 1200   # 307,200 bytes ≈ 300KB (가짜 mp4)
+
+        await pg.set_input_files('#f-photo', files=[
+            {"name":"카톡캡처-A.png","mimeType":"image/png","buffer":png_a},
+            {"name":"현장사진-B.png","mimeType":"image/png","buffer":png_b}])
+        await pg.wait_for_function("document.querySelectorAll('#attach-list .att').length === 2", timeout=15000)
+        chk("대기 첨부 목록 미리보기 2장", await pg.locator('#attach-list img').count() == 2)
+        await pg.set_input_files('#f-photo', files=[
+            {"name":"현장사진-C.png","mimeType":"image/png","buffer":png_c},
+            {"name":"현장사진-D.png","mimeType":"image/png","buffer":png_c},
+            {"name":"현장사진-E.png","mimeType":"image/png","buffer":png_c}])
+        await pg.wait_for_timeout(3500)
+        chk("사진 사건당 최대 4장 제한", await pg.locator('#attach-list .att').count() == 4,
+            await pg.locator('#attach-list .att').count())
+        chk("사진 초과 안내 토스트", '최대 4장' in (await pg.inner_text('#toast')), await pg.inner_text('#toast'))
+        await pg.locator('#attach-list .att-x').last.click()
+        await pg.wait_for_timeout(300)
+        chk("대기 첨부 × 제거", await pg.locator('#attach-list .att').count() == 3)
+
+        await pg.fill('#f-time','20:15')
+        await pg.fill('#f-place','아파트 복도')
+        await pg.fill('#f-memo','테스트: 사진 3장을 첨부한 사건입니다. (원본 지문 확인용)')
+        await pg.click('#btn-add'); await pg.wait_for_timeout(400)
+        chk("사진 첨부 사건 추가(1건)", '1건' in (await pg.inner_text('#tl-count')))
+        chk("추가 후 대기 첨부 초기화", await pg.locator('#attach-list .att').count() == 0)
+        chk("타임라인 사진 썸네일 3장", await pg.locator('.ev-photo').count() == 3)
+        dims = await pg.evaluate("[...document.querySelectorAll('.ev-photo img')].map(i=>[i.naturalWidth,i.naturalHeight])")
+        chk("사진 최대 1080px 압축", all(d[0] > 0 and d[1] > 0 and max(d) <= 1080 for d in dims), dims)
+        await pg.click('.ev-photo'); await pg.wait_for_timeout(300)
+        chk("썸네일 클릭 → 크게 보기", await pg.is_visible('#img-view') and
+            (await pg.get_attribute('#img-view-img','src') or '').startswith('data:image/jpeg'),
+            await pg.get_attribute('#img-view-img','src'))
+        chk("크게 보기 캡션에 증거 번호·SHA-256",
+            '[증거 1-1]' in (await pg.inner_text('#img-view-cap')) and 'SHA-256' in (await pg.inner_text('#img-view-cap')),
+            await pg.inner_text('#img-view-cap'))
+        await pg.click('#img-view-close'); await pg.wait_for_timeout(250)
+        chk("크게 보기 닫힘", await pg.is_hidden('#img-view'))
+
+        await pg.set_input_files('#f-video', files=[{"name":"현장영상-1.mp4","mimeType":"video/mp4","buffer":vid_bytes}])
+        await pg.wait_for_function("document.querySelectorAll('#attach-list .att-video video').length === 1", timeout=15000)
+        chk("영상 미리보기 video controls (blob URL)",
+            await pg.evaluate("(()=>{const v=document.querySelector('#attach-list video'); return !!v && v.controls && v.src.indexOf('blob:')===0;})()"))
+        for nm in ('현장영상-2.mp4','현장영상-3.mp4'):
+            await pg.set_input_files('#f-video', files=[{"name":nm,"mimeType":"video/mp4","buffer":vid_bytes}])
+            await pg.wait_for_timeout(600)
+        await pg.wait_for_timeout(700)
+        chk("영상 사건당 최대 2개 제한", await pg.locator('#attach-list .att-video').count() == 2,
+            await pg.locator('#attach-list .att-video').count())
+        chk("영상 초과 안내 토스트", '최대 2개' in (await pg.inner_text('#toast')), await pg.inner_text('#toast'))
+        await pg.fill('#f-time','21:05')
+        await pg.fill('#f-memo','테스트: 영상 2개를 첨부한 사건입니다. (원본 기기 보관)')
+        await pg.click('#btn-add'); await pg.wait_for_timeout(400)
+        chk("영상 첨부 사건 추가(2건)", '2건' in (await pg.inner_text('#tl-count')))
+        chk("타임라인 영상 2개(세션 미리보기)", await pg.locator('.ev-video video').count() == 2)
+        chk("영상 원본 기기 보관 안내", '원본 영상 기기 보관' in (await pg.inner_text('.ev-vmeta')))
+
+        dls.clear()
+        async with pg.expect_download() as dm1:
+            await pg.click('#btn-save-html')
+        f6 = DL / 'media-doc.html'; await (await dm1.value).save_as(str(f6))
+        h6 = f6.read_text(encoding='utf-8')
+        chk("요약표 파일: 사진 data URL 썸네일", h6.count('<img src="data:image/jpeg') >= 3,
+            h6.count('<img src="data:image/jpeg'))
+        chk("요약표 파일: 증거 일련번호 1-1~1-3·2-1~2-2",
+            all(x in h6 for x in ['[증거 1-1]','[증거 1-2]','[증거 1-3]','[증거 2-1]','[증거 2-2]']))
+        chk("요약표 파일: 원본 파일명 표기", '원본 파일명: 카톡캡처-A.png' in h6 and '현장영상-1.mp4' in h6)
+        chk("요약표 파일: 파일 일시 YYYY-MM-DD HH:MM:SS",
+            bool(re.search(r'파일 일시: \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}', h6)))
+        chk("요약표 파일: 원본 SHA-256 지문 일치", hash_a in h6 and 'SHA-256' in h6)
+        chk("요약표 파일: 영상 용량·재생길이 표기", '용량: 300KB' in h6 and '원본 영상 기기 보관' in h6)
+        chk("요약표: 원본 보관·EXIF·대조 안내",
+            'EXIF·원본 화질이 남아 있는 기기 내 원본 파일' in h6 and 'SHA-256으로 원본 동일성 대조 가능' in h6)
+        fp = await ctx.new_page()
+        await fp.goto(f6.as_uri(), wait_until='load'); await fp.wait_for_timeout(400)
+        chk("요약표 파일: 이미지 3장 오프라인 렌더",
+            await fp.evaluate("[...document.images].filter(i=>i.naturalWidth>0).length") >= 3)
+        await fp.screenshot(path=str(OUT/'17-media-doc-view.png'), full_page=True)
+        await fp.close()
+
+        async with pg.expect_download() as dm2:
+            await pg.click('#btn-save-json')
+        f7 = DL / 'media-backup.json'; await (await dm2.value).save_as(str(f7))
+        j7 = json.loads(f7.read_text(encoding='utf-8'))
+        chk("백업 버전 3", j7.get('version') == 3, j7.get('version'))
+        ev1, ev2 = j7['events'][0], j7['events'][1]
+        chk("백업: 사진 3장 dataUrl+메타",
+            len(ev1['photos']) == 3 and ev1['photos'][0]['dataUrl'].startswith('data:image/jpeg') and
+            ev1['photos'][0]['name'] == '카톡캡처-A.png' and ev1['photos'][0]['lastModified'] > 0)
+        chk("백업: 사진 원본 SHA-256 일치", ev1['photos'][0]['sha256'] == hash_a, ev1['photos'][0]['sha256'][:16])
+        chk("백업: 영상 메타(이름·용량·일시·해시)",
+            len(ev2['videos']) == 2 and ev2['videos'][0]['size'] == 307200 and
+            ev2['videos'][0]['lastModified'] > 0 and len(ev2['videos'][0]['sha256']) == 64)
+        chk("백업: 영상 바이너리 미포함", 'dataUrl' not in json.dumps(ev2['videos']))
+
+        async with pg.expect_download() as dm3:
+            await pg.click('#btn-save-txt')
+        f8 = DL / 'media-record.txt'; await (await dm3.value).save_as(str(f8))
+        t8 = f8.read_bytes().decode('utf-8-sig')
+        chk("텍스트: 첨부 사진 수·파일명·시각", '[첨부 사진 3장: 카톡캡처-A.png(' in t8)
+        chk("텍스트: 증거 일련번호·원본 SHA-256", '[증거 1-1]' in t8 and '[증거 2-2]' in t8 and hash_a in t8)
+        chk("텍스트: 영상 원본 기기 보관·용량", '[첨부 영상 2개' in t8 and '원본 영상 기기 보관' in t8 and '300KB' in t8)
+
+        await pg.click('#btn-reset'); await pg.wait_for_timeout(400)
+        chk("초기화 후 사진·영상 제거", await pg.locator('.ev-photo').count() == 0 and await pg.locator('.ev-video').count() == 0)
+        await pg.set_input_files('#f-import', files=[{"name":"media-backup.json","mimeType":"application/json","buffer":f7.read_bytes()}])
+        await pg.wait_for_timeout(900)
+        chk("백업 복원: 사진 3장 썸네일", await pg.locator('.ev-photo').count() == 3,
+            await pg.locator('.ev-photo').count())
+        chk("백업 복원: 영상 2개(원본 기기 보관, 재생 미리보기 없음)",
+            await pg.locator('.ev-video').count() == 2 and await pg.locator('.ev-video video').count() == 0)
+
 
         # ── H. 학교폭력 저장 플로우 ────────────────────
         await set_mode('school')

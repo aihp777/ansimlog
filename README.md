@@ -7,14 +7,14 @@
 
 | 파일 | 내용 |
 |---|---|
-| `index.html` | 단일 HTML(의존성 0). 자가점검·5분 타임라인·A4 PDF 인쇄·112 고정 바·제휴 상담 카드 + **내 기기에 파일 저장(.html 요약표 · .txt 기록 · .json 이어쓰기 백업/불러오기)** + 상단 퀵 내비·원터치 날짜 칩 + **정식 패키지(4,900원) 상품 안내·판매 조건 + 이용약관·환불정책·개인정보처리방침 모달** |
+| `index.html` | 단일 HTML(의존성 0). 자가점검·5분 타임라인·A4 PDF 인쇄·112 고정 바·제휴 상담 카드 + **내 기기에 파일 저장(.html 요약표 · .txt 기록 · .json 이어쓰기 백업/불러오기)** + **채증 자료 첨부(카메라 촬영 · 사진/캡처 · 영상, SHA-256 원본 지문)** + 상단 퀵 내비·원터치 날짜 칩 + **정식 패키지(4,900원) 상품 안내·판매 조건 + 이용약관·환불정책·개인정보처리방침 모달** |
 | `robots.txt` | 전체 허용 + `Sitemap: https://ansimlog.kr/sitemap.xml` |
 | `sitemap.xml` | `https://ansimlog.kr/` 1건 (lastmod 2026-12-09) |
-| `qa/verify.py` | Playwright 자동 검증 **194항목**(7개 카테고리 전환·카테고리별 체크/사례/증거·요약표·저장·복원·모바일·법적 문구) → `qa/qa-report.json` |
+| `qa/verify.py` | Playwright 자동 검증 **235항목**(7개 카테고리 전환·카테고리별 체크/사례/증거·요약표·저장·복원·첨부 사진/영상·SHA-256·모바일·법적 문구) → `qa/qa-report.json` |
 | `qa/netcheck.py` | 외부 요청 0건·localStorage/sessionStorage/cookie 미사용 확인 |
 | `qa/shots.py` | `ansimlog-*.png` 스크린샷 |
 | `qa/ansimlog-요약표-검수.pdf` | 인쇄 결과(PDF) |
-| `qa/verify-live.py` | 라이브 `https://ansimlog.kr/` 동일 194항목 검증 → `qa/live/` + 필수 스크린샷 2장 |
+| `qa/verify-live.py` | 라이브 `https://ansimlog.kr/` 동일 235항목 검증 → `qa/live/` + 필수 스크린샷 |
 | `qa/downloads/` | 검증 중 실제로 내려받은 .html/.txt/.json 파일 |
 
 ## 2026-12-09 추가 — 파일 저장·불러오기 + 사용성 개선
@@ -57,11 +57,34 @@
 
 유지한 것: 상단 112 고정 바, 변호사법 비수행 명시, 비저장·로컬 처리 고지, 공용 기기 안내, 현행 8 + 개정 5 유형 자가점검, 5분 타임라인, A4 PDF 인쇄, `https://www.wideguard.co.kr/consult` 연결(제휴 라벨), 경비업 허가 제2442호 표기.
 
+## 2026-12-09 추가 ④ — 채증 자료(카메라·사진·영상) 첨부 + 원본 SHA-256 지문
+
+사건 입력 폼에서 바로 촬영·캡처·영상을 붙여 **요약표와 백업에 증거 자료가 함께 남도록** 했습니다. 전부 브라우저 안에서만 처리됩니다.
+
+| 항목 | 내용 |
+|---|---|
+| `📷 바로 촬영` | `<input accept="image/*" capture="environment">` — 폰에서 후면 카메라 즉시 실행 |
+| `🖼 사진·캡처 선택` | `<input accept="image/*" multiple>`(capture 없음) — 카톡 캡처·갤러리 여러 장 선택 |
+| `🎥 영상 첨부` | `<input accept="video/*">` — 촬영본 또는 갤러리 영상 |
+| 대기 목록 | 입력 중 미리보기(썸네일·파일명·일시·용량)와 `×` 제거. 사건 추가 시 함께 저장되고 대기 목록은 초기화 |
+| 사진 처리 | 사건당 최대 **4장**(초과 시 토스트), `<canvas>`로 최대 변 **1080px**·JPEG **0.78** 압축 저장, 원본 파일명·`lastModified`·원본 용량·원본 해상도 보존 |
+| 원본 지문 | 리사이즈 **직전 원본 File 바이트**의 **SHA-256**(`crypto.subtle.digest`, 미지원 환경은 내장 구현)을 함께 저장 |
+| 영상 처리 | 사건당 최대 **2개**. `URL.createObjectURL`로 세션 안에서만 `<video controls>` 미리보기(바이너리 미저장), 파일명·용량·재생길이·`lastModified`·SHA-256(≤100MB 전체, 초과 시 앞·끝 1MB 샘플) 기록 — “원본 영상 기기 보관” |
+| 타임라인 카드 | 사진 썸네일(클릭 시 크게 보기 — 증거 번호·파일명·일시·SHA-256 표시), 영상 미리보기, 원본 기기 보관 안내 |
+| 증거 번호 | 사건 연번 기준 `[증거 1-1]` 형식. 요약표·인쇄/PDF·텍스트에서 첨부마다 **원본 파일명 · 파일 일시(YYYY-MM-DD HH:MM:SS) · 용량 · 원본 SHA-256** 표기 |
+| 요약표(.html)·인쇄 | `첨부 사진·영상 (증빙 자료)` 섹션에 사진 썸네일 + 메타데이터, 영상은 정보 목록. 파일이 없는 텍스트 증거(일람표 ‘증거’ 칸)와 구분 |
+| 텍스트(.txt) | `[첨부 사진 N장: 파일명(시각)]`, `[증거 1-1] … SHA-256 …` 라인 포함 |
+| 백업(.json) | `version:3` — 사진 `dataUrl`+메타+SHA-256, 영상은 메타만. v1·v2 백업도 그대로 복원 |
+| 법적 안내 | “요약표의 이미지는 열람·인쇄용이며, 수사·법원 제출 시에는 EXIF·원본 화질이 남아 있는 기기 내 원본 파일을 삭제하지 말고 함께 보관·제출하세요. (기재된 SHA-256으로 원본 동일성 대조 가능)” — 요약표 하단·텍스트에 포함 |
+| 원칙 유지 | `localStorage`/`sessionStorage`/`cookie` 0, 외부 요청 0, 서버 미전송. 영상 바이너리는 어떤 파일에도 넣지 않음 |
+
 ## 검증 (2026-12-09, 개인판)
 
 ```
 LD_LIBRARY_PATH=/workspace/tmp/deblibs/root/usr/lib/x86_64-linux-gnu python3 qa/verify.py
-→ 152/152 PASS, 콘솔 에러 0, 페이지 예외 0  (qa/qa-report.json)
+→ 235/235 PASS, 콘솔 에러 0, 페이지 예외 0  (qa/qa-report.json)
+LD_LIBRARY_PATH=/workspace/tmp/deblibs/root/usr/lib/x86_64-linux-gnu python3 qa/verify-live.py
+→ 라이브 235/235 PASS (qa/live/qa-report.json)
 LD_LIBRARY_PATH=... python3 qa/netcheck.py
 → 총 요청 1(문서 1건) · 외부 요청 0 · localStorage 0 / sessionStorage 0 / cookie ''
 ```

@@ -262,6 +262,49 @@
   }
   .ev-del:hover{color:var(--red); border-color:var(--red-line); background:var(--red-bg)}
 
+  /* ── 채증 자료 첨부 (사진·영상) ───────────── */
+  .attach{grid-column:1 / -1; border:1px dashed #D6DEE9; border-radius:12px; padding:12px 13px; background:var(--paper-3)}
+  .attach-head b{font-size:13.5px; color:var(--navy-900)}
+  .attach-btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:9px}
+  .attach-btns .btn{min-height:44px; flex:1 1 auto; min-width:132px}
+  .attach-list{list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px}
+  .attach-list:empty{display:none}
+  .att{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:7px 9px; background:#fff; border:1px solid var(--line); border-radius:10px}
+  .att img,.att .att-vico{flex:none; width:52px; height:52px; object-fit:cover; border-radius:8px; background:var(--navy-900); color:var(--gold-l); display:grid; place-items:center; font-size:20px}
+  .att-meta{flex:1 1 140px; min-width:0}
+  .att-name{display:block; font-size:13px; color:var(--navy-900); font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .att-sub{display:block; font-size:11.8px; color:var(--muted); margin-top:1px}
+  .att-video{flex:none; width:168px; max-width:100%}
+  .att-video video{width:100%; border-radius:8px; display:block; background:#0A1A2F}
+  .att-x{flex:none; width:40px; height:40px; border-radius:9px; border:1px solid var(--line); background:#fff; color:#6B7987; font-size:15px; line-height:1; display:grid; place-items:center}
+  .att-x:hover{color:var(--red); border-color:var(--red-line); background:var(--red-bg)}
+  .attach-note{font-size:11.8px; color:var(--muted); margin-top:9px; line-height:1.55}
+  .attach-empty{font-size:12.3px; color:var(--muted); margin-top:8px}
+  .ev-photos{display:flex; flex-wrap:wrap; gap:6px; margin-top:7px}
+  .ev-photo{flex:none; width:64px; height:64px; padding:0; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:#fff; cursor:zoom-in}
+  .ev-photo img{width:100%; height:100%; object-fit:cover; display:block}
+  .ev-videos{display:flex; flex-wrap:wrap; gap:8px; margin-top:7px}
+  .ev-video{flex:none; width:200px; max-width:100%}
+  .ev-video video{width:100%; border-radius:9px; display:block; background:#0A1A2F}
+  .ev-video .cap{font-size:11.5px; color:var(--muted); margin-top:3px; line-height:1.4; overflow:hidden; text-overflow:ellipsis}
+  .ev-vmeta{font-size:11.5px; color:var(--muted); margin-top:4px}
+  .imgview{position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; flex-direction:column; gap:10px; padding:18px; background:rgba(6,14,26,.92)}
+  .imgview[hidden]{display:none}
+  .imgview.show{display:flex}
+  .imgview img{max-width:min(94vw,900px); max-height:78vh; object-fit:contain; border-radius:8px; background:#fff}
+  .imgview-cap{color:#DCE5EF; font-size:12.5px; text-align:center; word-break:break-all}
+  .imgview button{min-height:44px; border-radius:10px; border:1px solid rgba(226,200,142,.55); background:rgba(255,255,255,.08); color:#F3F6FA; font:inherit; font-weight:700; padding:0 18px}
+
+  /* ── 요약표 첨부 사진 섹션 ───────────── */
+  .dg-ev{border:.6pt solid #B9C4D2; border-radius:2mm; padding:2.5mm 3mm; margin-bottom:3mm; break-inside:avoid; page-break-inside:avoid}
+  .dg-h{font-size:9pt; font-weight:700; color:#101C2E; margin-bottom:2mm}
+  .dg-photos{display:flex; flex-wrap:wrap; gap:2.5mm}
+  .dg-photos figure{margin:0; width:56mm; break-inside:avoid}
+  .dg-photos img{width:56mm; height:40mm; object-fit:contain; border:.6pt solid #9AA5B2; background:#fff; border-radius:1mm; display:block}
+  .dg-photos figcaption{font-size:7.6pt; color:#33425A; line-height:1.42; margin-top:1mm; word-break:break-all}
+  .dg-vids{margin:2mm 0 0; padding-left:5mm}
+  .dg-vids li{font-size:9pt; color:#33425A; margin:1mm 0}
+
   /* ── 출력 카드 ───────────────────────────── */
   .export{
     background:
@@ -752,6 +795,22 @@
             <span>목격자·증거 메모 <span class="hint">(선택 — 캡처 파일명·보관 위치)</span></span>
             <input type="text" id="f-evid" placeholder="예) 카톡 캡처 2장 · 휴대폰 원본 보관 / 관리사무소 CCTV(2주 보관)">
           </label>
+          <div class="attach" id="attach" aria-labelledby="attach-title">
+            <div class="attach-head">
+              <b id="attach-title"><span aria-hidden="true">📎</span> 채증 자료 첨부 <span class="hint">(선택 — 사진 최대 4장, 영상 최대 2개)</span></b>
+            </div>
+            <div class="attach-btns">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-cam"><span aria-hidden="true">📷</span> 바로 촬영</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-photo"><span aria-hidden="true">🖼</span> 사진·캡처 선택</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-video"><span aria-hidden="true">🎥</span> 영상 첨부</button>
+              <input type="file" id="f-cam" accept="image/*" capture="environment" hidden>
+              <input type="file" id="f-photo" accept="image/*" multiple hidden>
+              <input type="file" id="f-video" accept="video/*" hidden>
+            </div>
+            <ul class="attach-list" id="attach-list" aria-live="polite"></ul>
+            <p class="attach-empty" id="attach-empty">첨부한 사진은 이 사건 카드와 요약표·백업 파일에 함께 저장됩니다. 원본 지문(SHA-256)도 함께 기록됩니다.</p>
+            <p class="attach-note" id="attach-note">사진은 요약표·백업 파일에 함께 저장되며, 대용량 영상은 파일 정보(파일명·시각·용량)만 기록되고 원본은 내 기기에 보관됩니다. 사진과 영상의 원본 SHA-256 지문을 함께 계산하며, 영상이 100MB를 넘으면 앞·끝 1MB 샘플로 지문을 계산합니다.</p>
+          </div>
         </div>
         <div class="row-actions">
           <button type="submit" class="btn btn-primary" id="btn-add">
@@ -818,7 +877,7 @@
         <input type="file" id="f-import" accept=".json,application/json" hidden>
       </div>
       <p class="hintline" id="export-hint">
-        표지(자가점검 결과·기록 개요) + 시간순 사건 일람표가 담깁니다. 원본 증거(캡처·녹음·CCTV)는 별도로 보관하고, 제출할 때 “원본 보관 중”이라고 함께 알리면 됩니다.
+        표지(자가점검 결과·기록 개요) + 시간순 사건 일람표가 담깁니다. 첨부한 사진은 요약표 파일에 썸네일·파일명·일시·SHA-256 지문과 함께 들어가고, 영상은 원본을 기기에 둔 채 파일 정보만 기록됩니다. 원본 증거(캡처·녹음·CCTV)는 별도로 보관하고, 제출할 때 “원본 보관 중”이라고 함께 알리면 됩니다.
       </p>
     </div>
   </section>
@@ -1220,6 +1279,13 @@
 <div id="printDoc" aria-hidden="true"></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ══ 첨부 사진 크게 보기 ══ -->
+<div class="imgview" id="img-view" role="dialog" aria-modal="true" aria-label="첨부 사진 크게 보기" hidden>
+  <img id="img-view-img" alt="첨부 사진 크게 보기">
+  <div class="imgview-cap" id="img-view-cap"></div>
+  <button type="button" id="img-view-close">닫기</button>
+</div>
 
 <script>
 /* ═══════════════════════════════════════════════════════════════
@@ -2762,7 +2828,7 @@ scene: {
     } else {
       tlPeriod.textContent = '기간 —';
     }
-    rows.forEach(function(ev){
+    rows.forEach(function(ev, idx){
       var li = document.createElement('li');
       li.className = 'ev';
       var p = parts(ev.date);
@@ -2798,8 +2864,45 @@ scene: {
         rp.textContent = ev.report;
         body.appendChild(rp);
       }
+      var evNo = idx + 1;
+      if(ev.photos && ev.photos.length){
+        var phWs = document.createElement('div'); phWs.className = 'ev-photos';
+        ev.photos.forEach(function(p, pi){
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'ev-photo';
+          b.setAttribute('aria-label', '증거 ' + evNo + '-' + (pi + 1) + ' ' + p.name + ' 크게 보기');
+          var im = document.createElement('img');
+          im.src = p.dataUrl; im.alt = p.name; im.loading = 'lazy';
+          b.appendChild(im);
+          b.addEventListener('click', function(){
+            openImgView(p.dataUrl, '[증거 ' + evNo + '-' + (pi + 1) + '] ' + p.name + ' · ' + fmtStampSec(p.lastModified) + ' · ' + shaLabel(p));
+          });
+          phWs.appendChild(b);
+        });
+        body.appendChild(phWs);
+      }
+      if(ev.videos && ev.videos.length){
+        var vWs = document.createElement('div'); vWs.className = 'ev-videos';
+        ev.videos.forEach(function(v, vi){
+          var w = document.createElement('div'); w.className = 'ev-video';
+          if(v.url){
+            var vd = document.createElement('video');
+            vd.controls = true; vd.preload = 'metadata'; vd.muted = true; vd.src = v.url;
+            w.appendChild(vd);
+          }
+          var cap = document.createElement('div'); cap.className = 'cap';
+          cap.textContent = '증거 ' + evNo + '-' + (ev.photos ? ev.photos.length + vi + 1 : vi + 1) + ' · ' + v.name;
+          w.appendChild(cap);
+          vWs.appendChild(w);
+        });
+        body.appendChild(vWs);
+        var vmeta = document.createElement('div'); vmeta.className = 'ev-vmeta';
+        vmeta.textContent = '원본 영상 기기 보관(파일명 · 용량 · 시각) — 화면의 재생은 이 세션에서만 되고, 저장 파일에는 파일 정보와 SHA-256 지문만 기록됩니다.';
+        body.appendChild(vmeta);
+      }
       li.querySelector('.ev-del').addEventListener('click', function(){
         var s = S();
+        (ev.videos || []).forEach(function(v){ if(v.url) URL.revokeObjectURL(v.url); });
         s.events = s.events.filter(function(x){ return x.id !== ev.id; });
         renderTimeline();
         toast('사건을 삭제했습니다.');
@@ -2815,9 +2918,306 @@ scene: {
       id: 'e' + s.seq + '_' + Date.now(),
       seq: s.seq,
       date: data.date, time: data.time || '', place: data.place || '',
-      cat: data.cat, memo: data.memo, evid: data.evid || '', report: data.report || ''
+      cat: data.cat, memo: data.memo, evid: data.evid || '', report: data.report || '',
+      photos: (data.photos || []).slice(0, PHOTO_MAX),
+      videos: (data.videos || []).slice(0, VIDEO_MAX)
     });
   }
+
+  /* ═══════════════ 채증 자료(사진·영상) 첨부 ═══════════════
+     · 사진: 원본 바이트에서 SHA-256 지문 → canvas 1080px·JPEG 0.78 압축 저장
+     · 영상: 브라우저 세션 안에서만 objectURL 미리보기, 파일은 기록하지 않고 정보만 보관
+     ═══════════════════════════════════════════════════════ */
+  var PHOTO_MAX = 4, VIDEO_MAX = 2, PHOTO_EDGE = 1080, PHOTO_QUALITY = 0.78;
+  var VIDEO_HASH_LIMIT = 100 * 1024 * 1024, VIDEO_SAMPLE = 1024 * 1024;
+  var fCam = $('f-cam'), fPhoto = $('f-photo'), fVideo = $('f-video');
+  var attachListEl = $('attach-list'), attachEmpty = $('attach-empty');
+  var imgView = $('img-view'), imgViewImg = $('img-view-img'), imgViewCap = $('img-view-cap');
+  var pendingPhotos = [], pendingVideos = [], attachBusy = 0;
+
+  function fmtSize(b){
+    if(!isFinite(b) || b <= 0) return '용량 미확인';
+    if(b >= 1048576) return (b / 1048576).toFixed(1) + 'MB';
+    if(b >= 1024) return Math.round(b / 1024) + 'KB';
+    return Math.round(b) + 'B';
+  }
+  function fmtStampMin(ms){
+    var d = new Date(Number(ms));
+    if(!ms || !isFinite(d.getTime())) return '시각 미확인';
+    return d.getFullYear() + '.' + pad2(d.getMonth()+1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtStampSec(ms){
+    var d = new Date(Number(ms));
+    if(!ms || !isFinite(d.getTime())) return '파일 일시 미확인';
+    return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()) + ' ' +
+           pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+  function fmtDur(sec){
+    if(sec === null || sec === undefined || !isFinite(sec) || sec <= 0) return '';
+    var s = Math.round(sec);
+    return Math.floor(s / 60) + ':' + pad2(s % 60);
+  }
+
+  /* ── SHA-256 (원본 바이트 지문) ── */
+  var SHA_K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  function rotr32(x, n){ return ((x >>> n) | (x << (32 - n))) >>> 0; }
+  function sha256Fallback(bytes){
+    var h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var l = bytes.length;
+    var total = (Math.floor((l + 8) / 64) + 1) * 64;
+    var msg = new Uint8Array(total);
+    msg.set(bytes);
+    msg[l] = 0x80;
+    var dv = new DataView(msg.buffer);
+    dv.setUint32(total - 8, Math.floor(l / 536870912));
+    dv.setUint32(total - 4, (l * 8) >>> 0);
+    var w = new Array(64);
+    for(var i = 0; i < total; i += 64){
+      for(var t = 0; t < 16; t++) w[t] = dv.getUint32(i + t * 4);
+      for(var t2 = 16; t2 < 64; t2++){
+        var x = w[t2 - 15], y = w[t2 - 2];
+        var s0 = (rotr32(x,7) ^ rotr32(x,18) ^ (x >>> 3)) >>> 0;
+        var s1 = (rotr32(y,17) ^ rotr32(y,19) ^ (y >>> 10)) >>> 0;
+        w[t2] = (w[t2 - 16] + s0 + w[t2 - 7] + s1) >>> 0;
+      }
+      var a = h[0], b2 = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+      for(var t3 = 0; t3 < 64; t3++){
+        var S1 = (rotr32(e,6) ^ rotr32(e,11) ^ rotr32(e,25)) >>> 0;
+        var ch = ((e & f) ^ (~e & g)) >>> 0;
+        var t1 = (hh + S1 + ch + SHA_K[t3] + w[t3]) >>> 0;
+        var S0 = (rotr32(a,2) ^ rotr32(a,13) ^ rotr32(a,22)) >>> 0;
+        var mj = ((a & b2) ^ (a & c) ^ (b2 & c)) >>> 0;
+        var t2v = (S0 + mj) >>> 0;
+        hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b2; b2 = a; a = (t1 + t2v) >>> 0;
+      }
+      h[0] = (h[0] + a) >>> 0; h[1] = (h[1] + b2) >>> 0; h[2] = (h[2] + c) >>> 0; h[3] = (h[3] + d) >>> 0;
+      h[4] = (h[4] + e) >>> 0; h[5] = (h[5] + f) >>> 0; h[6] = (h[6] + g) >>> 0; h[7] = (h[7] + hh) >>> 0;
+    }
+    return h.map(function(x){ return ('00000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
+  }
+  function bytesToHex(buf){
+    var v = new Uint8Array(buf), out = '';
+    for(var i = 0; i < v.length; i++) out += (v[i] < 16 ? '0' : '') + v[i].toString(16);
+    return out;
+  }
+  function sha256Hex(bytes){
+    var u8 = (bytes instanceof Uint8Array) ? bytes : new Uint8Array(bytes);
+    if(window.crypto && window.crypto.subtle && window.crypto.subtle.digest){
+      return window.crypto.subtle.digest('SHA-256', u8).then(bytesToHex, function(){ return sha256Fallback(u8); });
+    }
+    return Promise.resolve(sha256Fallback(u8));
+  }
+  function readFileBytes(file){
+    if(file.arrayBuffer) return file.arrayBuffer().then(function(buf){ return new Uint8Array(buf); });
+    return new Promise(function(res, rej){
+      var r = new FileReader();
+      r.onload = function(){ res(new Uint8Array(r.result)); };
+      r.onerror = function(){ rej(r.error || new Error('read')); };
+      r.readAsArrayBuffer(file);
+    });
+  }
+
+  /* ── 사진: 압축 + 원본 지문 ── */
+  function loadImageFile(file){
+    return new Promise(function(res, rej){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){ res({ img: img, url: url }); };
+      img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error('image decode')); };
+      img.src = url;
+    });
+  }
+  function compressPhoto(file){
+    return loadImageFile(file).then(function(o){
+      var img = o.img, w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
+      var scale = (w && h) ? Math.min(1, PHOTO_EDGE / Math.max(w, h)) : 1;
+      var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+      var cv = document.createElement('canvas');
+      cv.width = cw; cv.height = ch;
+      var cx = cv.getContext('2d');
+      cx.fillStyle = '#FFFFFF'; cx.fillRect(0, 0, cw, ch);
+      cx.drawImage(img, 0, 0, cw, ch);
+      var dataUrl = cv.toDataURL('image/jpeg', PHOTO_QUALITY);
+      URL.revokeObjectURL(o.url);
+      return { name: file.name || '사진', type: 'image/jpeg', origType: file.type || '',
+               size: file.size || 0, lastModified: file.lastModified || 0,
+               w: w, h: h, cw: cw, ch: ch, dataUrl: dataUrl };
+    });
+  }
+  function buildPhotoRecord(file){
+    return readFileBytes(file).then(function(bytes){
+      return sha256Hex(bytes);
+    }).then(function(hash){
+      return compressPhoto(file).then(function(p){
+        p.sha256 = hash || '';
+        p.shaScope = hash ? 'full' : 'none';
+        return p;
+      });
+    }).catch(function(){ return null; });
+  }
+  function shaLabel(it){
+    if(!it || !it.sha256) return 'SHA-256 미확인 (파일 용량·일시로 기록)';
+    return 'SHA-256 ' + it.sha256 + (it.shaScope === 'sample' ? ' (앞·끝 1MB 샘플)' : ' (전체)');
+  }
+
+  /* ── 영상: 파일 정보 + 지문(≤100MB 전체, 초과 시 앞·끝 1MB 샘플) ── */
+  function hashVideoFile(file){
+    return new Promise(function(res){
+      function fail(){ res({ sha256: '', shaScope: 'none' }); }
+      try{
+        if(!file.size){ fail(); return; }
+        if(file.size <= VIDEO_HASH_LIMIT){
+          readFileBytes(file).then(sha256Hex).then(function(h){ h ? res({ sha256: h, shaScope: 'full' }) : fail(); }, fail);
+        } else {
+          var head = file.slice(0, VIDEO_SAMPLE), tail = file.slice(Math.max(0, file.size - VIDEO_SAMPLE));
+          Promise.all([readFileBytes(head), readFileBytes(tail)]).then(function(parts){
+            var all = new Uint8Array(parts[0].length + parts[1].length);
+            all.set(parts[0]); all.set(parts[1], parts[0].length);
+            return sha256Hex(all);
+          }).then(function(h){ h ? res({ sha256: h, shaScope: 'sample' }) : fail(); }, fail);
+        }
+      }catch(e){ fail(); }
+    });
+  }
+  function probeDuration(it){
+    try{
+      var v = document.createElement('video');
+      v.preload = 'metadata'; v.muted = true;
+      v.onloadedmetadata = function(){
+        if(isFinite(v.duration) && v.duration > 0){ it.duration = v.duration; renderAttach(); }
+      };
+      v.onerror = function(){};
+      v.src = it.url;
+    }catch(e){}
+  }
+
+  function ingestPhotos(fileList){
+    var files = Array.prototype.slice.call(fileList || []);
+    if(!files.length) return;
+    var room = PHOTO_MAX - pendingPhotos.length;
+    if(room <= 0){ toast('사진은 사건당 최대 ' + PHOTO_MAX + '장까지 첨부할 수 있습니다.'); return; }
+    var take = files.slice(0, room), dropped = files.length - take.length;
+    var slots = new Array(take.length), failed = 0;
+    attachBusy += take.length; renderAttach();
+    var jobs = take.map(function(f, i){
+      return buildPhotoRecord(f).then(function(p){ if(p) slots[i] = p; else failed++; })
+        .catch(function(){ failed++; })
+        .then(function(){ attachBusy = Math.max(0, attachBusy - 1); });
+    });
+    Promise.all(jobs).then(function(){
+      slots.forEach(function(p){ if(p) pendingPhotos.push(p); });
+      renderAttach();
+      if(dropped) toast('사진은 사건당 최대 ' + PHOTO_MAX + '장입니다. 앞의 ' + take.length + '장만 첨부했습니다.');
+      else if(failed) toast('사진 ' + failed + '장을 읽지 못했습니다. 다른 파일로 시도해 주세요.');
+      else if(take.length) toast('사진 ' + take.length + '장을 첨부했습니다. 원본 SHA-256 지문도 함께 기록했습니다.');
+    });
+  }
+
+  function ingestVideos(fileList){
+    var files = Array.prototype.slice.call(fileList || []);
+    if(!files.length) return;
+    var room = VIDEO_MAX - pendingVideos.length;
+    if(room <= 0){ toast('영상은 사건당 최대 ' + VIDEO_MAX + '개까지 첨부할 수 있습니다.'); return; }
+    var take = files.slice(0, room), dropped = files.length - take.length;
+    take.forEach(function(f){
+      var it = { name: f.name || '영상', type: f.type || 'video/*', size: f.size || 0,
+                 lastModified: f.lastModified || 0, duration: null, url: URL.createObjectURL(f),
+                 sha256: '', shaScope: 'none' };
+      pendingVideos.push(it);
+      probeDuration(it);
+      hashVideoFile(f).then(function(h){
+        it.sha256 = h.sha256; it.shaScope = h.shaScope;
+        renderAttach();
+      });
+    });
+    renderAttach();
+    toast(dropped ? '영상은 사건당 최대 ' + VIDEO_MAX + '개입니다. 앞의 ' + take.length + '개만 첨부했습니다.'
+                  : '영상 ' + take.length + '개를 첨부했습니다. 원본은 기기에 두고 파일 정보·지문만 기록합니다.');
+  }
+
+  function attRow(kind, item, idx){
+    var li = document.createElement('li'); li.className = 'att';
+    if(kind === 'photo'){
+      var img = document.createElement('img');
+      img.src = item.dataUrl; img.alt = '첨부 사진 미리보기'; img.loading = 'lazy';
+      li.appendChild(img);
+    } else {
+      var box = document.createElement('span'); box.className = 'att-vico';
+      box.setAttribute('aria-hidden', 'true'); box.textContent = '🎥';
+      li.appendChild(box);
+    }
+    var meta = document.createElement('span'); meta.className = 'att-meta';
+    var sub = (kind === 'photo')
+      ? '사진 · ' + fmtStampMin(item.lastModified) + ' · ' + fmtSize(item.size) + ' → ' + item.cw + '×' + item.ch + ' 저장'
+      : '영상 · ' + fmtSize(item.size) + (fmtDur(item.duration) ? ' · ' + fmtDur(item.duration) : '') + ' · ' + fmtStampMin(item.lastModified) + ' (원본 기기 보관)';
+    meta.innerHTML = '<span class="att-name">' + esc(item.name) + '</span><span class="att-sub">' + esc(sub) + '</span>';
+    li.appendChild(meta);
+    if(kind === 'video' && item.url){
+      var vw = document.createElement('span'); vw.className = 'att-video';
+      var vd = document.createElement('video');
+      vd.controls = true; vd.preload = 'metadata'; vd.muted = true; vd.src = item.url;
+      vw.appendChild(vd);
+      li.appendChild(vw);
+    }
+    var x = document.createElement('button');
+    x.type = 'button'; x.className = 'att-x'; x.textContent = '×';
+    x.setAttribute('aria-label', item.name + ' 첨부 제거');
+    x.addEventListener('click', function(){
+      if(kind === 'photo') pendingPhotos.splice(idx, 1);
+      else { var v = pendingVideos.splice(idx, 1)[0]; if(v && v.url) URL.revokeObjectURL(v.url); }
+      renderAttach();
+    });
+    li.appendChild(x);
+    return li;
+  }
+
+  function renderAttach(){
+    attachListEl.innerHTML = '';
+    pendingPhotos.forEach(function(p, i){ attachListEl.appendChild(attRow('photo', p, i)); });
+    pendingVideos.forEach(function(v, i){ attachListEl.appendChild(attRow('video', v, i)); });
+    var n = pendingPhotos.length + pendingVideos.length;
+    attachEmpty.hidden = n > 0 || attachBusy > 0;
+    if(attachBusy > 0){
+      var busy = document.createElement('li'); busy.className = 'att att-busy';
+      busy.innerHTML = '<span class="att-meta"><span class="att-sub">사진을 압축하고 원본 지문(SHA-256)을 계산하는 중입니다…</span></span>';
+      attachListEl.appendChild(busy);
+    }
+  }
+
+  function openImgView(src, cap){
+    imgViewImg.src = src;
+    imgViewCap.textContent = cap || '';
+    imgView.hidden = false;
+    imgView.classList.add('show');
+    var c = $('img-view-close');
+    if(c) c.focus({ preventScroll: true });
+  }
+  function closeImgView(){
+    imgView.classList.remove('show');
+    imgView.hidden = true;
+    imgViewImg.removeAttribute('src');
+  }
+  $('img-view-close').addEventListener('click', closeImgView);
+  imgView.addEventListener('click', function(e){ if(e.target === imgView) closeImgView(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && imgView.classList.contains('show')) closeImgView();
+  });
+
+  $('btn-cam').addEventListener('click', function(){ fCam.value = ''; fCam.click(); });
+  $('btn-photo').addEventListener('click', function(){ fPhoto.value = ''; fPhoto.click(); });
+  $('btn-video').addEventListener('click', function(){ fVideo.value = ''; fVideo.click(); });
+  fCam.addEventListener('change', function(){ ingestPhotos(fCam.files); fCam.value = ''; });
+  fPhoto.addEventListener('change', function(){ ingestPhotos(fPhoto.files); fPhoto.value = ''; });
+  fVideo.addEventListener('change', function(){ ingestVideos(fVideo.files); fVideo.value = ''; });
 
   function renderCats(){
     var cur = fCat.value;
@@ -2836,7 +3236,9 @@ scene: {
     if(!d){ toast('사건 날짜를 선택해 주세요.'); fDate.focus(); return; }
     if(!m){ toast('있었던 일 메모를 적어 주세요.'); fMemo.focus(); return; }
     addEvent({ date:d, time:fTime.value, place:fPlace.value.trim(), cat:fCat.value, memo:m,
-               evid:fEvid.value.trim(), report: (state.mode === 'school' ? fReport.value : '') });
+               evid:fEvid.value.trim(), report: (state.mode === 'school' ? fReport.value : ''),
+               photos: pendingPhotos.slice(), videos: pendingVideos.slice() });
+    pendingPhotos = []; pendingVideos = []; renderAttach();
     fMemo.value = ''; fEvid.value = '';
     renderTimeline();
     toast('사건 1건을 추가했습니다. 시간순으로 정렬했습니다.');
@@ -2869,8 +3271,11 @@ scene: {
 
   $('btn-reset').addEventListener('click', function(){
     var s = S();
-    if(!s.events.length){ toast('초기화할 기록이 없습니다.'); return; }
-    if(!window.confirm('이 카테고리에 기록된 사건 ' + s.events.length + '건을 모두 지웁니다. 계속할까요?')) return;
+    if(!s.events.length && !pendingPhotos.length && !pendingVideos.length){ toast('초기화할 기록이 없습니다.'); return; }
+    if(!window.confirm('이 카테고리에 기록된 사건 ' + s.events.length + '건과 대기 중인 첨부 자료를 모두 지웁니다. 계속할까요?')) return;
+    s.events.forEach(function(ev){ (ev.videos || []).forEach(function(v){ if(v.url) URL.revokeObjectURL(v.url); }); });
+    pendingVideos.forEach(function(v){ if(v.url) URL.revokeObjectURL(v.url); });
+    pendingPhotos = []; pendingVideos = []; renderAttach();
     s.events = [];
     renderTimeline();
     toast('모든 기록을 지웠습니다.');
@@ -2935,6 +3340,45 @@ scene: {
     }).join('');
 
     var colCount = m.print.columns.length;
+    var mediaEv = [], mediaCount = 0, photoTotal = 0, videoTotal = 0;
+    rows.forEach(function(ev, i){
+      var np = (ev.photos || []).length, nv = (ev.videos || []).length;
+      photoTotal += np; videoTotal += nv;
+      if(np || nv){ mediaEv.push({ ev: ev, no: i + 1 }); mediaCount += np + nv; }
+    });
+    var mediaHtml = '';
+    if(mediaEv.length){
+      mediaHtml = '<h2>첨부 사진·영상 (증빙 자료)</h2>' +
+        '<p style="font-size:9pt;color:#33425A;margin:0 0 2mm">사건 일람표의 연번과 대응됩니다(사진 ' + photoTotal + '장 · 영상 ' + videoTotal + '개, 원본 파일 SHA-256 지문 포함). 파일이 첨부되지 않은 증거는 일람표의 증거 칸에 직접 기재한 내용으로 남아 있습니다.</p>' +
+        mediaEv.map(function(x){
+          var ev = x.ev, pp = parts(ev.date), n = 0;
+          var shortMemo = (ev.memo || '').replace(/\s+/g, ' ').slice(0, 40);
+          var head = '[' + x.no + '] ' + pp.y + '.' + pp.m + '.' + pp.d + ' ' + (ev.time || '시간 미기록') + ' · ' + ev.cat +
+                     (shortMemo ? ' — ' + shortMemo : '');
+          var photosHtml = (ev.photos || []).map(function(ph){
+            n++;
+            var b64 = ph.dataUrl.indexOf(',') >= 0 ? ph.dataUrl.slice(ph.dataUrl.indexOf(',') + 1) : '';
+            var stored = Math.floor(b64.length * 3 / 4);
+            return '<figure><img src="' + esc(ph.dataUrl) + '" alt="증거 사진">' +
+              '<figcaption><b>[증거 ' + x.no + '-' + n + ']</b> 사진' +
+              '<br>원본 파일명: ' + esc(ph.name) +
+              '<br>파일 일시: ' + esc(fmtStampSec(ph.lastModified)) +
+              '<br>용량: ' + esc(fmtSize(ph.size)) + ' (저장본 ' + esc(fmtSize(stored)) + ', ' + ph.cw + '×' + ph.ch + ')' +
+              '<br>' + esc(shaLabel(ph)) + '</figcaption></figure>';
+          }).join('');
+          var vidsHtml = (ev.videos || []).map(function(vd){
+            n++;
+            return '<li><b>[증거 ' + x.no + '-' + n + ']</b> 영상 — 원본 영상 기기 보관<br>' +
+              '원본 파일명: ' + esc(vd.name) + ' · 파일 일시: ' + esc(fmtStampSec(vd.lastModified)) +
+              ' · 용량: ' + esc(fmtSize(vd.size)) +
+              (fmtDur(vd.duration) ? ' · 재생길이: ' + esc(fmtDur(vd.duration)) : ' · 재생길이 미확인') +
+              '<br>' + esc(shaLabel(vd)) + '</li>';
+          }).join('');
+          return '<div class="dg-ev"><div class="dg-h">' + esc(head) + '</div>' +
+            (photosHtml ? '<div class="dg-photos">' + photosHtml + '</div>' : '') +
+            (vidsHtml ? '<ul class="dg-vids">' + vidsHtml + '</ul>' : '') + '</div>';
+        }).join('');
+    }
     var tableHtml = rows.length
       ? '<table' + (m.print.wide ? ' class="wide"' : '') + '><thead><tr>' +
         '<th class="num">연번</th>' + m.print.columns.map(function(c){
@@ -2955,7 +3399,13 @@ scene: {
         ' 직접 작성한 기록 정리 자료이며, 법률 자문이나 수사기관의 판단을 대신하지 않습니다.',
       '안심로그는 법률 자문·법률 판단·수사 대행을 하지 않으며, 변호사법상 법률사무를 수행하지 않습니다.',
       '이 문서는 안심로그에서 작성자의 브라우저 안에서만 생성되었고, 어떤 내용도 서버로 전송되지 않았습니다.'
-    ].concat(m.print.notes || []).concat([m.print.hotline || '긴급 상황은 112.']);
+    ];
+    if(mediaCount){
+      footnotes = footnotes.concat([
+        '요약표의 이미지는 열람·인쇄용이며, 수사·법원 제출 시에는 EXIF·원본 화질이 남아 있는 기기 내 원본 파일을 삭제하지 말고 함께 보관·제출하세요. (기재된 SHA-256으로 원본 동일성 대조 가능)'
+      ]);
+    }
+    footnotes = footnotes.concat(m.print.notes || []).concat([m.print.hotline || '긴급 상황은 112.']);
 
     printDoc.innerHTML =
       '<div class="cover">' +
@@ -2978,6 +3428,7 @@ scene: {
       '</div>' +
       '<div class="list">' +
         '<h2>사건 일람표 (시간순)</h2>' + tableHtml +
+        mediaHtml +
         '<div class="pfoot">총 ' + rows.length + '건 · ' + esc(m.label) + ' · 출력일 ' + esc(fmtDay(today)) + ' · 안심로그 기록 정리표</div>' +
       '</div>';
   }
@@ -3022,6 +3473,14 @@ scene: {
     'table.wide .rep{width:15mm}',
     'table.wide th,table.wide td{padding:1.5mm 1.3mm}',
     '.empty{padding:6mm;text-align:center;color:#4A5563;border:.6pt dashed #9AA5B2}',
+    '.dg-ev{border:.6pt solid #B9C4D2;border-radius:2mm;padding:2.5mm 3mm;margin:2mm 0 3mm;break-inside:avoid;page-break-inside:avoid}',
+    '.dg-h{font-size:9pt;font-weight:700;color:#101C2E;margin-bottom:2mm}',
+    '.dg-photos{display:flex;flex-wrap:wrap;gap:2.5mm}',
+    '.dg-photos figure{margin:0;width:56mm;break-inside:avoid}',
+    '.dg-photos img{width:56mm;height:40mm;object-fit:contain;border:.6pt solid #9AA5B2;background:#fff;border-radius:1mm;display:block}',
+    '.dg-photos figcaption{font-size:7.6pt;color:#33425A;line-height:1.42;margin-top:1mm;word-break:break-all}',
+    '.dg-vids{margin:2mm 0 0;padding-left:4mm}',
+    '.dg-vids li{font-size:9pt;color:#33425A;margin:1.2mm 0;word-break:break-all}',
     '.filebar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;',
     'padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0A1A2F;color:#C6D0DD;font-size:12px;z-index:9}',
     '.filebar button{font:inherit;font-weight:700;font-size:14px;color:#241A06;background:#C8A961;border:0;border-radius:10px;padding:0 16px;min-height:44px;cursor:pointer}',
@@ -3130,6 +3589,9 @@ scene: {
     out.push('  작성자      : ' + (name || '(미기재)'));
     out.push('  기록 기간   : ' + (rows.length ? fmtDay(rows[0].date) + ' ~ ' + fmtDay(rows[rows.length-1].date) : '기록 없음'));
     out.push('  기록 건수   : ' + rows.length + '건');
+    var photoTotal = 0, videoTotal = 0;
+    rows.forEach(function(e){ photoTotal += (e.photos || []).length; videoTotal += (e.videos || []).length; });
+    out.push('  첨부 자료   : 사진 ' + photoTotal + '장 · 영상 ' + videoTotal + '개 (사진은 파일에 함께 저장, 영상은 정보만 기록)');
     if(m.guardian) out.push('  보호자 확인 : ' + (S().guardian ? '확인함(법정대리인)' : '미확인'));
     out.push('');
     out.push('■ 자가점검 결과');
@@ -3164,6 +3626,20 @@ scene: {
         out = out.concat(indented('      ', e.memo));
         out.push('      증거: ' + (e.evid || '—'));
         if(e.report) out.push('      학교 통보: ' + e.report);
+        var phs = e.photos || [], vds = e.videos || [], an = 0;
+        if(phs.length) out.push('      [첨부 사진 ' + phs.length + '장: ' + phs.map(function(p){ return p.name + '(' + fmtStampSec(p.lastModified) + ')'; }).join(', ') + ']');
+        if(vds.length) out.push('      [첨부 영상 ' + vds.length + '개: ' + vds.map(function(v){ return v.name + '(' + fmtStampSec(v.lastModified) + ')'; }).join(', ') + '] — 원본 영상 기기 보관');
+        phs.forEach(function(p){
+          an++;
+          out.push('        [증거 ' + (i+1) + '-' + an + '] ' + p.name + ' · 원본 ' + fmtStampSec(p.lastModified) +
+                   ' · ' + fmtSize(p.size) + ' (저장본 ' + p.cw + '×' + p.ch + ') · ' + shaLabel(p));
+        });
+        vds.forEach(function(v){
+          an++;
+          out.push('        [증거 ' + (i+1) + '-' + an + '] ' + v.name + ' · 원본 ' + fmtStampSec(v.lastModified) +
+                   ' · ' + fmtSize(v.size) + (fmtDur(v.duration) ? ' · 길이 ' + fmtDur(v.duration) : ' · 길이 미확인') +
+                   ' · 원본 영상 기기 보관 · ' + shaLabel(v));
+        });
       });
       out.push('');
     } else {
@@ -3177,6 +3653,9 @@ scene: {
     out.push('  · 본 문서는 ' + (m.print.writer === '보호자' ? '보호자가' : '작성자가') + ' 직접 작성한 기록 정리 자료이며, 법률 자문이나 수사기관의 판단을 대신하지 않습니다.');
     out.push('  · 안심로그는 법률 자문·법률 판단·수사 대행을 하지 않으며, 변호사법상 법률사무를 수행하지 않습니다.');
     (m.print.notes || []).forEach(function(x){ out.push('  · ' + x); });
+    if(photoTotal || videoTotal){
+      out.push('  · 요약표의 이미지는 열람·인쇄용이며, 수사·법원 제출 시에는 EXIF·원본 화질이 남아 있는 기기 내 원본 파일을 삭제하지 말고 함께 보관·제출하세요. (기재된 SHA-256으로 원본 동일성 대조 가능)');
+    }
     out.push('  · ' + (m.print.hotline || '긴급 상황은 112.'));
     return '\uFEFF' + out.join('\r\n') + '\r\n';
   }
@@ -3190,7 +3669,7 @@ scene: {
     return {
       app: '안심로그 SafeLog',
       type: 'ansimlog-backup',
-      version: 2,
+      version: 3,
       mode: m.id,
       modeLabel: m.label,
       printTitle: m.print.title,
@@ -3204,7 +3683,15 @@ scene: {
       evidence: evidence,
       events: sortedEvents().map(function(ev){
         return { date: ev.date, time: ev.time, place: ev.place || '', cat: ev.cat, memo: ev.memo,
-                 evid: ev.evid, report: ev.report || '' };
+                 evid: ev.evid, report: ev.report || '',
+                 photos: (ev.photos || []).map(function(p){
+                   return { name: p.name, type: p.type, origType: p.origType || '', size: p.size, lastModified: p.lastModified,
+                            w: p.w, h: p.h, cw: p.cw, ch: p.ch, sha256: p.sha256 || '', shaScope: p.shaScope || 'full', dataUrl: p.dataUrl };
+                 }),
+                 videos: (ev.videos || []).map(function(v){
+                   return { name: v.name, type: v.type, size: v.size, lastModified: v.lastModified,
+                            duration: v.duration || null, sha256: v.sha256 || '', shaScope: v.shaScope || 'none' };
+                 }) };
       })
     };
   }
@@ -3217,7 +3704,7 @@ scene: {
     if(data.type !== 'ansimlog-backup') return { error:'type' };
     if(!Array.isArray(data.events)) return { error:'events' };
     var ver = Number(data.version);
-    if(isFinite(ver) && ver > 2) return { error:'version' };
+    if(isFinite(ver) && ver > 3) return { error:'version' };
 
     var modeId = (typeof data.mode === 'string' && MODES[data.mode]) ? data.mode : 'stalking';
     var idx = INDEX[modeId], cats = MODES[modeId].cats;
@@ -3240,6 +3727,35 @@ scene: {
       var memo = (typeof ev.memo === 'string') ? ev.memo : '';
       if(!date || !memo.trim()){ skipped++; return; }
       var cat = (typeof ev.cat === 'string' && idx.cats[ev.cat]) ? ev.cat : (cats[cats.length-1].v);
+      var photos = [];
+      if(Array.isArray(ev.photos)){
+        ev.photos.slice(0, PHOTO_MAX).forEach(function(p){
+          if(!p || typeof p !== 'object') return;
+          if(typeof p.dataUrl !== 'string' || p.dataUrl.indexOf('data:image/') !== 0) return;
+          photos.push({
+            name: (typeof p.name === 'string' && p.name) ? p.name : '사진',
+            type: 'image/jpeg', origType: (typeof p.origType === 'string') ? p.origType : '',
+            size: Number(p.size) || 0, lastModified: Number(p.lastModified) || 0,
+            w: Number(p.w) || 0, h: Number(p.h) || 0, cw: Number(p.cw) || 0, ch: Number(p.ch) || 0,
+            sha256: (typeof p.sha256 === 'string' && /^[0-9a-f]{64}$/.test(p.sha256)) ? p.sha256 : '',
+            shaScope: (p.shaScope === 'sample' || p.shaScope === 'full') ? p.shaScope : 'none',
+            dataUrl: p.dataUrl
+          });
+        });
+      }
+      var videos = [];
+      if(Array.isArray(ev.videos)){
+        ev.videos.slice(0, VIDEO_MAX).forEach(function(v){
+          if(!v || typeof v !== 'object' || typeof v.name !== 'string' || !v.name) return;
+          videos.push({
+            name: v.name, type: (typeof v.type === 'string') ? v.type : 'video/*',
+            size: Number(v.size) || 0, lastModified: Number(v.lastModified) || 0,
+            duration: (isFinite(Number(v.duration)) && Number(v.duration) > 0) ? Number(v.duration) : null,
+            sha256: (typeof v.sha256 === 'string' && /^[0-9a-f]{64}$/.test(v.sha256)) ? v.sha256 : '',
+            shaScope: (v.shaScope === 'sample' || v.shaScope === 'full') ? v.shaScope : 'none'
+          });
+        });
+      }
       events.push({
         date: date,
         time: (typeof ev.time === 'string' && /^\d{2}:\d{2}$/.test(ev.time)) ? ev.time : '',
@@ -3247,7 +3763,9 @@ scene: {
         cat: cat,
         memo: memo,
         evid: (typeof ev.evid === 'string') ? ev.evid : '',
-        report: (typeof ev.report === 'string') ? ev.report : ''
+        report: (typeof ev.report === 'string') ? ev.report : '',
+        photos: photos,
+        videos: videos
       });
     });
 
