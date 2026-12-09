@@ -278,8 +278,14 @@ async def main():
         ftxt = await pg.inner_text("footer")
         chk("푸터 변호사법 면책", "변호사법상 법률사무를 수행하지 않습니다" in ftxt)
         chk("푸터 운영 주체(올뉴철거) 고지",
-            "무료 정보 제공 도구" in ftxt and "올뉴(All new)철거" in ftxt
+            "개인 기록 정리·문서 출력 보조 도구" in ftxt and "올뉴(All new)철거" in ftxt
             and all(x in ftxt for x in ["김종연", "354-20-02709", "경기도 고양시 일산동구 중앙로1275번길 60-31"]), ftxt[:120])
+        chk("푸터 고객센터 이메일", "rokmc520331@naver.com" in ftxt)
+        chk("푸터 통신판매업 신고 진행 중 표기",
+            "통신판매업 신고번호" in ftxt and "신고 진행 중" in ftxt and "홈택스 업종 정정 완료 후 등록 예정" in ftxt)
+        chk("푸터 유선전화 필요 항목 메모", "유선전화" in ftxt and "등록 예정" in ftxt)
+        chk("푸터 현재 무료·결제 준비 중 고지",
+            "현재 무료" in ftxt and "오픈 준비 중" in ftxt and "어떤 금액도 청구되지 않습니다" in ftxt)
         chk("푸터 제휴 상담 별도 서비스 구분",
             "별도 서비스" in ftxt and "사업자가 다릅니다" in ftxt and "제휴 현장 안전 상담" in ftxt)
         # 5-c-1. 운영 주체–와이드가드 연관성 문구(2026-12-09)
@@ -290,12 +296,107 @@ async def main():
             "운영 주체와 제휴 상담의 관계" in ftxt and "사내이사" in ftxt
             and ftxt.count("현장 안전 지원 협력업체") >= 2, ftxt[:120])
         chk("푸터 연관성 반영 후에도 운영·상담 구분 유지",
-            all(x in ftxt for x in ["무료 정보 제공 도구", "사업자가 다릅니다",
+            all(x in ftxt for x in ["개인 기록 정리·문서 출력 보조 도구", "사업자가 다릅니다",
                                     "상담 서비스의 제공 주체는 ㈜와이드가드입니다"]), ftxt[-200:])
         chk("푸터 와이드가드 제휴 정보 유지",
             all(x in ftxt for x in ["㈜와이드가드", "김정환", "031-945-2001", "www.wideguard.co.kr", "제2442호"]), ftxt[:80])
-        chk("가짜 결제 버튼·유료 판매 문구 없음",
-            not any(x in ftxt for x in ["4,900", "4900", "결제하기", "구매하기", "구매 버튼"]))
+        chk("푸터 외부 스크립트 고지(PG 도입 시 결제 순간만 로드)",
+            "결제를 진행하는 순간에만 결제대행사 모듈이 불러와집니다" in ftxt)
+
+        # 5-d. PG·카드사 심사 대비: 유료 상품 안내 + 약관·정책 모달 (2026-12-09)
+        prod = await pg.inner_text("#product")
+        chk("상품 섹션 존재(#product)", await pg.locator("#product").count() == 1)
+        chk("상품명 정확",
+            "안심로그 정식 요약표 패키지" in prod and "PDF · 전체 타임라인 · 백업" in prod, prod[:80])
+        chk("가격 4,900원·부가세 포함", "4,900원" in prod and "부가세 포함" in prod)
+        chk("1회 건당 결제·정기결제 아님", "1회 건당 결제" in prod and "정기결제 아님" in prod)
+        chk("현재 상태 배지(무료 오픈·PG 준비 중)",
+            "현재 무료 오픈 중" in prod and "정식 결제(PG) 오픈 준비 중" in prod)
+        chk("결제 버튼 비활성·aria-disabled",
+            await pg.is_disabled("#btn-buy")
+            and await pg.get_attribute("#btn-buy", "aria-disabled") == "true"
+            and "결제 오픈 준비 중" in (await pg.inner_text("#btn-buy")))
+        chk("결제 미진행·청구 없음 안내",
+            "지금은 무료입니다" in prod and "어떤 금액도 청구되지 않습니다" in prod)
+        chk("무료 기능 유지 안내",
+            "그대로 무료" in prod and "요약표 파일(.html)" in prod and ".json" in prod)
+        chk("제공 시점(즉시 생성·다운로드·배송 없음)",
+            "브라우저에서 생성·다운로드" in prod and "별도 배송" in prod)
+        chk("전자상거래법 제13조 표시 항목 9종",
+            all(x in prod for x in ["상품명", "종류", "가격", "지급방법", "제공 시기",
+                                    "청약철회", "환불·문의", "미성년자", "판매자"]), prod[:120])
+        chk("상품 카드 청약철회 근거(제17조 제2항 제5호)",
+            "전자상거래 등에서의 소비자보호에 관한 법률" in prod and "제17조 제2항 제5호" in prod)
+        chk("상품 카드 판매자 정보",
+            all(x in prod for x in ["올뉴(All new)철거", "김종연", "354-20-02709", "통신판매업 신고 진행 중"]))
+        chk("상품 카드 고객센터 이메일", "rokmc520331@naver.com" in prod)
+        chk("상품 카드 미성년자 고지", "만 14세 미만" in prod and "법정대리인" in prod)
+        chk("결제·주문 페이지로 이동하는 링크 없음",
+            await pg.evaluate("[...document.querySelectorAll('a[href*=pay],a[href*=checkout],a[href*=order],a[href*=buy]')].length") == 0)
+        chk("약관·정책 열람 버튼 3종 ×2곳", await pg.locator("[data-legal]").count() == 6,
+            await pg.locator("[data-legal]").count())
+        plinks = await pg.inner_text(".product .legal-links")
+        chk("상품 카드 약관 링크 라벨",
+            all(x in plinks for x in ["이용약관", "환불·청약철회 정책", "개인정보처리방침"]), plinks)
+        chk("푸터 약관 링크 3종", await pg.locator("footer [data-legal]").count() == 3)
+
+        async def open_legal(key, sel):
+            await pg.click(sel)
+            await pg.wait_for_timeout(220)
+            return await pg.inner_text("#dlg-" + key)
+
+        terms = await open_legal("terms", '.product [data-legal="terms"]')
+        await pg.screenshot(path=str(OUT / "14b-legal-terms.png"))
+        chk("이용약관 모달 열림", await pg.evaluate("document.getElementById('dlg-terms').open") is True, terms[:50])
+        chk("이용약관: 목적·정의·사업자 정보",
+            all(x in terms for x in ["제1조 (목적)", "제13조 (사업자 정보)", "올뉴(All new)철거", "354-20-02709"]), terms[:80])
+        chk("이용약관: 법률 자문 아님·112/1366",
+            all(x in terms for x in ["법률 자문·법률 판단·수사 대행이 아닌",
+                                     "변호사법상 법률사무를 수행하지 않습니다", "112", "1366"]), terms[:100])
+        chk("이용약관: 유료 콘텐츠 가격·1회 결제·정기결제 아님",
+            all(x in terms for x in ["4,900원", "1회 건당 결제", "정기결제(자동결제)가 아닙니다"]))
+        chk("이용약관: 청약철회 근거 인용", "제17조 제2항 제5호" in terms)
+        chk("이용약관: 제휴 상담(와이드가드) 별도 서비스 구분",
+            "㈜와이드가드" in terms and "별도 서비스" in terms and "사업자가 다릅니다" in terms)
+        chk("이용약관: 미성년자·분쟁 안내",
+            all(x in terms for x in ["만 14세 미만", "법정대리인", "1372 소비자상담센터"]))
+        await pg.click("#dlg-terms .dlg-close")
+        await pg.wait_for_timeout(200)
+        chk("이용약관 닫기 버튼 동작", await pg.evaluate("document.getElementById('dlg-terms').open") is False)
+
+        refund = await open_legal("refund", '.product [data-legal="refund"]')
+        await pg.screenshot(path=str(OUT / "14c-legal-refund.png"))
+        chk("환불정책 모달 열림", await pg.evaluate("document.getElementById('dlg-refund').open") is True, refund[:50])
+        chk("환불정책: 7일 기한(제17조 제1항)", "7일 이내" in refund and "제17조 제1항" in refund)
+        chk("환불정책: 생성 전 전액 환불", "생성·다운로드되지 않은 경우" in refund and "전액 환불" in refund)
+        chk("환불정책: 생성 후 제한(제17조 제2항 제5호)",
+            "제17조 제2항 제5호" in refund and "생성·다운로드된 이후" in refund)
+        chk("환불정책: 시스템 오류 전액 환불", "시스템 오류" in refund and "전액 환불" in refund)
+        chk("환불정책: 3영업일 환급(제18조 제2항)", "3영업일 이내" in refund and "제18조 제2항" in refund)
+        chk("환불정책: 요청 방법(이메일)·문의처",
+            "rokmc520331@naver.com" in refund and "주문번호" in refund and "환불 사유" in refund)
+        await pg.keyboard.press("Escape")
+        await pg.wait_for_timeout(220)
+        chk("환불정책 ESC 닫기", await pg.evaluate("document.getElementById('dlg-refund').open") is False)
+
+        privacy = await open_legal("privacy", 'footer [data-legal="privacy"]')
+        chk("개인정보처리방침 모달 열림(푸터 버튼)",
+            await pg.evaluate("document.getElementById('dlg-privacy').open") is True, privacy[:50])
+        chk("개인정보: 서버 미전송·로컬 처리",
+            "서버를 통해 개인정보를 수집하지 않습니다" in privacy and "브라우저 안에서만" in privacy)
+        chk("개인정보: 쿠키·로컬저장소 미사용", "쿠키를 사용하지 않으며" in privacy)
+        chk("개인정보: 결제 시 PG 최소 정보·카드정보 미저장",
+            "전자결제대행사" in privacy and "저장하지 않습니다" in privacy and "카드번호" in privacy)
+        chk("개인정보: 보유기간(전자상거래법 시행령 제6조)",
+            "전자상거래법 시행령 제6조" in privacy and "5년" in privacy)
+        chk("개인정보: 보호책임자·구제기관",
+            "개인정보 보호책임자" in privacy and "김종연" in privacy and "1833-6972" in privacy)
+        chk("개인정보: 만 14세 미만", "만 14세 미만" in privacy)
+        await pg.mouse.click(6, 6)
+        await pg.wait_for_timeout(220)
+        chk("개인정보 배경 클릭 닫기", await pg.evaluate("document.getElementById('dlg-privacy').open") is False)
+        chk("모달 닫힌 뒤 화면 복귀(본문 노출)", await pg.is_visible("#product h2"))
+        await pg.screenshot(path=str(OUT / "14-product-legal.png"), full_page=True)
         chk("canonical = https://ansimlog.kr/",
             await pg.get_attribute('link[rel="canonical"]', "href") == "https://ansimlog.kr/")
         chk("og:url = https://ansimlog.kr/",
@@ -332,6 +433,21 @@ async def main():
         await mp.screenshot(path=str(OUT/"08-mobile-save.png"))
         chk("모바일 저장 메인 버튼 높이 56px 이상",
             await mp.evaluate("Math.min(...[...document.querySelectorAll('.save-main .btn')].map(e=>e.getBoundingClientRect().height))") >= 56)
+        await mp.locator("#product").scroll_into_view_if_needed(); await mp.wait_for_timeout(220)
+        await mp.screenshot(path=str(OUT/"15-mobile-product.png"))
+        mprod = await mp.inner_text("#product")
+        chk("모바일 상품 카드: 가격·배지 노출", "4,900원" in mprod and "오픈 준비 중" in mprod)
+        chk("모바일 결제 버튼 비활성", await mp.is_disabled("#btn-buy"))
+        await mp.click('.product [data-legal="refund"]'); await mp.wait_for_timeout(280)
+        await mp.screenshot(path=str(OUT/"15b-mobile-legal.png"))
+        dw = await mp.evaluate("Math.round(document.getElementById('dlg-refund').getBoundingClientRect().width)")
+        chk("모바일 정책 모달 폭 ≤ 화면", dw <= 391, dw)
+        chk("모바일 모달 본문 내부 스크롤",
+            await mp.evaluate("(()=>{const b=document.querySelector('#dlg-refund .dlg-body');return b.scrollHeight > b.clientHeight})()"))
+        await mp.keyboard.press("Escape"); await mp.wait_for_timeout(220)
+        chk("모바일 모달 닫힘", await mp.evaluate("document.getElementById('dlg-refund').open") is False)
+        await mp.locator("footer").scroll_into_view_if_needed(); await mp.wait_for_timeout(180)
+        await mp.screenshot(path=str(OUT/"16-mobile-footer-legal.png"))
         await mp.check("#c4"); await mp.check("#c3")
         await mp.locator("#result").scroll_into_view_if_needed(); await mp.wait_for_timeout(200)
         await mp.screenshot(path=str(OUT/"05-mobile-result.png"))
