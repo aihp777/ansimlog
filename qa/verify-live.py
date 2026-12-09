@@ -528,9 +528,38 @@ async def main():
 
         ftxt = await pg.inner_text('footer')
         chk("푸터: 7개 유형 운영 주체", '7개 유형' in ftxt and '올뉴(All new)철거' in ftxt)
-        chk("푸터: 사내이사·협력업체 관계", '사내이사' in ftxt and '현장 안전 지원 협력업체' in ftxt)
-        chk("푸터: 별도 서비스 구분", '별도 서비스' in ftxt and '사업자가 다릅니다' in ftxt)
-        chk("푸터: 와이드가드 정보", all(x in ftxt for x in ['㈜와이드가드','김정환','031-945-2001','제2442호']))
+        chk("푸터: 사업자 필수 정보 상시 노출(클릭 없이)",
+            all(x in ftxt for x in ['김종연','354-20-02709','중앙로1275번길 60-31','rokmc520331@naver.com','유선전화','통신판매업','제2442호']))
+        chk("푸터: 별도 서비스 요약 상시 노출", '별도 서비스' in ftxt)
+        chk("푸터: 약관·운영·제휴 버튼 5개(같은 스타일)",
+            await pg.evaluate("[...document.querySelectorAll('footer .legal-links .legal-btn')].map(b=>b.getAttribute('data-legal')).sort().join(',')") == 'guard-info,privacy,refund,relation,terms'
+            and await pg.evaluate("[...document.querySelectorAll('footer .legal-links-alt .legal-btn.legal-btn-alt')].length") == 2)
+        chk("푸터: 관계·제휴 상세 문단은 박스(모달)로 이동",
+            '사내이사' not in ftxt and '하단 상담 연결은' not in ftxt and '대표전화' not in ftxt)
+
+        await pg.click('footer [data-legal="relation"]'); await pg.wait_for_timeout(250)
+        chk("관계 모달: 버튼 클릭으로 열림",
+            await pg.evaluate("document.getElementById('dlg-relation').open") is True)
+        rel = await pg.inner_text('#dlg-relation')
+        chk("관계 모달: 사내이사·협력업체 관계 원문", '사내이사' in rel and '현장 안전 지원 협력업체' in rel)
+        chk("관계 모달: 운영 주체 사업자 정보 전체",
+            all(x in rel for x in ['올뉴(All new)철거','김종연','354-20-02709','경기도 고양시 일산동구','rokmc520331@naver.com','신고 진행 중']))
+        chk("관계 모달: 별도 서비스 구분", '별도 서비스' in rel and '다른 사업자' in rel)
+        await pg.click('#dlg-relation .dlg-close'); await pg.wait_for_timeout(200)
+        chk("관계 모달: 닫힘 버튼 동작",
+            await pg.evaluate("document.getElementById('dlg-relation').open") is False)
+
+        await pg.click('footer [data-legal="guard-info"]'); await pg.wait_for_timeout(250)
+        chk("제휴 안내 모달: 버튼 클릭으로 열림",
+            await pg.evaluate("document.getElementById('dlg-guard-info').open") is True)
+        gd = await pg.inner_text('#dlg-guard-info')
+        chk("제휴 안내 모달: 와이드가드 정보 전체",
+            all(x in gd for x in ['㈜와이드가드','김정환','031-945-2001','www.wideguard.co.kr','제2442호']))
+        chk("제휴 안내 모달: 별도 서비스·사업자 다름·사내이사",
+            '별도 서비스' in gd and '사업자가 다릅니다' in gd and '사내이사' in gd)
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+        chk("제휴 안내 모달: ESC 닫힘",
+            await pg.evaluate("document.getElementById('dlg-guard-info').open") is False)
         chk("상담 카드: 허가·별도 서비스", '제2442호' in (await pg.inner_text('#guard')) and '별도 서비스' in (await pg.inner_text('#guard')))
         chk("상담 링크", await pg.get_attribute('#guard a[href*="consult"]','href') == 'https://www.wideguard.co.kr/consult')
         chk("상담 전화", await pg.get_attribute('#guard a[href^="tel:"]','href') == 'tel:0319452001')
