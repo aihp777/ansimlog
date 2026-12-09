@@ -245,7 +245,7 @@ async def main():
         # 4-g. 저장 원칙 유지: 저장소·외부 요청 0
         st = await pg.evaluate("[localStorage.length, sessionStorage.length, document.cookie]")
         chk("localStorage/sessionStorage/cookie 미사용", st == [0, 0, ""], st)
-        ext = [u for u in reqs if not u.startswith(("file://", "data:", "blob:"))]
+        ext = [u for u in reqs if not u.startswith(("file://", "data:", "blob:")) and u != URL]
         chk("외부 네트워크 요청 0", len(ext) == 0, ext)
 
         # 5. 와이드가드 카드
