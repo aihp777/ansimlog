@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>안심로그 SafeLog — 스토킹·교제폭력 증거 정리 &amp; 위험 신호 자가점검</title>
+<meta name="description" content="2026년 12월 7일 법사위 소위를 통과한 스토킹처벌법 개정안 유형까지 반영한 1분 위험 신호 자가점검과 5분 증거 타임라인 정리, 경찰 제출용 요약표 출력. 입력한 내용은 브라우저 안에서만 처리되며 서버로 전송되지 않습니다.">
+<link rel="canonical" href="https://ansimlog.kr/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="안심로그 SafeLog">
+<meta property="og:title" content="안심로그 SafeLog — 스토킹·교제폭력 증거 정리 &amp; 위험 신호 자가점검">
+<meta property="og:description" content="1분 위험 신호 자가점검과 5분 증거 타임라인 정리, 경찰 제출용 요약표 PDF 출력. 입력한 내용은 브라우저 안에서만 처리되며 서버로 전송되지 않습니다.">
+<meta property="og:url" content="https://ansimlog.kr/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0A1A2F">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230A1A2F'/><path d='M16 6l8 3v7c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V9l8-3z' fill='none' stroke='%23C8A961' stroke-width='2' stroke-linejoin='round'/><path d='M12.6 15.8l2.5 2.5 4.4-4.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+  /* ── 팔레트: ㈜와이드가드 공식 홈페이지(wideguard-site/styles.css :root) 값을 그대로 ── */
+  :root{
+    /* navy — 브랜드 앵커(상단 고지 바·출력 카드·푸터) */
+    --navy-950:#060F1D;
+    --navy-900:#0A1A2F;
+    --navy-800:#102542;
+    --navy-700:#16304F;
+    --navy:#0A1A2F;                     /* 별칭: 제목·강조 테두리 */
+    /* gold — 포인트(배지·강조 숫자·버튼·표식) */
+    --gold:#C8A961;
+    --gold-l:#E2C88E;
+    --gold-d:#9C7E3E;
+    --gold-mid:#A8832F;                 /* 예비(밝은 바탕 위 큰 제목용) */
+    --gold-ink:#7E6425;                 /* 밝은 바탕 위 작은 글자 */
+    --gold-tint:#FBF7EE;
+    --gold-line:#EBDCBC;
+    /* surface · text */
+    --white:#FFFFFF;
+    --paper:#FFFFFF;
+    --paper-2:#F5F7FA;
+    --paper-3:#FAFBFD;
+    --ink:#101C2E;
+    --ink-2:#26364C;
+    --muted:#5C6979;
+    --muted-2:#84909F;
+    --line:#E4E9F1;
+    --line-2:#EFF3F8;
+    /* 위험 단계 — 의미 전달 우선, 톤은 차분하게 */
+    --danger:#B4533F;                   /* 112·경고 버튼 */
+    --green:#2C6650; --green-bg:#EAF3ED; --green-line:#C9DED2;
+    --amber:#96551C; --amber-bg:#FCF3E3; --amber-line:#EBD5AE;
+    --red:#9E4432; --red-bg:#FBEEE9; --red-line:#E9C6B9;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(10,26,47,.04), 0 10px 28px -14px rgba(10,26,47,.18);
+    --font:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; font-family:var(--font); color:var(--ink);
+    background-color:var(--white);
+    /* 히어로 구역 그라데이션 — 홈페이지와 같은 #F7F9FC ↔ #FFFFFF */
+    background-image:
+      radial-gradient(680px 300px at 84% 36px, rgba(200,169,97,.16) 0%, rgba(200,169,97,0) 72%),
+      linear-gradient(180deg,#F7F9FC 0px, #FFFFFF 620px);
+    background-repeat:no-repeat;
+    line-height:1.6; font-size:16px; -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+  }
+  h1,h2,h3,h4{margin:0; line-height:1.32; letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--navy-700)}
+  button{font-family:inherit; font-size:inherit; cursor:pointer}
+  :focus-visible{outline:3px solid var(--gold-d); outline-offset:2px; border-radius:8px}
+
+  /* ── 상단 고정 안내 ───────────────────────────── */
+  .notice{
+    position:sticky; top:0; z-index:50;
+    background:var(--navy-900); color:#E7EDF5;
+    border-bottom:1px solid rgba(200,169,97,.45);
+    padding:8px 14px calc(8px + env(safe-area-inset-bottom)*0);
+    display:flex; align-items:center; gap:10px;
+  }
+  .notice .wrap{max-width:760px; margin:0 auto; display:flex; align-items:center; gap:10px; width:100%}
+  .notice p{font-size:12.5px; line-height:1.45; color:#C6D0DD}
+  .notice p b{color:#fff; font-weight:600}
+  .btn-112{
+    margin-left:auto; flex:none; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    background:var(--danger); color:#fff; text-decoration:none; font-weight:700;
+    padding:8px 14px; border-radius:10px; font-size:15px; line-height:1.05;
+    min-height:44px; min-width:96px;
+    box-shadow:0 2px 10px rgba(180,83,63,.4); white-space:nowrap;
+  }
+  .btn-112 small{font-weight:500; font-size:11px; opacity:.92; display:block; line-height:1.15}
+  .btn-112:hover{background:#9C4433}
+
+  /* ── 레이아웃 ───────────────────────────── */
+  .page{max-width:760px; margin:0 auto; padding:0 16px 64px}
+  section{margin-top:28px; scroll-margin-top:calc(var(--notice-h, 84px) + 14px)}
+  .card{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:22px 20px;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12px; font-weight:700; letter-spacing:.06em; color:var(--gold-ink);
+    background:var(--gold-tint); border:1px solid var(--gold-line); padding:5px 10px; border-radius:999px;
+  }
+  .sec-head{display:flex; align-items:flex-start; gap:12px; margin-bottom:6px}
+  .sec-num{
+    flex:none; width:30px; height:30px; border-radius:9px; background:var(--navy-900); color:var(--gold-l);
+    box-shadow:inset 0 0 0 1px rgba(200,169,97,.4);
+    display:grid; place-items:center; font-weight:700; font-size:14px; margin-top:2px;
+  }
+  .sec-head h2{font-size:20px}
+  .sec-desc{color:var(--muted); font-size:14.5px; margin:6px 0 18px 42px}
+  @media (max-width:520px){ .sec-desc{margin-left:0} }
+
+  /* ── 히어로 ───────────────────────────── */
+  .hero{padding:26px 0 6px}
+  .brand{display:flex; align-items:center; gap:10px; margin-bottom:18px}
+  .brand svg{width:38px; height:38px; flex:none}
+  .brand strong{font-size:19px; letter-spacing:-.03em; color:var(--navy-900)}
+  .brand span{font-size:11.5px; color:var(--gold-ink); display:block; letter-spacing:.16em; font-weight:700}
+  .hero h1{font-size:30px; letter-spacing:-.035em; color:var(--navy-900)}
+  .hero h1 em{font-style:normal; color:var(--gold-ink); background:linear-gradient(transparent 62%, #F3E7C9 62%)}
+  .hero .lead{margin-top:12px; color:var(--navy-700); font-size:15.5px}
+  .pills{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .pill{
+    font-size:12.5px; font-weight:600; color:var(--navy-700); background:#fff;
+    border:1px solid var(--line); border-radius:999px; padding:6px 11px; box-shadow:0 1px 2px rgba(10,26,47,.04);
+  }
+  .pill.ok{color:var(--green); border-color:var(--green-line); background:var(--green-bg)}
+  @media (max-width:520px){ .hero h1{font-size:25px} }
+
+  /* ── 체크리스트 ───────────────────────────── */
+  .group-label{display:flex; align-items:center; gap:8px; margin:22px 0 10px; font-weight:700; font-size:14.5px; color:var(--navy-900)}
+  .group-label:first-of-type{margin-top:0}
+  .group-label .badge-amend{
+    font-size:10.5px; font-weight:700; color:var(--gold-ink); background:var(--gold-tint);
+    border:1px solid var(--gold-line); border-radius:6px; padding:2px 6px; letter-spacing:.02em;
+  }
+  .group-label .cnt{font-weight:500; color:var(--muted); font-size:12.5px}
+  .checklist{display:grid; gap:8px}
+  .chk{
+    display:flex; gap:11px; align-items:flex-start; padding:12px 13px;
+    border:1px solid var(--line); border-radius:12px; background:#fff;
+    cursor:pointer; transition:border-color .15s, background .15s;
+    min-height:56px;
+  }
+  .chk:hover{border-color:#C7D0DC; background:var(--paper-2)}
+  .chk input{
+    width:22px; height:22px; margin:2px 0 0; flex:none; accent-color:var(--gold-d); cursor:pointer;
+  }
+  .chk-text{display:block}
+  .chk-text b{display:block; font-size:14.8px; font-weight:600; color:var(--ink)}
+  .chk-text small{display:block; color:var(--muted); font-size:12.8px; line-height:1.45; margin-top:2px}
+  .chk.on{border-color:var(--gold-d); background:var(--gold-tint); box-shadow:inset 0 0 0 1px rgba(156,126,62,.16)}
+  .chk.on .chk-text b{color:var(--ink)}
+  .note{
+    margin-top:14px; font-size:12.5px; color:var(--muted); background:var(--paper-2);
+    border-radius:10px; border-left:3px solid var(--gold-line); padding:10px 12px; line-height:1.55;
+  }
+
+  /* 결과 */
+  .result{
+    margin-top:20px; border-radius:14px; border:1px solid var(--line);
+    padding:18px; background:var(--paper-2);
+  }
+  .result[data-level="0"]{background:var(--paper-2); border-color:var(--line)}
+  .result[data-level="1"]{background:var(--green-bg); border-color:var(--green-line)}
+  .result[data-level="2"]{background:var(--amber-bg); border-color:var(--amber-line)}
+  .result[data-level="3"]{background:var(--red-bg); border-color:var(--red-line)}
+  .result-top{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .lvl-badge{
+    display:inline-flex; align-items:center; gap:7px; font-weight:800;
+    font-size:15px; padding:7px 13px; border-radius:999px; background:#fff;
+    border:1px solid transparent;
+  }
+  .result[data-level="0"] .lvl-badge{color:var(--navy); border-color:var(--line)}
+  .result[data-level="1"] .lvl-badge{color:var(--green); border-color:var(--green-line)}
+  .result[data-level="2"] .lvl-badge{color:var(--amber); border-color:var(--amber-line)}
+  .result[data-level="3"] .lvl-badge{color:var(--red); border-color:var(--red-line)}
+  .result h3{font-size:17.5px; margin-top:12px; color:var(--ink)}
+  .result .why{font-size:13px; color:var(--navy-700); margin-top:6px}
+  .result .why b{color:var(--ink)}
+  .guide{margin:14px 0 0; padding:0; list-style:none; display:grid; gap:8px}
+  .guide li{position:relative; padding-left:24px; font-size:14px; color:var(--ink-2); line-height:1.55}
+  .guide li::before{
+    content:""; position:absolute; left:6px; top:.55em; width:7px; height:7px;
+    border-radius:50%; background:currentColor; opacity:.45;
+  }
+  .result[data-level="3"] .guide li::before{background:var(--red); opacity:.8}
+  .result[data-level="2"] .guide li::before{background:var(--amber); opacity:.8}
+  .result[data-level="1"] .guide li::before{background:var(--green); opacity:.8}
+  .result-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .result-actions .btn{flex:1 1 calc(50% - 4px); min-width:0; font-size:13.5px; padding:11px 10px; white-space:nowrap}
+
+  /* ── 버튼 ───────────────────────────── */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:48px; padding:12px 18px; border-radius:12px; border:1px solid transparent;
+    font-weight:700; font-size:14.5px; text-decoration:none; transition:transform .06s, background .15s, border-color .15s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--navy-900); color:#fff; box-shadow:0 8px 18px -10px rgba(10,26,47,.55)}
+  .btn-primary:hover{background:var(--navy-700)}
+  .btn-red{background:var(--danger); color:#fff}
+  .btn-red:hover{background:#9C4433}
+  .btn-ghost{background:#fff; color:var(--navy-900); border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--gold-d); background:var(--gold-tint)}
+  .btn-sm{min-height:40px; padding:8px 13px; font-size:13.5px; border-radius:10px}
+  .btn-block{width:100%}
+
+  /* ── 타임라인 ───────────────────────────── */
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .form-grid .full{grid-column:1 / -1}
+  @media (max-width:520px){ .form-grid{grid-template-columns:1fr} }
+  .field{display:block}
+  .field > span{display:block; font-size:12.8px; font-weight:600; color:var(--navy-700); margin-bottom:5px}
+  .field .hint{font-weight:500; color:var(--muted); font-size:11.8px}
+  input[type=date], input[type=time], input[type=text], select, textarea{
+    width:100%; font-family:inherit; font-size:15px; color:var(--ink);
+    background:#fff; border:1px solid #D6DEE9; border-radius:11px;
+    padding:12px 12px; min-height:48px; appearance:none;
+  }
+  textarea{min-height:84px; resize:vertical; line-height:1.55}
+  input:focus, select:focus, textarea:focus{border-color:var(--gold-d); box-shadow:0 0 0 3px rgba(200,169,97,.28); outline:none}
+  select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237E6425' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:34px}
+  .row-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+  .row-actions .btn{flex:1 1 0; min-width:140px}
+  .btn-now{flex:none; min-height:48px; padding:0 13px; border-radius:11px; border:1px dashed #D3DCE7; background:var(--paper-3); color:var(--gold-ink); font-size:12.8px; font-weight:700}
+
+  .tl-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:26px 0 10px; flex-wrap:wrap}
+  .tl-head h3{font-size:15.5px; color:var(--navy-900)}
+  .tl-meta{font-size:12.8px; color:var(--muted)}
+  .tl-meta b{color:var(--gold-ink); font-size:15px}
+  .tl{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+  .tl-empty{
+    border:1px dashed #D6DEE9; border-radius:12px; padding:22px 16px; text-align:center;
+    color:var(--muted); font-size:14px; background:var(--paper-3);
+  }
+  .ev{
+    display:flex; gap:12px; align-items:flex-start; padding:13px 14px;
+    border:1px solid var(--line); border-radius:12px; background:#fff;
+  }
+  .ev-date{
+    flex:none; width:82px; font-variant-numeric:tabular-nums; font-size:12px; color:var(--muted);
+    line-height:1.35; padding-top:1px; display:flex; flex-direction:column; gap:1px;
+  }
+  .ev-date b{color:var(--navy-900); font-size:13px; letter-spacing:.01em; display:block}
+  .ev-time{white-space:nowrap}
+  .ev-body{flex:1; min-width:0}
+  .tag{
+    display:inline-block; font-size:11.5px; font-weight:700; color:var(--gold-ink); background:var(--gold-tint);
+    border:1px solid var(--gold-line); border-radius:6px; padding:2px 7px; margin-bottom:5px;
+  }
+  .tag.crit{color:var(--red); background:var(--red-bg); border-color:var(--red-line)}
+  .ev-memo{font-size:14px; color:var(--ink); white-space:pre-wrap; overflow-wrap:anywhere}
+  .ev-evid{font-size:12.3px; color:var(--muted); margin-top:4px}
+  .ev-evid::before{content:"증거 · "; font-weight:700; color:var(--navy-700)}
+  .ev-del{
+    flex:none; width:36px; height:36px; border-radius:9px; border:1px solid var(--line);
+    background:#fff; color:#6B7987; font-size:16px; line-height:1; display:grid; place-items:center;
+  }
+  .ev-del:hover{color:var(--red); border-color:var(--red-line); background:var(--red-bg)}
+
+  /* ── 출력 카드 ───────────────────────────── */
+  .export{
+    background:
+      radial-gradient(520px 200px at 90% -20%, rgba(200,169,97,.22) 0%, rgba(200,169,97,0) 72%),
+      linear-gradient(160deg,var(--navy-800) 0%, var(--navy-900) 55%, var(--navy-950) 100%);
+    color:#E7EDF5; border:1px solid rgba(200,169,97,.32);
+  }
+  .export h3{color:#fff; font-size:18px}
+  .export p{color:#C6D0DD; font-size:14px; margin-top:8px}
+  .export .btn-primary{background:var(--gold); color:#241A06; box-shadow:0 10px 22px -14px rgba(156,126,62,.9)}
+  .export .btn-primary:hover{background:#D4B771}
+  .export .btn-ghost{background:rgba(255,255,255,.06); color:#F3F6FA; border-color:rgba(226,200,142,.55)}
+  .export .hintline{font-size:12.3px; color:#A8B6C6; margin-top:10px}
+  .export .name-field{margin-top:16px; max-width:320px}
+  .export .name-field > span{color:#C6D0DD}
+  .export input[type=text]{background:rgba(255,255,255,.08); border-color:rgba(226,200,142,.35); color:#fff}
+  .export input[type=text]::placeholder{color:#94A1B0}
+
+  /* ── 와이드가드 ───────────────────────────── */
+  .guard{border:1px solid var(--gold-line); background:linear-gradient(180deg,#FDFAF3 0%,#FFFFFF 46%)}
+  .guard-top{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .guard-logo{
+    flex:none; width:44px; height:44px; border-radius:12px; background:var(--navy-900); color:var(--gold-l);
+    box-shadow:inset 0 0 0 1px rgba(200,169,97,.45);
+    display:grid; place-items:center; font-weight:800; font-size:15px; letter-spacing:-.02em;
+  }
+  .guard h3{font-size:17px; color:var(--navy-900)}
+  .guard .sub{font-size:12.8px; color:var(--muted); margin-top:2px}
+  .guard p.body{font-size:14px; color:var(--ink-2); margin-top:14px}
+  .cred{
+    display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;
+  }
+  .cred span{font-size:12px; color:var(--gold-ink); background:var(--gold-tint); border:1px solid var(--gold-line); border-radius:7px; padding:4px 9px; font-weight:600}
+  .guard-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+  .guard-actions .btn{flex:1 1 180px}
+
+  /* ── 푸터 ───────────────────────────── */
+  footer{
+    margin-top:36px; font-size:12.5px; line-height:1.75;
+    background:var(--navy-900); color:#C6D0DD;
+    border-radius:18px; padding:24px 20px 26px;
+    box-shadow:0 18px 40px -30px rgba(10,26,47,.7);
+  }
+  footer .fcard{border-top:1px solid rgba(200,169,97,.5); padding-top:16px}
+  footer b{color:#fff}
+  footer a{color:var(--gold-l); text-underline-offset:2px}
+  footer ul{margin:6px 0 0; padding-left:18px}
+  footer li{margin:3px 0}
+
+  /* ── 토스트 ───────────────────────────── */
+  .toast{
+    position:fixed; left:50%; bottom:22px; transform:translate(-50%, 16px);
+    background:var(--navy-900); color:#F3F6FA; border:1px solid rgba(200,169,97,.45); padding:12px 18px; border-radius:12px; font-size:13.5px;
+    box-shadow:0 12px 30px -10px rgba(0,0,0,.5); opacity:0; pointer-events:none;
+    transition:opacity .2s, transform .2s; z-index:100; max-width:calc(100% - 32px); text-align:center;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+
+  /* ── 인쇄 문서 ───────────────────────────── */
+  @media (max-width:560px){
+    .ev{display:grid; grid-template-columns:1fr auto;
+        grid-template-areas:"head del" "body body"; column-gap:10px; row-gap:7px; padding:12px 12px}
+    .ev-date{grid-area:head; width:auto; flex-direction:row; align-items:baseline; gap:6px; padding-top:6px}
+    .ev-date b{display:inline}
+    .ev-del{grid-area:del; align-self:start; width:38px; height:38px}
+    .ev-body{grid-area:body}
+  }
+  #printDoc{display:none}
+  .print-only{display:none}
+
+  @media print{
+    @page{ size:A4; margin:16mm 14mm 18mm; }
+    html, body{background:#fff !important; color:#000 !important; font-size:10.5pt}
+    body{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+    .screen{display:none !important}
+    .toast{display:none !important}
+    #printDoc{display:block !important}
+    #printDoc .cover{ page-break-after:always; }
+    #printDoc h1{font-size:23pt; letter-spacing:-.02em; margin:0 0 4mm}
+    #printDoc, #printDoc *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+    #printDoc h1, #printDoc h2, #printDoc h3, #printDoc th, #printDoc td,
+    #printDoc p, #printDoc li, #printDoc span, #printDoc div{color:#000 !important}
+    #printDoc h2{font-size:13pt; margin:8mm 0 3mm; padding-bottom:2mm; border-bottom:1.2pt solid #101C2E; color:#101C2E !important}
+    #printDoc .plabel{font-size:9pt; letter-spacing:.18em; color:#4A5563 !important; margin-bottom:3mm}
+    #printDoc .ptopline{border-top:3pt solid #101C2E; width:26mm; margin-bottom:6mm}
+    #printDoc table{width:100%; border-collapse:collapse; font-size:9.4pt}
+    #printDoc th, #printDoc td{border:.6pt solid #6E7A88; padding:2.2mm 2mm; text-align:left; vertical-align:top}
+    #printDoc th{background:#EFF3F8 !important; font-weight:700; font-size:9pt}
+    #printDoc tr{break-inside:avoid; page-break-inside:avoid}
+    #printDoc .meta td:first-child{width:30mm; background:#F4F6FA !important; font-weight:700; color:#000 !important}
+    #printDoc .meta td{border:.6pt solid #9AA5B2}
+    #printDoc .steps{padding-left:5mm; margin:2mm 0 0}
+    #printDoc .steps li{margin:1.4mm 0; font-size:9.6pt}
+    #printDoc .pfoot{margin-top:8mm; border-top:.6pt solid #9AA5B2; padding-top:3mm; font-size:8.6pt; color:#33425A !important; line-height:1.65}
+    #printDoc .sign{display:flex; gap:8mm; margin-top:12mm; font-size:9.4pt; color:#33425A !important}
+    #printDoc .sign div{flex:1; border-bottom:.8pt solid #33425A; padding-top:16mm; position:relative}
+    #printDoc .sign span{position:absolute; left:0; right:0; bottom:-5.5mm; text-align:center; font-size:8.4pt; color:#4A5563 !important}
+    #printDoc .pbadge{display:inline-block; border:.8pt solid #101C2E; color:#101C2E !important; border-radius:2mm; padding:.8mm 2.5mm; font-size:8.6pt; font-weight:700}
+    #printDoc .num{width:9mm; text-align:center}
+    #printDoc .when{width:34mm; font-variant-numeric:tabular-nums}
+    #printDoc .cat{width:32mm}
+    #printDoc .empty{padding:6mm; text-align:center; color:#4A5563 !important; border:.6pt dashed #9AA5B2}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+</style>
+</head>
+<body>
+
+<!-- ══ 상단 고정 안내 (전 화면 공통) ══ -->
+<div class="notice screen" role="region" aria-label="긴급 안내 및 면책 고지">
+  <div class="wrap">
+    <p><b>본 도구는 법률 자문·법률 판단·수사 대행이 아닌 개인 기록 정리 보조 도구이며, 변호사법상 법률사무를 수행하지 않습니다.</b> 긴급 상황 시 즉시 112에 신고하세요.</p>
+    <a class="btn-112" href="tel:112" aria-label="112 경찰 신고 전화 연결">
+      112 <small>바로 신고</small>
+    </a>
+  </div>
+</div>
+
+<div class="page screen">
+
+  <!-- ══ 히어로 ══ -->
+  <header class="hero">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#0A1A2F"/>
+        <path d="M16 6l8 3v7c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V9l8-3z" fill="none" stroke="#C8A961" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M12.6 15.8l2.5 2.5 4.4-4.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <strong>안심로그</strong>
+        <span>SAFELOG</span>
+      </div>
+    </div>
+
+    <h1>흩어진 <em>카톡·메모</em>를<br>경찰에 낼 수 있는 기록으로.</h1>
+    <p class="lead">
+      현행 스토킹처벌법과 <b>12·7 법사위 소위를 통과한 개정안 유형</b>까지 반영한 <b>1분 위험 신호 자가점검</b>으로 지금 내 상황을 스스로 확인하고,
+      <b>5분 증거 타임라인</b>을 시간순으로 정리해 경찰·법원 제출용 요약표로 출력하세요.
+    </p>
+    <div class="pills">
+      <span class="pill ok">입력 내용 서버 전송 없음</span>
+      <span class="pill ok">기기에 저장하지 않음</span>
+      <span class="pill">법률 자문 아님 · 112 우선</span>
+    </div>
+  </header>
+
+  <!-- ══ 1. 위험 신호 자가점검 ══ -->
+  <section id="check" aria-labelledby="check-title">
+    <div class="card">
+      <div class="sec-head">
+        <span class="sec-num" aria-hidden="true">1</span>
+        <div>
+          <h2 id="check-title">1분 위험 신호 자가점검</h2>
+        </div>
+      </div>
+      <p class="sec-desc">
+        최근 6개월 사이에 실제로 있었던 일을 체크해 주세요. 해당되는 항목이 있으면 결과와 대응 가이드가 바로 나타납니다.
+      </p>
+
+      <div class="group-label">
+        현행 스토킹처벌법상 유형
+        <span class="cnt" id="cnt-current">0개 체크</span>
+      </div>
+      <div class="checklist" id="list-current" role="group" aria-labelledby="check-title"></div>
+
+      <div class="group-label">
+        2026.12.7 법사위 소위 통과 개정안 추가 유형
+        <span class="badge-amend">개정</span>
+        <span class="cnt" id="cnt-amend">0개 체크</span>
+      </div>
+      <div class="checklist" id="list-amend" role="group" aria-label="개정안 추가 유형"></div>
+
+      <p class="note">
+        각 항목은 이해를 돕기 위한 요약입니다. 개정안은 2026년 12월 7일 국회 법제사법위원회 법안심사소위원회를 통과한 단계로,
+        <b>최종 의결·시행 내용은 달라질 수 있습니다.</b> 정확한 법 조항과 처벌 가능성은 경찰·검찰·변호사 등 전문가에게 확인하세요.
+      </p>
+
+      <div class="result" id="result" data-level="0" aria-live="polite" aria-atomic="true">
+        <div class="result-top">
+          <span class="lvl-badge" id="lvl-badge">🟢 점검 전</span>
+          <span class="why" id="lvl-why">항목을 체크하면 자가점검 단계가 표시됩니다.</span>
+        </div>
+        <h3 id="lvl-title">아직 체크된 항목이 없습니다</h3>
+        <ul class="guide" id="lvl-guide"></ul>
+        <div class="result-actions" id="lvl-actions"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 2. 타임라인 ══ -->
+  <section id="timeline" aria-labelledby="tl-title">
+    <div class="card">
+      <div class="sec-head">
+        <span class="sec-num" aria-hidden="true">2</span>
+        <div><h2 id="tl-title">5분 증거 타임라인 정리</h2></div>
+      </div>
+      <p class="sec-desc">
+        있었던 일을 하나씩 적으면 시간순으로 자동 정렬됩니다. 입력한 내용은 <b>이 브라우저 안에서만</b> 처리되고 어디에도 전송·저장되지 않습니다.
+      </p>
+
+      <form id="ev-form" novalidate>
+        <div class="form-grid">
+          <label class="field">
+            <span>사건 날짜</span>
+            <input type="date" id="f-date" required>
+          </label>
+          <label class="field">
+            <span>시간 <span class="hint">(모르면 비워 두세요)</span></span>
+            <div style="display:flex; gap:8px;">
+              <input type="time" id="f-time">
+              <button type="button" class="btn-now" id="btn-now" title="지금 시각으로 채우기">지금</button>
+            </div>
+          </label>
+          <label class="field full">
+            <span>유형</span>
+            <select id="f-cat"></select>
+          </label>
+          <label class="field full">
+            <span>상대방 행동 메모</span>
+            <textarea id="f-memo" placeholder="예) 밤 9시 40분부터 11시까지 14번 전화. 받지 않자 '집 앞에 있다'는 문자 3건." required></textarea>
+          </label>
+          <label class="field full">
+            <span>증거 메모 <span class="hint">(선택 — 캡처 파일명·보관 위치)</span></span>
+            <input type="text" id="f-evid" placeholder="예) 카톡 캡처 2장 · 휴대폰 원본 보관 / 관리사무소 CCTV(2주 보관)">
+          </label>
+        </div>
+        <div class="row-actions">
+          <button type="submit" class="btn btn-primary" id="btn-add">
+            <span aria-hidden="true">＋</span> 사건 추가
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-sample">샘플 예시 불러오기</button>
+          <button type="button" class="btn btn-ghost" id="btn-reset">전체 초기화</button>
+        </div>
+      </form>
+
+      <div class="tl-head">
+        <h3>기록된 사건 <span id="tl-count" style="color:var(--gold-ink)">0건</span></h3>
+        <span class="tl-meta" id="tl-period">기간 —</span>
+      </div>
+      <ul class="tl" id="tl-list"></ul>
+      <div class="tl-empty" id="tl-empty">아직 기록이 없습니다. 위에서 사건을 추가하면 시간순으로 정렬됩니다.<br><span style="font-size:12.5px">처음이라면 <b>샘플 예시 불러오기</b>로 형식을 확인해 보세요.</span></div>
+      <p class="note">
+        이 페이지를 닫으면 입력한 내용은 사라집니다(기기에 남기지 않음). 필요한 내용은 <b>요약표로 출력해 보관</b>하세요.
+        입력 내용은 민감정보일 수 있으므로 공용 기기에서는 사용 후 <b>창을 닫아 주세요</b>. 다른 사람이 이 기기를 함께 쓴다면 시크릿(비공개) 창 사용을 권합니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══ 3. 출력 ══ -->
+  <section id="export" aria-labelledby="export-title">
+    <div class="card export">
+      <div class="sec-head" style="margin-bottom:0">
+        <span class="sec-num" style="background:rgba(200,169,97,.18)" aria-hidden="true">3</span>
+        <div><h2 id="export-title" style="font-size:20px">경찰 제출용 요약표 PDF 저장</h2></div>
+      </div>
+      <p>
+        표지(자가점검 결과·기록 개요) + 시간순 사건 일람표를 A4 한 장으로 정리합니다.
+        인쇄 대화상자에서 프린터 대신 <b>‘PDF로 저장’</b>을 선택하면 파일로 보관할 수 있습니다.
+      </p>
+      <label class="field name-field">
+        <span>표지에 넣을 이름 <span class="hint">(선택)</span></span>
+        <input type="text" id="f-name" placeholder="예) 김OO" autocomplete="off">
+      </label>
+      <div class="row-actions" style="margin-top:16px">
+        <button type="button" class="btn btn-primary" id="btn-print" style="flex:1 1 220px">
+          <span aria-hidden="true">🖨</span> 요약표 PDF 저장(인쇄)
+        </button>
+        <button type="button" class="btn btn-ghost" id="btn-preview">표지 미리보기</button>
+      </div>
+      <p class="hintline">
+        출력 전 확인: 원본 증거(캡처·녹음·CCTV)는 별도로 보관하고, 제출 시 “원본 보관 중”이라고 함께 알리면 됩니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══ 4. 와이드가드 ══ -->
+  <!-- LICENSE-CONFIRMED (2026-12-09): 경비업 허가증 제2442호 사본 확인 완료.
+       경기도남부경찰청 발행 2025.10.13 / 허가경비업무: 시설경비·신변보호·혼잡·교통유도경비 / 유효기간 2030.10.12.
+       사본: attachments/2026-12-09/1000036638-e2b935e0b57149eab4aaa3d683d34fee.jpg
+       신변보호업 포함이 확인되어 '출퇴근·등하교 동행'·'법원·경찰서 출석 동행' 문구를 복원했다.
+       '무료' 단정은 복원하지 않았다(별도 확인 사항). 근거·경위는 work/safelog-site/legal-status.md 참고. -->
+  <section id="guard" aria-labelledby="guard-title">
+    <div class="card guard">
+      <div class="guard-top">
+        <span class="guard-logo" aria-hidden="true">WG</span>
+        <div>
+          <h3 id="guard-title">출퇴근·법원 동행 등 현장 보호가 필요할 때</h3>
+          <p class="sub"><b style="color:var(--gold-ink)">제휴 현장 안전 상담</b> · <span style="white-space:nowrap">㈜와이드가드</span> · 경비업 허가 제2442호 · 경기도남부경찰청 정식 경비법인</p>
+        </div>
+      </div>
+      <p class="body">
+        신고·기록과 별개로, 실제 이동 구간의 안전이 걱정된다면 정식 허가를 받은 경비법인에 현장 동행 보호를 상담할 수 있습니다.
+        30초면 신청됩니다.
+      </p>
+      <div class="cred">
+        <span>경비업 허가 제2442호</span>
+        <span>출퇴근·등하교 동행</span>
+        <span>법원·경찰서 출석 동행</span>
+        <span>주거지 순찰·시설 점검</span>
+      </div>
+      <p style="font-size:12.3px; color:var(--muted); margin-top:10px">
+        허가 업종: 시설경비 · 신변보호 · 혼잡·교통유도경비 · 유효기간 2030.10.12
+      </p>
+      <div class="guard-actions">
+        <a class="btn btn-primary" href="https://www.wideguard.co.kr/consult" target="_blank" rel="noopener noreferrer">
+          30초 간편상담 신청
+        </a>
+        <a class="btn btn-ghost" href="tel:0319452001">전화 상담 031-945-2001</a>
+      </div>
+      <p style="font-size:12.3px; color:var(--muted); margin-top:10px">
+        상담 연결은 <span style="white-space:nowrap">㈜와이드가드</span>가 제공하는 별도 서비스입니다. 비용과 상담 가능 범위는 상담 시 안내받으세요.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="fcard">
+      <b>꼭 확인하세요</b>
+      <ul>
+        <li>본 서비스(안심로그)는 <b>법률 자문·법률 판단·수사 대행이 아닌 개인 기록 정리 보조 도구</b>이며, 변호사법상 법률사무를 수행하지 않습니다.</li>
+        <li>긴급하거나 신체 위험이 있다면 즉시 <a href="tel:112">112</a>에 신고하세요. 여성긴급전화 <a href="tel:1366">1366</a>은 24시간 무료 상담입니다.</li>
+        <li>자가점검 결과는 참고용이며, 실제 법 적용 여부는 수사기관·법원의 판단에 따릅니다.</li>
+      </ul>
+      <b style="display:block; margin-top:14px">개인정보 처리</b>
+      <ul>
+        <li>체크·메모 등 모든 입력은 브라우저(자바스크립트) 안에서만 계산되며 <b>서버로 전송되지 않습니다.</b></li>
+        <li>입력값을 쿠키·로컬저장소에 <b>저장하지 않습니다.</b> 새로고침·닫기 시 사라집니다.</li>
+        <li>입력 내용은 민감정보일 수 있으므로 공용 기기에서는 사용 후 <b>창을 닫아 주세요.</b></li>
+        <li>외부 스크립트·광고·분석 도구를 넣지 않았습니다. 저장 버튼을 누르지 않는 한 파일도 만들어지지 않습니다.</li>
+      </ul>
+      <b style="display:block; margin-top:14px">운영 주체</b>
+      <ul>
+        <li>본 서비스는 <b>무료 정보 제공 도구</b>로, 개인사업자 <b>올뉴(All new)철거</b>가 운영합니다. 현재 결제·유료 판매 기능은 제공하지 않습니다.</li>
+        <li>올뉴(All new)철거 · 대표 김종연 · 사업자등록번호 <b>354-20-02709</b></li>
+        <li>사업장 주소: 경기도 고양시 일산동구 중앙로1275번길 60-31, 206-2호</li>
+      </ul>
+      <b style="display:block; margin-top:14px">제휴 현장 안전 상담</b>
+      <ul>
+        <li>하단 상담 연결은 <span style="white-space:nowrap">㈜와이드가드</span>가 제공하는 <b>별도 서비스</b>이며, 운영 주체(올뉴)와 사업자가 다릅니다. 상담을 신청하면 해당 상담은 ㈜와이드가드가 진행합니다.</li>
+        <li><span style="white-space:nowrap">㈜와이드가드</span> · 대표 김정환 · 대표전화 <a href="tel:0319452001">031-945-2001</a> · <a href="https://www.wideguard.co.kr/" target="_blank" rel="noopener noreferrer">www.wideguard.co.kr</a> · 경비업 허가 제2442호</li>
+      </ul>
+      <p style="margin-top:14px; color:#A8B6C6">안심로그 · 운영: 올뉴(All new)철거 · 제휴 상담: ㈜와이드가드 · 2026-12-09</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ══ 인쇄 전용 문서 ══ -->
+<div id="printDoc" aria-hidden="true"></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ─────────────────────────── 데이터 ─────────────────────────── */
+  var CURRENT_ITEMS = [
+    { id:'c1', label:'접근·따라다니기', desc:'집·직장·학교 근처에서 다가오거나 뒤따라옴', w:1, crit:false },
+    { id:'c2', label:'진로 막기', desc:'앞을 가로막거나 붙잡고 이야기하려 함', w:1, crit:false },
+    { id:'c3', label:'주거·직장 근처에서 기다리기', desc:'문 앞·주차장·정문에서 서성이거나 지켜봄', w:1, crit:false },
+    { id:'c4', label:'전화·문자·SNS 반복 연락', desc:'차단·거절 후에도 계속 걸거나 메시지를 보냄', w:1, crit:false },
+    { id:'c5', label:'집·직장에 물건 두기', desc:'선물·편지·택배를 두고 가거나 전달함', w:1, crit:false },
+    { id:'c6', label:'주거지 침입·문·차량 손괴', desc:'집 안까지 들어오거나 출입문·차를 망가뜨림', w:1, crit:true },
+    { id:'c7', label:'신체 접촉·폭행·협박', desc:'붙잡거나 밀치고, “죽이겠다” 등 해를 끼치겠다고 함', w:1, crit:true },
+    { id:'c8', label:'개인정보·계정·위치 무단 확인', desc:'SNS·계정·통신내역·위치를 허락 없이 보거나 캐냄', w:1, crit:false }
+  ];
+
+  var AMEND_ITEMS = [
+    { id:'a1', label:'관계 형성·재개 강요', desc:'지속적으로 만남·교제·연락을 요구하고 거절을 무시함', w:2, crit:false },
+    { id:'a2', label:'위치 추적·감시', desc:'차량·휴대폰·CCTV·앱 등으로 동선이나 행동을 감시함', w:2, crit:false },
+    { id:'a3', label:'개인정보를 이용한 통제', desc:'비밀번호·신분정보·사생활 정보로 협박하거나 행동을 통제함', w:2, crit:false },
+    { id:'a4', label:'반려동물 위해', desc:'키우는 동물에 해를 끼치거나 데려가겠다고 함', w:2, crit:true },
+    { id:'a5', label:'사회적 교류 차단', desc:'가족·친구·직장 동료와의 만남을 방해하거나 위협함', w:2, crit:false }
+  ];
+
+  var CATS = [
+    { v:'접근·따라다니기', crit:false },
+    { v:'진로 막기·붙잡기', crit:false },
+    { v:'주거·직장 근처 기다리기', crit:false },
+    { v:'전화·문자·SNS 연락', crit:false },
+    { v:'물건 두기·전달', crit:false },
+    { v:'주거지 침입·손괴', crit:true },
+    { v:'신체 접촉·폭행·협박', crit:true },
+    { v:'위치추적·감시', crit:false },
+    { v:'개인정보 통제·협박', crit:false },
+    { v:'관계 형성·재개 강요', crit:false },
+    { v:'반려동물 위협', crit:true },
+    { v:'사회적 교류 차단', crit:false },
+    { v:'기타', crit:false }
+  ];
+
+  var LEVELS = {
+    0: {
+      badge:'🟢 점검 전', color:'0',
+      title:'아직 체크된 항목이 없습니다',
+      guide:[
+        '해당 항목이 없어도 불안하다면, 있었던 일을 날짜와 함께 기록해 두는 것이 가장 도움이 됩니다.',
+        '한 번의 행동도 반복되면 수사기관의 검토가 필요한 상황이 될 수 있습니다. 아래 타임라인에 남겨 두세요.',
+        '연락을 원하지 않는다는 뜻을 문자·메시지로 한 번 분명히 남기면 이후 판단에 도움이 됩니다.'
+      ],
+      actions:['timeline']
+    },
+    1: {
+      badge:'🟢 주의', color:'1',
+      title:'지금부터 기록을 시작하세요',
+      guide:[
+        '아직 여러 유형에 해당하지는 않지만, 한 번의 행동도 반복되면 수사기관의 검토가 필요한 상황이 될 수 있습니다.',
+        '사건이 생길 때마다 날짜·시간·내용을 바로 적어 두세요(아래 타임라인).',
+        '카톡·문자·통화 기록은 삭제하지 말고 캡처해 원본과 함께 보관하세요.',
+        '연락하지 말라는 뜻을 문자로 한 번 분명히 남기고, 그 기록도 보관하세요.',
+        '반복된다면 112 상담 또는 여성긴급전화 1366(24시간 무료)에 상황을 물어보세요.'
+      ],
+      actions:['timeline','1366']
+    },
+    2: {
+      badge:'🟡 경고', color:'2',
+      title:'증거를 정리하고 도움을 요청할 단계입니다',
+      guide:[
+        '여러 유형이 겹쳤습니다. 반복·지속된다면 수사기관의 검토와 신고 상담이 필요한 상황일 수 있습니다.',
+        '지금 타임라인을 채워 경찰 제출용 요약표를 만들어 두세요.',
+        '112에 신고하거나 경찰서 여성·청소년과에 상담하면 긴급응급조치·잠정조치 등 보호조치를 요청할 수 있습니다.',
+        '주거지 보안(비밀번호 교체, CCTV·비상벨)과 직장·학교 보안 담당자에게도 알리세요.',
+        '이동 구간이 걱정되면 아래 와이드가드 현장 동행 상담을 받아보세요.'
+      ],
+      actions:['112','1366','guard','timeline']
+    },
+    3: {
+      badge:'🔴 고위험', color:'3',
+      title:'지금 바로 신고를 검토하세요',
+      guide:[
+        '폭력·협박·주거 침입·반려동물 위해 등 위험 신호가 확인됩니다. 혼자 대응하지 마세요.',
+        '즉시 112에 신고하세요. 경찰에 신변보호(순찰·위치 확인)를 요청할 수 있습니다.',
+        '여성긴급전화 1366(24시간)에서 피해자 지원·임시 보호와 법률 지원 연계를 무료로 받을 수 있습니다.',
+        '가족·지인과 동행하고, 귀가 시간·경로를 바꾸고, 사용 중인 비밀번호를 모두 교체하세요.',
+        '출력한 요약표와 원본 증거를 경찰서에 제출하고, 필요하면 현장 동행 보호를 상담하세요.'
+      ],
+      actions:['112','1366','guard','timeline']
+    }
+  };
+
+  var SAMPLE = [
+    {
+      date:'2026-11-28', time:'21:40', cat:'전화·문자·SNS 연락',
+      memo:'헤어진 뒤 그날 밤 9시 40분부터 11시까지 14번 전화를 걸어옴. 받지 않자 "집 앞에 있다", "안 나오면 올라간다"는 문자 3건을 보냄.',
+      evid:'카톡·통화기록 캡처 2장 (원본 휴대폰 보관)'
+    },
+    {
+      date:'2026-12-03', time:'08:10', cat:'주거·직장 근처 기다리기',
+      memo:'출근하려고 나서니 아파트 정문 앞에 서 있다가 100m 정도 따라옴. 버스 정류장에서 함께 타려 해서 다음 버스를 탐.',
+      evid:'관리사무소 정문 CCTV (약 2주 보관) · 버스정류장 위치 기록'
+    }
+  ];
+
+  /* ─────────────────────────── 상태 ─────────────────────────── */
+  var state = { checks:{}, events:[], seq:0 };
+
+  /* ─────────────────────────── DOM ─────────────────────────── */
+  var $ = function(id){ return document.getElementById(id); };
+  var listCurrent = $('list-current'), listAmend = $('list-amend');
+  var resultBox = $('result'), lvlBadge = $('lvl-badge'), lvlWhy = $('lvl-why'),
+      lvlTitle = $('lvl-title'), lvlGuide = $('lvl-guide'), lvlActions = $('lvl-actions');
+  var fDate = $('f-date'), fTime = $('f-time'), fCat = $('f-cat'), fMemo = $('f-memo'), fEvid = $('f-evid'), fName = $('f-name');
+  var tlList = $('tl-list'), tlEmpty = $('tl-empty'), tlCount = $('tl-count'), tlPeriod = $('tl-period');
+  var printDoc = $('printDoc'), toastEl = $('toast');
+
+  /* ─────────────────────────── 유틸 ─────────────────────────── */
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  var WD = ['일','월','화','수','목','금','토'];
+  function parts(d){
+    var p = String(d || '').split('-');
+    return { y:p[0]||'', m:p[1]||'', d:p[2]||'', wd: WD[new Date(d + 'T00:00:00').getDay()] || '' };
+  }
+  function fmtDay(d){
+    var p = parts(d);
+    if(!p.y) return '날짜 미기록';
+    return p.y + '.' + p.m + '.' + p.d + ' (' + p.wd + ')';
+  }
+  function fmtTime(t){ return t ? t : ''; }
+  function todayStr(){
+    var n = new Date(), p = function(x){ return (x<10?'0':'') + x; };
+    return n.getFullYear() + '-' + p(n.getMonth()+1) + '-' + p(n.getDate());
+  }
+  function nowTimeStr(){
+    var n = new Date(), p = function(x){ return (x<10?'0':'') + x; };
+    return p(n.getHours()) + ':' + p(n.getMinutes());
+  }
+  var toastTimer;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
+  }
+
+  /* ─────────────────────────── 체크리스트 렌더 ─────────────────────────── */
+  function chkNode(it, isAmend){
+    var label = document.createElement('label');
+    label.className = 'chk';
+    label.innerHTML =
+      '<input type="checkbox" id="' + it.id + '" data-w="' + it.w + '"' + (it.crit ? ' data-crit="1"' : '') + '>' +
+      '<span class="chk-text"><b>' + esc(it.label) + '</b>' +
+      '<small>' + esc(it.desc) + '</small></span>';
+    return label;
+  }
+  CURRENT_ITEMS.forEach(function(it){ listCurrent.appendChild(chkNode(it, false)); });
+  AMEND_ITEMS.forEach(function(it){ listAmend.appendChild(chkNode(it, true)); });
+
+  CATS.forEach(function(c){
+    var o = document.createElement('option');
+    o.value = c.v; o.textContent = c.v;
+    fCat.appendChild(o);
+  });
+
+  /* ─────────────────────────── 점검 계산 ─────────────────────────── */
+  function assess(){
+    var score = 0, cntC = 0, cntA = 0, crit = 0, picked = [];
+    CURRENT_ITEMS.concat(AMEND_ITEMS).forEach(function(it){
+      var el = $(it.id);
+      var on = !!(el && el.checked);
+      var lab = el ? el.closest('.chk') : null;
+      if(lab) lab.classList.toggle('on', on);
+      if(!on) return;
+      score += it.w;
+      if(it.w > 1) cntA++; else cntC++;
+      if(it.crit) crit++;
+      picked.push(it.label);
+    });
+    $('cnt-current').textContent = cntC + '개 체크';
+    $('cnt-amend').textContent = cntA + '개 체크';
+
+    var level;
+    if(score === 0) level = 0;
+    else if(score <= 2) level = 1;
+    else if(score <= 5) level = 2;
+    else level = 3;
+    if(crit >= 1) level = Math.max(level, 2);
+    if(crit >= 2 || cntA >= 3) level = 3;
+
+    return { score:score, cntC:cntC, cntA:cntA, crit:crit, level:level, picked:picked };
+  }
+
+  function actionNode(kind){
+    var a;
+    if(kind === '112'){
+      a = document.createElement('a');
+      a.href = 'tel:112'; a.className = 'btn btn-red btn-sm'; a.textContent = '📞 112 신고';
+    } else if(kind === '1366'){
+      a = document.createElement('a');
+      a.href = 'tel:1366'; a.className = 'btn btn-ghost btn-sm'; a.textContent = '☎ 1366 상담(24시간)';
+    } else if(kind === 'guard'){
+      a = document.createElement('a');
+      a.href = '#guard'; a.className = 'btn btn-ghost btn-sm'; a.textContent = '🛡 와이드가드 상담';
+    } else {
+      a = document.createElement('button');
+      a.type = 'button'; a.className = 'btn btn-ghost btn-sm'; a.textContent = '✎ 타임라인 기록하기';
+      a.addEventListener('click', function(){
+        $('timeline').scrollIntoView({ behavior:'smooth', block:'start' });
+        setTimeout(function(){ fMemo.focus({ preventScroll:true }); }, 450);
+      });
+    }
+    return a;
+  }
+
+  function renderResult(){
+    var r = assess();
+    resultBox.setAttribute('data-level', String(r.level));
+    lvlBadge.textContent = LEVELS[r.level].badge;
+    lvlTitle.textContent = LEVELS[r.level].title;
+
+    if(r.level === 0){
+      lvlWhy.innerHTML = '항목을 체크하면 자가점검 단계가 표시됩니다.';
+    } else {
+      lvlWhy.innerHTML = '체크 <b>' + (r.cntC + r.cntA) + '개</b>' +
+        (r.cntA ? ' (개정안 유형 <b>' + r.cntA + '개</b>)' : '') +
+        ' · 자가점검 점수 <b>' + r.score + '</b>' +
+        (r.crit ? ' · <b>고위험 신호 ' + r.crit + '개</b>' : '');
+    }
+
+    lvlGuide.innerHTML = LEVELS[r.level].guide.map(function(g){ return '<li>' + esc(g) + '</li>'; }).join('');
+    lvlActions.innerHTML = '';
+    LEVELS[r.level].actions.forEach(function(k){ lvlActions.appendChild(actionNode(k)); });
+
+    return r;
+  }
+
+  document.addEventListener('change', function(e){
+    if(e.target && e.target.matches('.chk input')) renderResult();
+  });
+
+  /* ─────────────────────────── 타임라인 ─────────────────────────── */
+  function sortKey(ev){
+    return ev.date + 'T' + (ev.time || '00:00') + '#' + ev.seq;
+  }
+  function sortedEvents(){
+    return state.events.slice().sort(function(a,b){
+      var ka = sortKey(a), kb = sortKey(b);
+      return ka < kb ? -1 : ka > kb ? 1 : 0;
+    });
+  }
+  function isCritCat(cat){
+    for(var i=0;i<CATS.length;i++){ if(CATS[i].v === cat) return !!CATS[i].crit; }
+    return false;
+  }
+
+  function renderTimeline(){
+    var rows = sortedEvents();
+    tlCount.textContent = rows.length + '건';
+    tlEmpty.style.display = rows.length ? 'none' : 'block';
+    tlList.innerHTML = '';
+
+    if(rows.length){
+      var first = rows[0], last = rows[rows.length-1];
+      tlPeriod.innerHTML = fmtDay(first.date) + ' ~ ' + fmtDay(last.date);
+    } else {
+      tlPeriod.textContent = '기간 —';
+    }
+
+    rows.forEach(function(ev){
+      var li = document.createElement('li');
+      li.className = 'ev';
+      var p = parts(ev.date);
+      var dateHtml = '<b>' + esc(p.y + '.' + p.m + '.' + p.d) + '</b>' +
+                     '<span class="ev-wd">' + esc(p.wd ? '(' + p.wd + ')' : '') + '</span>' +
+                     '<span class="ev-time">' + esc(ev.time || '시간 미기록') + '</span>';
+      var memo = document.createElement('div');
+      memo.className = 'ev-memo';
+      memo.textContent = ev.memo;
+
+      li.innerHTML =
+        '<div class="ev-date">' + dateHtml + '</div>' +
+        '<div class="ev-body">' +
+          '<span class="tag' + (isCritCat(ev.cat) ? ' crit' : '') + '">' + esc(ev.cat) + '</span>' +
+        '</div>' +
+        '<button type="button" class="ev-del" aria-label="이 사건 삭제" title="삭제">✕</button>';
+
+      li.querySelector('.ev-body').appendChild(memo);
+      if(ev.evid){
+        var ev2 = document.createElement('div');
+        ev2.className = 'ev-evid';
+        ev2.textContent = ev.evid;
+        li.querySelector('.ev-body').appendChild(ev2);
+      }
+      li.querySelector('.ev-del').addEventListener('click', function(){
+        state.events = state.events.filter(function(x){ return x.id !== ev.id; });
+        renderTimeline();
+        toast('사건을 삭제했습니다.');
+      });
+      tlList.appendChild(li);
+    });
+  }
+
+  function addEvent(data){
+    state.seq += 1;
+    state.events.push({
+      id: 'e' + state.seq + '_' + Date.now(),
+      seq: state.seq,
+      date: data.date, time: data.time || '', cat: data.cat, memo: data.memo, evid: data.evid || ''
+    });
+  }
+
+  $('ev-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var d = fDate.value, m = fMemo.value.trim();
+    if(!d){ toast('사건 날짜를 선택해 주세요.'); fDate.focus(); return; }
+    if(!m){ toast('상대방 행동 메모를 적어 주세요.'); fMemo.focus(); return; }
+    addEvent({ date:d, time:fTime.value, cat:fCat.value, memo:m, evid:fEvid.value.trim() });
+    fMemo.value = ''; fEvid.value = '';
+    renderTimeline();
+    toast('사건 1건을 추가했습니다. 시간순으로 정렬했습니다.');
+    fMemo.focus();
+  });
+
+  $('btn-now').addEventListener('click', function(){
+    if(!fDate.value) fDate.value = todayStr();
+    fTime.value = nowTimeStr();
+  });
+
+  $('btn-sample').addEventListener('click', function(){
+    SAMPLE.forEach(addEvent);
+    renderTimeline();
+    toast('샘플 예시 2건을 불러왔습니다. 실제 내용으로 고쳐 쓰세요.');
+  });
+
+  $('btn-reset').addEventListener('click', function(){
+    if(!state.events.length){ toast('초기화할 기록이 없습니다.'); return; }
+    if(!window.confirm('기록된 사건 ' + state.events.length + '건을 모두 지웁니다. 계속할까요?')) return;
+    state.events = [];
+    renderTimeline();
+    toast('모든 기록을 지웠습니다.');
+  });
+
+  /* ─────────────────────────── 인쇄용 문서 ─────────────────────────── */
+  function renderPrintDoc(opts){
+    opts = opts || {};
+    var r = opts.result || assess();
+    var rows = sortedEvents();
+    var today = todayStr();
+    var name = (fName.value || '').trim();
+
+    var levelText = r.level === 0 ? '체크된 항목 없음' : LEVELS[r.level].badge.replace(/^[^\s]+\s/, '');
+    var periodTxt = rows.length ? (fmtDay(rows[0].date) + ' ~ ' + fmtDay(rows[rows.length-1].date)) : '기록 없음';
+
+    var pickedHtml = r.picked.length
+      ? '<ul class="steps">' + r.picked.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+      : '<div class="empty" style="margin-top:2mm">체크된 항목이 없습니다.</div>';
+
+    var tableHtml = rows.length
+      ? '<table><thead><tr><th class="num">연번</th><th class="when">일시</th><th class="cat">유형</th><th>상대방 행동</th><th style="width:34mm">증거</th></tr></thead><tbody>' +
+        rows.map(function(ev, i){
+          var p = parts(ev.date);
+          return '<tr>' +
+            '<td class="num">' + (i+1) + '</td>' +
+            '<td class="when">' + esc(p.y + '.' + p.m + '.' + p.d + '(' + p.wd + ')' + (ev.time ? ' ' + ev.time : '')) + '</td>' +
+            '<td class="cat">' + esc(ev.cat) + '</td>' +
+            '<td>' + esc(ev.memo).replace(/\n/g, '<br>') + '</td>' +
+            '<td>' + (ev.evid ? esc(ev.evid) : '—') + '</td>' +
+          '</tr>';
+        }).join('') + '</tbody></table>'
+      : '<div class="empty">기록된 사건이 없습니다.</div>';
+
+    printDoc.innerHTML =
+      '<div class="cover">' +
+        '<div class="plabel">경찰·법원 제출 참고자료</div>' +
+        '<div class="ptopline"></div>' +
+        '<h1>스토킹 피해 증거 기록 정리표</h1>' +
+        '<p style="font-size:10.5pt; color:#33475d; margin:0 0 7mm">피해자 본인이 작성한 시간순 기록 정리 자료입니다.</p>' +
+        '<table class="meta">' +
+          '<tr><td>작성일</td><td>' + esc(fmtDay(today)) + '</td></tr>' +
+          '<tr><td>작성자</td><td>' + (name ? esc(name) : '— (미기재)') + '</td></tr>' +
+          '<tr><td>기록 기간</td><td>' + esc(periodTxt) + '</td></tr>' +
+          '<tr><td>기록 건수</td><td>' + rows.length + '건</td></tr>' +
+          '<tr><td>자가진단 결과</td><td><span class="pbadge">' + esc(levelText) + '</span>' +
+            ' 체크 ' + (r.cntC + r.cntA) + '개' + (r.cntA ? ' (개정안 유형 ' + r.cntA + '개)' : '') + '</td></tr>' +
+        '</table>' +
+        '<h2>자가진단 체크 항목</h2>' + pickedHtml +
+        '<h2>제출 시 함께 알리면 좋은 것</h2>' +
+        '<ul class="steps">' +
+          '<li>원본 증거(휴대폰 캡처 원본·녹음·CCTV)는 별도로 보관하고 있다는 사실</li>' +
+          '<li>같은 행동이 반복된 횟수와, 연락을 중단해 달라고 요청한 날짜</li>' +
+          '<li>신고·상담 이력(112 신고 접수번호, 1366 상담일 등)</li>' +
+        '</ul>' +
+        '<div class="sign">' +
+          '<div><span>작성자 서명</span></div>' +
+          '<div><span>작성 일자</span></div>' +
+        '</div>' +
+        '<div class="pfoot">' +
+          '※ 본 문서는 피해자가 직접 작성한 기록 정리 자료이며, 법률 자문이나 수사기관의 판단을 대신하지 않습니다.<br>' +
+          '※ 안심로그는 법률 자문·법률 판단·수사 대행을 하지 않으며, 변호사법상 법률사무를 수행하지 않습니다.<br>' +
+          '※ 이 문서는 안심로그에서 작성자의 브라우저 안에서만 생성되었고, 어떤 내용도 서버로 전송되지 않았습니다.<br>' +
+          '※ 긴급 상황은 112, 24시간 피해자 상담은 여성긴급전화 1366.' +
+        '</div>' +
+      '</div>' +
+      '<div class="list">' +
+        '<h2>사건 일람표 (시간순)</h2>' + tableHtml +
+        '<div class="pfoot">총 ' + rows.length + '건 · 출력일 ' + esc(fmtDay(today)) + ' · 안심로그 기록 정리표</div>' +
+      '</div>';
+  }
+
+  $('btn-print').addEventListener('click', function(){
+    if(!state.events.length){
+      if(!window.confirm('기록된 사건이 없습니다. 자가진단 결과만 담아 인쇄할까요?')) return;
+    }
+    renderPrintDoc();
+    window.print();
+  });
+
+  $('btn-preview').addEventListener('click', function(){
+    var w = window.open('', '_blank');
+    if(!w){ toast('팝업이 차단되었습니다. 인쇄 버튼을 사용해 주세요.'); return; }
+    renderPrintDoc();
+    var css = document.querySelector('style').textContent;
+    w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
+      '<title>안심로그 요약표 미리보기</title><style>' + css + '</style>' +
+      '<style>#printDoc{display:block !important} body{background:#F1F5FA; padding:24px} ' +
+      '#printDoc .cover, #printDoc .list{background:#fff; max-width:210mm; margin:0 auto 20px; padding:16mm 14mm; box-shadow:0 6px 24px rgba(10,26,47,.12); border:1px solid #E4E9F1}</style>' +
+      '</head><body>' + printDoc.innerHTML + '</body></html>');
+    w.document.close();
+  });
+
+  window.addEventListener('beforeprint', function(){ renderPrintDoc(); });
+
+  /* 상단 고정 안내 높이를 재어 스크롤 위치 보정 */
+  function syncNoticeHeight(){
+    var el = document.querySelector('.notice');
+    if(el) document.documentElement.style.setProperty('--notice-h', Math.round(el.getBoundingClientRect().height) + 'px');
+  }
+
+  /* 초기화 */
+  syncNoticeHeight();
+  window.addEventListener('resize', syncNoticeHeight);
+  window.addEventListener('orientationchange', function(){ setTimeout(syncNoticeHeight, 250); });
+  fDate.value = todayStr();
+  renderResult();
+  renderTimeline();
+})();
+</script>
+</body>
+</html>
