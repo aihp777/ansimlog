@@ -440,10 +440,10 @@ async def main():
             await pg.locator('.ev-photo').count())
         chk("백업 복원: 영상 2개(원본 기기 보관, 재생 미리보기 없음)",
             await pg.locator('.ev-video').count() == 2 and await pg.locator('.ev-video video').count() == 0)
-        await pg.evaluate("document.getElementById('timeline').scrollIntoView({block:'start'})")
-        await pg.wait_for_timeout(900)
+        await pg.evaluate("""(()=>{const t=document.querySelector('#timeline .tl'); t.scrollIntoView({block:'center'});})()""")
+        await pg.wait_for_timeout(1200)
         await pg.screenshot(path=str(BASE/'qa'/'live-ansimlog-media-2026-12-09.png'))
-        await pg.locator('#attach').scroll_into_view_if_needed(); await pg.wait_for_timeout(400)
+        await pg.locator('#attach').scroll_into_view_if_needed(); await pg.wait_for_timeout(500)
         await pg.screenshot(path=str(BASE/'qa'/'live-ansimlog-attach-form-2026-12-09.png'))
 
 
