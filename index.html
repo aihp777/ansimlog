@@ -227,7 +227,6 @@
   select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237E6425' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:34px}
   .row-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
   .row-actions .btn{flex:1 1 0; min-width:140px}
-  .btn-now{flex:none; min-height:48px; padding:0 13px; border-radius:11px; border:1px dashed #D3DCE7; background:var(--paper-3); color:var(--gold-ink); font-size:12.8px; font-weight:700}
 
   .tl-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:26px 0 10px; flex-wrap:wrap}
   .tl-head h3{font-size:15.5px; color:var(--navy-900)}
@@ -321,6 +320,37 @@
   }
   .toast.show{opacity:1; transform:translate(-50%,0)}
 
+  /* ── 빠른 이동·원터치 칩 ───────────────────────────── */
+  .quicknav{display:flex; gap:8px; overflow-x:auto; padding:4px 0 6px; margin-top:16px; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+  .quicknav::-webkit-scrollbar{display:none}
+  .quicknav a, .quicknav button{
+    flex:none; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:9px 14px;
+    border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--navy-900);
+    font-size:13.5px; font-weight:700; text-decoration:none; white-space:nowrap;
+    box-shadow:0 1px 2px rgba(10,26,47,.05); font-family:inherit; cursor:pointer;
+  }
+  .quicknav a:hover{border-color:var(--gold-d); background:var(--gold-tint)}
+  .quicknav .qn-load{color:var(--gold-ink); border-color:var(--gold-line); background:var(--gold-tint)}
+  .quicknav .qn-load:hover{background:#F6EDD9}
+
+  .chips{display:flex; flex-wrap:wrap; gap:7px; margin-top:-2px}
+  .chips .chip{
+    display:inline-flex; align-items:center; gap:5px; min-height:42px; padding:7px 13px;
+    border-radius:999px; border:1px solid #D6DEE9; background:var(--paper-3); color:var(--navy-700);
+    font-size:13px; font-weight:700; font-family:inherit; cursor:pointer;
+  }
+  .chips .chip:hover{border-color:var(--gold-d); background:var(--gold-tint); color:var(--gold-ink)}
+  .chips .chip-main{background:var(--gold-tint); border-color:var(--gold-line); color:var(--gold-ink)}
+  .next-step{margin-top:14px}
+
+  /* ── 저장 버튼 ───────────────────────────── */
+  .save-main{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px}
+  @media (max-width:560px){ .save-main{grid-template-columns:1fr} }
+  .btn-lg{flex-direction:column; gap:3px; min-height:66px; padding:12px 14px; font-size:15.5px; line-height:1.25; text-align:center}
+  .btn-lg small{font-size:11.8px; font-weight:600; opacity:.82; letter-spacing:0; line-height:1.3}
+  .save-sub{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+  .save-sub .btn{flex:1 1 auto; min-height:44px; font-size:13px; padding:9px 12px}
+
   /* ── 인쇄 문서 ───────────────────────────── */
   @media (max-width:560px){
     .ev{display:grid; grid-template-columns:1fr auto;
@@ -404,10 +434,18 @@
     </p>
     <div class="pills">
       <span class="pill ok">입력 내용 서버 전송 없음</span>
-      <span class="pill ok">기기에 저장하지 않음</span>
+      <span class="pill ok">자동 저장 없음 · 저장은 직접</span>
       <span class="pill">법률 자문 아님 · 112 우선</span>
     </div>
   </header>
+
+  <!-- ══ 빠른 이동 (모바일 원터치) ══ -->
+  <nav class="quicknav" aria-label="단계 바로가기">
+    <a href="#check"><span aria-hidden="true">①</span> 1분 자가점검</a>
+    <a href="#timeline"><span aria-hidden="true">②</span> 기록 정리</a>
+    <a href="#export"><span aria-hidden="true">③</span> 파일 저장·상담</a>
+    <button type="button" class="qn-load" id="btn-nav-load"><span aria-hidden="true">📂</span> 저장한 파일 불러오기</button>
+  </nav>
 
   <!-- ══ 1. 위험 신호 자가점검 ══ -->
   <section id="check" aria-labelledby="check-title">
@@ -448,6 +486,7 @@
         <h3 id="lvl-title">아직 체크된 항목이 없습니다</h3>
         <ul class="guide" id="lvl-guide"></ul>
         <div class="result-actions" id="lvl-actions"></div>
+        <a class="btn btn-primary btn-block next-step" href="#timeline">2단계 기록 정리로 바로 가기 →</a>
       </div>
     </div>
   </section>
@@ -471,11 +510,13 @@
           </label>
           <label class="field">
             <span>시간 <span class="hint">(모르면 비워 두세요)</span></span>
-            <div style="display:flex; gap:8px;">
-              <input type="time" id="f-time">
-              <button type="button" class="btn-now" id="btn-now" title="지금 시각으로 채우기">지금</button>
-            </div>
+            <input type="time" id="f-time">
           </label>
+          <div class="chips full" role="group" aria-label="날짜·시간 빠른 입력">
+            <button type="button" class="chip chip-main" id="chip-now">🕒 지금 시각</button>
+            <button type="button" class="chip" id="chip-today">오늘</button>
+            <button type="button" class="chip" id="chip-yesterday">어제</button>
+          </div>
           <label class="field full">
             <span>유형</span>
             <select id="f-cat"></select>
@@ -505,35 +546,48 @@
       <ul class="tl" id="tl-list"></ul>
       <div class="tl-empty" id="tl-empty">아직 기록이 없습니다. 위에서 사건을 추가하면 시간순으로 정렬됩니다.<br><span style="font-size:12.5px">처음이라면 <b>샘플 예시 불러오기</b>로 형식을 확인해 보세요.</span></div>
       <p class="note">
-        이 페이지를 닫으면 입력한 내용은 사라집니다(기기에 남기지 않음). 필요한 내용은 <b>요약표로 출력해 보관</b>하세요.
+        이 페이지를 닫으면 입력한 내용은 사라집니다(자동 저장 없음). 필요한 내용은 아래 <b>3번의 ‘내 기기에 파일로 저장’</b>에서 직접 파일로 내려받아 보관하세요.
         입력 내용은 민감정보일 수 있으므로 공용 기기에서는 사용 후 <b>창을 닫아 주세요</b>. 다른 사람이 이 기기를 함께 쓴다면 시크릿(비공개) 창 사용을 권합니다.
       </p>
+      <a class="btn btn-primary btn-block next-step" href="#export">3단계 파일 저장으로 가기 →</a>
     </div>
   </section>
 
-  <!-- ══ 3. 출력 ══ -->
+  <!-- ══ 3. 파일로 저장 ══ -->
   <section id="export" aria-labelledby="export-title">
     <div class="card export">
       <div class="sec-head" style="margin-bottom:0">
         <span class="sec-num" style="background:rgba(200,169,97,.18)" aria-hidden="true">3</span>
-        <div><h2 id="export-title" style="font-size:20px">경찰 제출용 요약표 PDF 저장</h2></div>
+        <div><h2 id="export-title" style="font-size:20px">내 폰·PC에 파일로 저장</h2></div>
       </div>
       <p>
-        표지(자가점검 결과·기록 개요) + 시간순 사건 일람표를 A4 한 장으로 정리합니다.
-        인쇄 대화상자에서 프린터 대신 <b>‘PDF로 저장’</b>을 선택하면 파일로 보관할 수 있습니다.
+        자동 저장은 하지 않습니다. <b>저장 버튼을 누를 때만</b> 이 기기의 다운로드 폴더로 파일이 내려받아지고, 서버로는 아무것도 전송되지 않습니다.
       </p>
       <label class="field name-field">
         <span>표지에 넣을 이름 <span class="hint">(선택)</span></span>
         <input type="text" id="f-name" placeholder="예) 김OO" autocomplete="off">
       </label>
-      <div class="row-actions" style="margin-top:16px">
-        <button type="button" class="btn btn-primary" id="btn-print" style="flex:1 1 220px">
-          <span aria-hidden="true">🖨</span> 요약표 PDF 저장(인쇄)
+
+      <div class="save-main">
+        <button type="button" class="btn btn-primary btn-lg" id="btn-save-html">
+          <span aria-hidden="true">📄</span> 요약표 파일로 저장
+          <small>.html · 폰에서 바로 열리고 인쇄돼요</small>
         </button>
-        <button type="button" class="btn btn-ghost" id="btn-preview">표지 미리보기</button>
+        <button type="button" class="btn btn-ghost btn-lg" id="btn-save-json">
+          <span aria-hidden="true">💾</span> 이어쓰기 백업 저장
+          <small>.json · 다음에 그대로 불러와요</small>
+        </button>
+      </div>
+
+      <div class="save-sub">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-print"><span aria-hidden="true">🖨</span> 인쇄/PDF</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-save-txt"><span aria-hidden="true">📝</span> 텍스트(.txt)</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-load-json"><span aria-hidden="true">📂</span> 백업 불러오기</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-preview">미리보기</button>
+        <input type="file" id="f-import" accept=".json,application/json" hidden>
       </div>
       <p class="hintline">
-        출력 전 확인: 원본 증거(캡처·녹음·CCTV)는 별도로 보관하고, 제출 시 “원본 보관 중”이라고 함께 알리면 됩니다.
+        표지(자가점검 결과·기록 개요) + 시간순 사건 일람표가 담깁니다. 원본 증거(캡처·녹음·CCTV)는 별도로 보관하고, 제출할 때 “원본 보관 중”이라고 함께 알리면 됩니다.
       </p>
     </div>
   </section>
@@ -590,8 +644,9 @@
       <ul>
         <li>체크·메모 등 모든 입력은 브라우저(자바스크립트) 안에서만 계산되며 <b>서버로 전송되지 않습니다.</b></li>
         <li>입력값을 쿠키·로컬저장소에 <b>저장하지 않습니다.</b> 새로고침·닫기 시 사라집니다.</li>
+        <li><b>자동 저장은 하지 않으며, 저장 버튼(요약표·텍스트·백업)을 누를 때만</b> 내 기기의 다운로드 폴더로 파일이 내려받아집니다. 그 파일은 서버로 전송되지 않습니다.</li>
         <li>입력 내용은 민감정보일 수 있으므로 공용 기기에서는 사용 후 <b>창을 닫아 주세요.</b></li>
-        <li>외부 스크립트·광고·분석 도구를 넣지 않았습니다. 저장 버튼을 누르지 않는 한 파일도 만들어지지 않습니다.</li>
+        <li>외부 스크립트·광고·분석 도구를 넣지 않았습니다. 저장 버튼을 누르지 않는 한 파일도 만들어지지 않습니다. 내려받은 파일에는 입력한 내용이 그대로 들어 있으므로 본인만 볼 수 있는 곳에 보관하세요.</li>
       </ul>
       <b style="display:block; margin-top:14px">운영 주체</b>
       <ul>
@@ -725,6 +780,7 @@
   var resultBox = $('result'), lvlBadge = $('lvl-badge'), lvlWhy = $('lvl-why'),
       lvlTitle = $('lvl-title'), lvlGuide = $('lvl-guide'), lvlActions = $('lvl-actions');
   var fDate = $('f-date'), fTime = $('f-time'), fCat = $('f-cat'), fMemo = $('f-memo'), fEvid = $('f-evid'), fName = $('f-name');
+  var fImport = $('f-import');
   var tlList = $('tl-list'), tlEmpty = $('tl-empty'), tlCount = $('tl-count'), tlPeriod = $('tl-period');
   var printDoc = $('printDoc'), toastEl = $('toast');
 
@@ -939,9 +995,24 @@
     fMemo.focus();
   });
 
-  $('btn-now').addEventListener('click', function(){
-    if(!fDate.value) fDate.value = todayStr();
+  /* 원터치 날짜·시간 칩 (폰에서 피커 반복 없이) */
+  function shiftDay(n){
+    var d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
+  }
+  $('chip-now').addEventListener('click', function(){
+    fDate.value = todayStr();
     fTime.value = nowTimeStr();
+    toast('지금 날짜·시각으로 채웠습니다.');
+  });
+  $('chip-today').addEventListener('click', function(){
+    fDate.value = todayStr();
+    toast('오늘 날짜로 채웠습니다.');
+  });
+  $('chip-yesterday').addEventListener('click', function(){
+    fDate.value = shiftDay(-1);
+    toast('어제 날짜로 채웠습니다.');
   });
 
   $('btn-sample').addEventListener('click', function(){
@@ -1047,6 +1118,306 @@
   });
 
   window.addEventListener('beforeprint', function(){ renderPrintDoc(); });
+
+  /* ─────────────────── 내 기기에 파일로 저장 · 백업 복원 ─────────────────── */
+  /* 저장한 .html 파일이 그 자체로(인터넷 없이) 열리고 인쇄되도록 하는 독립 스타일.
+     외부 폰트·이미지·스크립트를 하나도 참조하지 않습니다. */
+  var DOC_CSS = [
+    ':root{--ink:#101C2E;--muted:#4A5563;--line:#9AA5B2}',
+    '*{box-sizing:border-box}',
+    'html{-webkit-text-size-adjust:100%}',
+    'body{margin:0;background:#EDF1F6;color:#101C2E;line-height:1.6;font-size:15px;word-break:keep-all;',
+    'font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}',
+    '.docwrap{max-width:210mm;margin:0 auto;padding:24px 0 96px}',
+    '.cover,.list{background:#fff;padding:16mm 14mm;margin:0 auto 18px;border:1px solid #E4E9F1;box-shadow:0 8px 28px -20px rgba(10,26,47,.55);border-radius:4px}',
+    '.plabel{font-size:10pt;letter-spacing:.18em;color:#4A5563;margin-bottom:3mm}',
+    '.ptopline{border-top:3pt solid #101C2E;width:26mm;margin-bottom:6mm}',
+    'h1{font-size:23pt;letter-spacing:-.02em;margin:0 0 4mm;line-height:1.3}',
+    'h2{font-size:13pt;margin:8mm 0 3mm;padding-bottom:2mm;border-bottom:1.2pt solid #101C2E;color:#101C2E}',
+    'table{width:100%;border-collapse:collapse;font-size:9.4pt;margin-top:2mm}',
+    'th,td{border:.6pt solid #6E7A88;padding:2.2mm 2mm;text-align:left;vertical-align:top}',
+    'th{background:#EFF3F8;font-weight:700;font-size:9pt}',
+    'tr{break-inside:avoid;page-break-inside:avoid}',
+    '.meta td:first-child{width:30mm;background:#F4F6FA;font-weight:700}',
+    '.meta td{border:.6pt solid #9AA5B2}',
+    '.steps{padding-left:5mm;margin:2mm 0 0}',
+    '.steps li{margin:1.4mm 0;font-size:10.5pt}',
+    '.pfoot{margin-top:8mm;border-top:.6pt solid #9AA5B2;padding-top:3mm;font-size:9pt;color:#33425A;line-height:1.65}',
+    '.sign{display:flex;gap:8mm;margin-top:12mm;font-size:10pt;color:#33425A}',
+    '.sign div{flex:1;border-bottom:.8pt solid #33425A;padding-top:16mm;position:relative}',
+    '.sign span{position:absolute;left:0;right:0;bottom:-5.5mm;text-align:center;font-size:9pt;color:#4A5563}',
+    '.pbadge{display:inline-block;border:.8pt solid #101C2E;color:#101C2E;border-radius:2mm;padding:.8mm 2.5mm;font-size:9pt;font-weight:700}',
+    '.num{width:9mm;text-align:center}',
+    '.when{width:34mm;font-variant-numeric:tabular-nums}',
+    '.cat{width:32mm}',
+    '.empty{padding:6mm;text-align:center;color:#4A5563;border:.6pt dashed #9AA5B2}',
+    '.filebar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;',
+    'padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0A1A2F;color:#C6D0DD;font-size:12px;z-index:9}',
+    '.filebar button{font:inherit;font-weight:700;font-size:14px;color:#241A06;background:#C8A961;border:0;border-radius:10px;padding:0 16px;min-height:44px;cursor:pointer}',
+    '.filebar span{color:#A8B6C6}',
+    '@page{size:A4;margin:16mm 14mm 18mm}',
+    '@media print{',
+    'body{background:#fff;font-size:10.5pt}',
+    '.docwrap{max-width:none;margin:0;padding:0}',
+    '.cover,.list{border:0;box-shadow:none;border-radius:0;margin:0;padding:0}',
+    '.cover{page-break-after:always}',
+    '.filebar{display:none!important}',
+    'h1,h2,h3,th,td,p,li,span,div{color:#000!important}',
+    'h2{border-bottom:1.2pt solid #101C2E}',
+    'th{background:#EFF3F8!important}',
+    '.meta td:first-child{background:#F4F6FA!important}',
+    '.pfoot{color:#33425A!important}',
+    '.pbadge{color:#101C2E!important}',
+    '}',
+    '@media (max-width:640px){.docwrap{padding:10px 8px 104px}.cover,.list{padding:18px 14px;box-shadow:none}.meta td:first-child{width:24mm}}'
+  ].join('\n');
+
+  var BACKUP_ERR = {
+    parse: '백업 파일을 읽을 수 없습니다. 안심로그에서 저장한 .json 파일인지 확인해 주세요.',
+    shape: '안심로그 백업 파일이 아닙니다. ‘백업 파일 저장(.json)’으로 받은 파일을 선택해 주세요.',
+    type:  '안심로그 백업 파일이 아닙니다. ‘백업 파일 저장(.json)’으로 받은 파일을 선택해 주세요.',
+    events:'백업 파일 형식이 올바르지 않습니다(사건 기록 목록이 없습니다).',
+    version:'더 새로운 버전에서 만든 백업 파일입니다. 같은 버전의 안심로그에서 열어 주세요.'
+  };
+
+  var KNOWN_CHECKS = {};
+  CURRENT_ITEMS.concat(AMEND_ITEMS).forEach(function(it){ KNOWN_CHECKS[it.id] = it; });
+  var KNOWN_CATS = {};
+  CATS.forEach(function(c){ KNOWN_CATS[c.v] = true; });
+
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function stamp(){
+    var n = new Date();
+    return '' + n.getFullYear() + pad2(n.getMonth()+1) + pad2(n.getDate()) + '-' + pad2(n.getHours()) + pad2(n.getMinutes());
+  }
+  function savedAtLabel(){
+    var n = new Date();
+    return n.getFullYear() + '-' + pad2(n.getMonth()+1) + '-' + pad2(n.getDate()) + ' ' + pad2(n.getHours()) + ':' + pad2(n.getMinutes());
+  }
+  function hasAnyCheck(){
+    var on = false;
+    CURRENT_ITEMS.concat(AMEND_ITEMS).forEach(function(it){ var el = $(it.id); if(el && el.checked) on = true; });
+    return on;
+  }
+  function nothingToSave(){
+    if(state.events.length || hasAnyCheck()) return false;
+    toast('저장할 내용이 없습니다. 자가점검 항목을 체크하거나 사건을 추가한 뒤 저장해 주세요.');
+    return true;
+  }
+  function saveFile(content, mime, filename){
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      URL.revokeObjectURL(url);
+      if(a.parentNode) a.parentNode.removeChild(a);
+    }, 5000);
+    return filename;
+  }
+  function plainLevel(r){
+    if(r.level === 0) return '체크된 항목 없음';
+    return LEVELS[r.level].badge.replace(/^[^\s]+\s*/, '') + ' - ' + LEVELS[r.level].title;
+  }
+  function indented(prefix, text){
+    return String(text == null ? '' : text).split(/\r?\n/).map(function(line){ return prefix + line; });
+  }
+
+  /* 1) 요약표 독립 HTML 파일 */
+  function buildDocFile(){
+    renderPrintDoc();
+    var title = '안심로그 요약표 - ' + fmtDay(todayStr());
+    return '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<title>' + esc(title) + '</title>\n<style>\n' + DOC_CSS + '\n</style>\n</head>\n<body>\n' +
+      '<div class="docwrap">\n' + printDoc.innerHTML + '\n</div>\n' +
+      '<div class="filebar"><button type="button" onclick="window.print()">인쇄 / PDF로 저장</button>' +
+      '<span>안심로그에서 내 기기로 저장한 파일입니다. 인터넷 연결 없이 열리고, 인쇄할 수 있습니다.</span></div>\n' +
+      '</body>\n</html>\n';
+  }
+
+  /* 2) 사람이 읽는 평문 기록 파일(UTF-8 BOM + CRLF: 윈도우 메모장·안드로이드 모두 호환) */
+  function buildTxtFile(){
+    var r = assess(), rows = sortedEvents();
+    var name = (fName.value || '').trim();
+    var out = [];
+    out.push('안심로그(SafeLog) 기록 파일');
+    out.push('저장 일시: ' + savedAtLabel() + ' (기기 시각)');
+    out.push('이 파일은 안심로그 화면에서 작성자가 직접 저장한 것입니다. 어떤 내용도 서버로 전송되지 않았습니다.');
+    out.push('');
+    out.push('■ 기본 정보');
+    out.push('  작성자      : ' + (name || '(미기재)'));
+    out.push('  기록 기간   : ' + (rows.length ? fmtDay(rows[0].date) + ' ~ ' + fmtDay(rows[rows.length-1].date) : '기록 없음'));
+    out.push('  기록 건수   : ' + rows.length + '건');
+    out.push('');
+    out.push('■ 자가점검 결과');
+    out.push('  단계        : ' + plainLevel(r));
+    out.push('  체크 항목   : ' + (r.cntC + r.cntA) + '개 (현행 유형 ' + r.cntC + '개 · 개정안 유형 ' + r.cntA + '개)' + (r.crit ? ' · 고위험 신호 ' + r.crit + '개' : ''));
+    out.push('  점수        : ' + r.score);
+    if(r.picked.length){
+      out.push('  해당 항목   :');
+      r.picked.forEach(function(x){ out.push('     - ' + x); });
+    } else {
+      out.push('  해당 항목   : 없음');
+    }
+    out.push('');
+    out.push('■ 사건 기록 (시간순)');
+    if(rows.length){
+      rows.forEach(function(ev, i){
+        var p = parts(ev.date);
+        out.push('');
+        out.push('  [' + (i+1) + '] ' + p.y + '.' + p.m + '.' + p.d + '(' + p.wd + ') ' + (ev.time || '시간 미기록') + ' · ' + ev.cat);
+        out = out.concat(indented('      ', ev.memo));
+        out.push('      증거: ' + (ev.evid || '—'));
+      });
+      out.push('');
+    } else {
+      out.push('  기록 없음');
+      out.push('');
+    }
+    out.push('■ 함께 알리면 좋은 것');
+    out.push('  · 원본 증거(휴대폰 캡처 원본·녹음·CCTV)는 별도로 보관하고 있다는 사실');
+    out.push('  · 같은 행동이 반복된 횟수와, 연락을 중단해 달라고 요청한 날짜');
+    out.push('  · 신고·상담 이력(112 신고 접수번호, 1366 상담일 등)');
+    out.push('');
+    out.push('■ 안내');
+    out.push('  · 본 문서는 피해자가 직접 작성한 기록 정리 자료이며, 법률 자문이나 수사기관의 판단을 대신하지 않습니다.');
+    out.push('  · 안심로그는 법률 자문·법률 판단·수사 대행을 하지 않으며, 변호사법상 법률사무를 수행하지 않습니다.');
+    out.push('  · 긴급 상황은 112, 피해자 상담은 여성긴급전화 1366(24시간 무료).');
+    return '\uFEFF' + out.join('\r\n') + '\r\n';
+  }
+
+  /* 3) 이어쓰기 백업 */
+  function buildBackup(){
+    var checks = {};
+    CURRENT_ITEMS.concat(AMEND_ITEMS).forEach(function(it){ var el = $(it.id); if(el && el.checked) checks[it.id] = true; });
+    return {
+      app: '안심로그 SafeLog',
+      type: 'ansimlog-backup',
+      version: 1,
+      savedAt: new Date().toISOString(),
+      savedAtLocal: savedAtLabel(),
+      source: 'https://ansimlog.kr/',
+      note: '안심로그 화면에서 작성자가 직접 저장한 백업 파일입니다. 서버로 전송되지 않았습니다.',
+      name: (fName.value || '').trim(),
+      checks: checks,
+      events: sortedEvents().map(function(ev){
+        return { date: ev.date, time: ev.time, cat: ev.cat, memo: ev.memo, evid: ev.evid };
+      })
+    };
+  }
+
+  function parseBackup(raw){
+    var text = String(raw == null ? '' : raw).replace(/^\uFEFF/, '');
+    var data;
+    try { data = JSON.parse(text); } catch(e){ return { error: 'parse' }; }
+    if(!data || typeof data !== 'object' || Array.isArray(data)) return { error: 'shape' };
+    if(data.type !== 'ansimlog-backup') return { error: 'type' };
+    if(!Array.isArray(data.events)) return { error: 'events' };
+    var ver = Number(data.version);
+    if(isFinite(ver) && ver > 1) return { error: 'version' };
+
+    var checks = {}, checkCount = 0;
+    var srcChecks = (data.checks && typeof data.checks === 'object' && !Array.isArray(data.checks)) ? data.checks : {};
+    Object.keys(srcChecks).forEach(function(k){
+      if(KNOWN_CHECKS[k] && srcChecks[k] === true){ checks[k] = true; checkCount++; }
+    });
+
+    var events = [], skipped = 0;
+    data.events.forEach(function(ev){
+      if(!ev || typeof ev !== 'object'){ skipped++; return; }
+      var date = (typeof ev.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ev.date)) ? ev.date : '';
+      var memo = (typeof ev.memo === 'string') ? ev.memo : '';
+      if(!date || !memo.trim()){ skipped++; return; }
+      events.push({
+        date: date,
+        time: (typeof ev.time === 'string' && /^\d{2}:\d{2}$/.test(ev.time)) ? ev.time : '',
+        cat: (typeof ev.cat === 'string' && KNOWN_CATS[ev.cat]) ? ev.cat : '기타',
+        memo: memo,
+        evid: (typeof ev.evid === 'string') ? ev.evid : ''
+      });
+    });
+
+    return {
+      checks: checks, checkCount: checkCount, events: events, skipped: skipped,
+      name: (typeof data.name === 'string') ? data.name : '',
+      savedAtLocal: (typeof data.savedAtLocal === 'string') ? data.savedAtLocal : ''
+    };
+  }
+
+  function applyBackup(b){
+    CURRENT_ITEMS.concat(AMEND_ITEMS).forEach(function(it){
+      var el = $(it.id);
+      if(!el) return;
+      el.checked = !!b.checks[it.id];
+      var lab = el.closest('.chk');
+      if(lab) lab.classList.toggle('on', el.checked);
+    });
+    state.events = [];
+    state.seq = 0;
+    b.events.forEach(function(ev){ addEvent(ev); });
+    if(b.name) fName.value = b.name;
+    renderResult();
+    renderTimeline();
+  }
+
+  $('btn-save-html').addEventListener('click', function(){
+    if(nothingToSave()) return;
+    var name = '안심로그-요약표-' + stamp() + '.html';
+    saveFile(buildDocFile(), 'text/html;charset=utf-8', name);
+    toast('요약표를 파일로 저장했습니다. 다운로드 폴더를 확인하세요.');
+  });
+
+  $('btn-save-txt').addEventListener('click', function(){
+    if(nothingToSave()) return;
+    saveFile(buildTxtFile(), 'text/plain;charset=utf-8', '안심로그-기록-' + stamp() + '.txt');
+    toast('기록 텍스트 파일을 저장했습니다. 다운로드 폴더를 확인하세요.');
+  });
+
+  $('btn-save-json').addEventListener('click', function(){
+    if(nothingToSave()) return;
+    saveFile(JSON.stringify(buildBackup(), null, 2), 'application/json;charset=utf-8', '안심로그-백업-' + stamp() + '.json');
+    toast('백업 파일을 저장했습니다. 다음에 이 화면에서 불러올 수 있습니다.');
+  });
+
+  function openImportPicker(){
+    fImport.value = '';
+    fImport.click();
+  }
+  $('btn-load-json').addEventListener('click', openImportPicker);
+  $('btn-nav-load').addEventListener('click', openImportPicker);
+
+  fImport.addEventListener('change', function(){
+    var file = fImport.files && fImport.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onerror = function(){
+      toast('파일을 읽지 못했습니다. 다시 시도해 주세요.');
+      fImport.value = '';
+    };
+    reader.onload = function(){
+      var b = parseBackup(reader.result);
+      if(b.error){
+        toast(BACKUP_ERR[b.error] || BACKUP_ERR.shape);
+        fImport.value = '';
+        return;
+      }
+      var dirty = state.events.length || hasAnyCheck() || fName.value.trim();
+      if(dirty && !window.confirm('지금 화면의 기록 ' + state.events.length + '건을 백업 파일 내용으로 바꿉니다. 계속할까요?')){
+        toast('불러오기를 취소했습니다. 화면은 그대로입니다.');
+        fImport.value = '';
+        return;
+      }
+      applyBackup(b);
+      toast('백업을 불러왔습니다 — 사건 ' + b.events.length + '건 · 체크 ' + b.checkCount + '개 복원' +
+        (b.skipped ? ' (읽을 수 없는 항목 ' + b.skipped + '건 제외)' : ''));
+      fImport.value = '';
+    };
+    reader.readAsText(file, 'utf-8');
+  });
 
   /* 상단 고정 안내 높이를 재어 스크롤 위치 보정 */
   function syncNoticeHeight(){
