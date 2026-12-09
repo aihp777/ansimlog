@@ -454,6 +454,7 @@ async def main():
 
         # 데스크톱 대표 스크린샷
         await set_mode('stalking')
+        await pg.wait_for_timeout(3200)   # 전환 토스트가 사라진 뒤 촬영
         await pg.evaluate("window.scrollTo(0,0)"); await pg.wait_for_timeout(200)
         await pg.screenshot(path=str(OUT/'01-desktop-categories.png'))
         await pg.locator('#modes').scroll_into_view_if_needed(); await pg.wait_for_timeout(250)
