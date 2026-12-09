@@ -3,3 +3,6 @@ qa/*.png
 qa/*.pdf
 
 DEPLOY.md
+
+# 내부 마케팅 산출물(초안·캡처·영상)은 저장소/배포에 포함하지 않는다
+marketing/
