@@ -633,6 +633,33 @@
   /* hidden 속성 우선 */
   .field[hidden], #f-report-field[hidden], .guardian[hidden]{display:none !important}
 
+  /* ── 음성 채증(바로 녹음 · 음성 파일) ───────────── */
+  .rec{grid-column:1 / -1; margin-top:10px; border:1px solid var(--gold-line); background:#FFFDF7; border-radius:11px; padding:10px 12px}
+  .rec[hidden]{display:none}
+  .rec-row{display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+  .rec-dot{color:var(--danger); font-size:15px; line-height:1; animation:rec-blink 1.4s ease-in-out infinite}
+  .rec-dot.off{animation:none; color:var(--muted)}
+  @keyframes rec-blink{0%,100%{opacity:1}50%{opacity:.25}}
+  .rec-time{font-size:19px; letter-spacing:.02em; color:var(--navy-900); font-variant-numeric:tabular-nums}
+  .rec-stop{margin-left:auto; min-height:44px}
+  .rec-status{font-size:12.2px; color:var(--ink-2); line-height:1.55; margin-top:6px}
+  .rec-status.warn{color:#8A3B12}
+  .rec-status.ok{color:var(--gold-ink)}
+  .att-audio{flex:1 1 100%; min-width:0}
+  .att-audio audio{width:100%; max-width:100%; height:40px; display:block}
+  .att-dl{flex:none; min-height:40px; padding:0 11px; border-radius:9px; border:1px solid var(--line); background:#fff;
+    color:var(--navy-700); font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap}
+  .att-dl:hover{border-color:var(--gold-d); background:var(--gold-tint); color:var(--gold-ink)}
+  .ev-audios{display:grid; gap:7px; margin-top:7px}
+  .ev-audio{background:#fff; border:1px solid var(--line); border-radius:9px; padding:7px 9px}
+  .ev-audio .cap{font-size:11.8px; color:var(--muted); margin-bottom:4px; line-height:1.4; overflow:hidden; text-overflow:ellipsis}
+  .ev-audio audio{width:100%; height:40px; display:block}
+  .ev-audio .ev-dl{margin-top:5px}
+  .ev-amedia{font-size:11.5px; color:var(--muted); margin-top:4px}
+  .dg-auds{margin:2mm 0 0; padding-left:4mm}
+  .dg-auds li{font-size:9pt; color:#33425A; margin:1.2mm 0; word-break:break-all}
+  @media (max-width:640px){ .att-audio audio, .ev-audio audio{height:44px} }
+
 </style>
 </head>
 <body>
@@ -801,19 +828,31 @@
           </label>
           <div class="attach" id="attach" aria-labelledby="attach-title">
             <div class="attach-head">
-              <b id="attach-title"><span aria-hidden="true">📎</span> 채증 자료 첨부 <span class="hint">(선택 — 사진 최대 4장, 영상 최대 2개)</span></b>
+              <b id="attach-title"><span aria-hidden="true">📎</span> 채증 자료 첨부 <span class="hint">(선택 — 사진 최대 4장, 영상 최대 2개, 음성 최대 3개)</span></b>
             </div>
             <div class="attach-btns">
               <button type="button" class="btn btn-ghost btn-sm" id="btn-cam"><span aria-hidden="true">📷</span> 바로 촬영</button>
               <button type="button" class="btn btn-ghost btn-sm" id="btn-photo"><span aria-hidden="true">🖼</span> 사진·캡처 선택</button>
               <button type="button" class="btn btn-ghost btn-sm" id="btn-video"><span aria-hidden="true">🎥</span> 영상 첨부</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-rec"><span aria-hidden="true">🎙️</span> 바로 녹음</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-audio"><span aria-hidden="true">🎧</span> 음성 파일 첨부</button>
               <input type="file" id="f-cam" accept="image/*" capture="environment" hidden>
               <input type="file" id="f-photo" accept="image/*" multiple hidden>
               <input type="file" id="f-video" accept="video/*" hidden>
+              <input type="file" id="f-audio" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.3gp,.amr,.webm" multiple hidden>
+            </div>
+            <p class="attach-note" id="rec-note">브라우저 녹음은 화면을 끄거나 다른 앱으로 전환하면 끊길 수 있어요. 긴 통화·현장 녹음은 폰 기본 녹음기 앱으로 저장한 뒤 파일 첨부를 이용해 주세요.</p>
+            <div class="rec" id="rec-panel" hidden>
+              <div class="rec-row">
+                <span class="rec-dot" aria-hidden="true">●</span>
+                <b class="rec-time" id="rec-time">00:00</b>
+                <button type="button" class="btn btn-red btn-sm rec-stop" id="btn-rec-stop" hidden>■ 정지</button>
+              </div>
+              <p class="rec-status" id="rec-status" role="status" aria-live="polite">마이크 권한을 확인하는 중입니다…</p>
             </div>
             <ul class="attach-list" id="attach-list" aria-live="polite"></ul>
-            <p class="attach-empty" id="attach-empty">첨부한 사진은 이 사건 카드와 요약표·백업 파일에 함께 저장됩니다. 원본 지문(SHA-256)도 함께 기록됩니다.</p>
-            <p class="attach-note" id="attach-note">사진은 요약표·백업 파일에 함께 저장되며, 대용량 영상은 파일 정보(파일명·시각·용량)만 기록되고 원본은 내 기기에 보관됩니다. 사진과 영상의 원본 SHA-256 지문을 함께 계산하며, 영상이 100MB를 넘으면 앞·끝 1MB 샘플로 지문을 계산합니다.</p>
+            <p class="attach-empty" id="attach-empty">첨부한 사진·영상·음성은 이 사건 카드와 요약표·백업 파일에 함께 기록됩니다. 원본 지문(SHA-256)도 함께 기록됩니다.</p>
+            <p class="attach-note" id="attach-note">사진은 요약표·백업 파일에 함께 저장되며, 대용량 영상·음성은 파일 정보(파일명·시각·용량·재생 길이)만 기록되고 원본은 내 기기에 보관됩니다. 사진·영상·음성 모두 원본 바이트의 SHA-256 지문을 함께 계산하며, 100MB를 넘는 파일은 앞·끝 1MB 샘플로 지문을 계산합니다. 음성 원본 파일도 기기에서 삭제하지 말고 함께 보관·제출하세요.</p>
           </div>
         </div>
         <div class="row-actions">
@@ -2962,9 +3001,43 @@ scene: {
         vmeta.textContent = '원본 영상 기기 보관(파일명 · 용량 · 시각) — 화면의 재생은 이 세션에서만 되고, 저장 파일에는 파일 정보와 SHA-256 지문만 기록됩니다.';
         body.appendChild(vmeta);
       }
+      if(ev.audios && ev.audios.length){
+        var aWs = document.createElement('div'); aWs.className = 'ev-audios';
+        ev.audios.forEach(function(a, ai){
+          var an = (ev.photos || []).length + (ev.videos || []).length + ai + 1;
+          var w = document.createElement('div'); w.className = 'ev-audio';
+          var cap = document.createElement('div'); cap.className = 'cap';
+          cap.textContent = '[증거 ' + evNo + '-' + an + '] ' + a.name + ' · ' + audioKindLabel(a) +
+            (fmtDur(a.duration) ? ' · ' + fmtDur(a.duration) : '') + ' · ' + fmtSize(a.size);
+          w.appendChild(cap);
+          if(a.url){
+            var au = document.createElement('audio');
+            au.controls = true; au.preload = 'metadata'; au.src = a.url;
+            w.appendChild(au);
+          }
+          if(a.blob || a.file){
+            var ad = document.createElement('button');
+            ad.type = 'button'; ad.className = 'att-dl ev-dl';
+            ad.innerHTML = '<span aria-hidden="true">⬇</span> ' + (a.recorded ? '녹음 원본 저장' : '음성 원본 저장');
+            ad.setAttribute('aria-label', '증거 ' + evNo + '-' + an + ' ' + a.name + ' 원본 파일 다운로드');
+            ad.addEventListener('click', function(){ downloadAudioItem(a); });
+            w.appendChild(ad);
+          } else {
+            var adt = document.createElement('div'); adt.className = 'cap';
+            adt.textContent = '원본 파일은 기기에 보관하고 함께 제출하세요.';
+            w.appendChild(adt);
+          }
+          aWs.appendChild(w);
+        });
+        body.appendChild(aWs);
+        var ameta = document.createElement('div'); ameta.className = 'ev-amedia';
+        ameta.textContent = '음성 원본 파일도 기기에서 삭제하지 말고 함께 보관·제출하세요. 저장 파일에는 파일 정보와 SHA-256 지문만 기록됩니다.';
+        body.appendChild(ameta);
+      }
       li.querySelector('.ev-del').addEventListener('click', function(){
         var s = S();
         (ev.videos || []).forEach(function(v){ if(v.url) URL.revokeObjectURL(v.url); });
+        (ev.audios || []).forEach(function(a){ if(a.url) URL.revokeObjectURL(a.url); });
         s.events = s.events.filter(function(x){ return x.id !== ev.id; });
         renderTimeline();
         toast('사건을 삭제했습니다.');
@@ -2982,7 +3055,8 @@ scene: {
       date: data.date, time: data.time || '', place: data.place || '',
       cat: data.cat, memo: data.memo, evid: data.evid || '', report: data.report || '',
       photos: (data.photos || []).slice(0, PHOTO_MAX),
-      videos: (data.videos || []).slice(0, VIDEO_MAX)
+      videos: (data.videos || []).slice(0, VIDEO_MAX),
+      audios: (data.audios || []).slice(0, AUDIO_MAX)
     });
   }
 
@@ -2992,10 +3066,16 @@ scene: {
      ═══════════════════════════════════════════════════════ */
   var PHOTO_MAX = 4, VIDEO_MAX = 2, PHOTO_EDGE = 1080, PHOTO_QUALITY = 0.78;
   var VIDEO_HASH_LIMIT = 100 * 1024 * 1024, VIDEO_SAMPLE = 1024 * 1024;
-  var fCam = $('f-cam'), fPhoto = $('f-photo'), fVideo = $('f-video');
+  var AUDIO_MAX = 3;
+  var AUDIO_HASH_LIMIT = 100 * 1024 * 1024, AUDIO_SAMPLE = 1024 * 1024;
+  var fCam = $('f-cam'), fPhoto = $('f-photo'), fVideo = $('f-video'), fAudio = $('f-audio');
   var attachListEl = $('attach-list'), attachEmpty = $('attach-empty');
   var imgView = $('img-view'), imgViewImg = $('img-view-img'), imgViewCap = $('img-view-cap');
-  var pendingPhotos = [], pendingVideos = [], attachBusy = 0;
+  var pendingPhotos = [], pendingVideos = [], pendingAudio = [], attachBusy = 0;
+  var recPanel = $('rec-panel'), recTimeEl = $('rec-time'), recStatusEl = $('rec-status'),
+      btnRec = $('btn-rec'), btnRecStop = $('btn-rec-stop');
+  var recLabel = btnRec.innerHTML;
+  var rec = { active:false, recorder:null, stream:null, chunks:[], startedAt:0, timer:null, mime:'' };
 
   function fmtSize(b){
     if(!isFinite(b) || b <= 0) return '용량 미확인';
@@ -3206,6 +3286,226 @@ scene: {
                   : '영상 ' + take.length + '개를 첨부했습니다. 원본은 기기에 두고 파일 정보·지문만 기록합니다.');
   }
 
+  /* ── 음성: 파일 정보 + 지문(≤100MB 전체, 초과 시 앞·끝 1MB 샘플) ── */
+  function hashAudioFile(file){
+    return new Promise(function(res){
+      function fail(){ res({ sha256: '', shaScope: 'none' }); }
+      try{
+        if(!file.size){ fail(); return; }
+        if(file.size <= AUDIO_HASH_LIMIT){
+          readFileBytes(file).then(sha256Hex).then(function(h){ h ? res({ sha256: h, shaScope: 'full' }) : fail(); }, fail);
+        } else {
+          var head = file.slice(0, AUDIO_SAMPLE), tail = file.slice(Math.max(0, file.size - AUDIO_SAMPLE));
+          Promise.all([readFileBytes(head), readFileBytes(tail)]).then(function(parts){
+            var all = new Uint8Array(parts[0].length + parts[1].length);
+            all.set(parts[0]); all.set(parts[1], parts[0].length);
+            return sha256Hex(all);
+          }).then(function(h){ h ? res({ sha256: h, shaScope: 'sample' }) : fail(); }, fail);
+        }
+      }catch(e){ fail(); }
+    });
+  }
+  function probeAudioDuration(it){
+    try{
+      var a = document.createElement('audio');
+      a.preload = 'metadata';
+      a.onloadedmetadata = function(){
+        if(isFinite(a.duration) && a.duration > 0){ it.duration = a.duration; renderAttach(); }
+      };
+      a.onerror = function(){};
+      a.src = it.url;
+    }catch(e){}
+  }
+  function buildAudioRecord(file){
+    var url = URL.createObjectURL(file);
+    return hashAudioFile(file).then(function(h){
+      return { name: file.name || '음성 파일', type: file.type || 'audio/*', size: file.size || 0,
+               lastModified: file.lastModified || 0, duration: null, url: url, file: file,
+               sha256: h.sha256, shaScope: h.shaScope, recorded: false };
+    }).catch(function(){ try{ URL.revokeObjectURL(url); }catch(e){} return null; });
+  }
+  function ingestAudioFiles(fileList){
+    var files = Array.prototype.slice.call(fileList || []);
+    if(!files.length) return;
+    var room = AUDIO_MAX - pendingAudio.length;
+    if(room <= 0){ toast('음성은 사건당 최대 ' + AUDIO_MAX + '개까지 첨부할 수 있습니다.'); return; }
+    var take = files.slice(0, room), dropped = files.length - take.length;
+    var slots = new Array(take.length), failed = 0;
+    attachBusy += take.length; renderAttach();
+    var jobs = take.map(function(f, i){
+      return buildAudioRecord(f).then(function(a){ if(a){ slots[i] = a; probeAudioDuration(a); } else failed++; })
+        .catch(function(){ failed++; })
+        .then(function(){ attachBusy = Math.max(0, attachBusy - 1); renderAttach(); });
+    });
+    Promise.all(jobs).then(function(){
+      slots.forEach(function(a){ if(a) pendingAudio.push(a); });
+      renderAttach();
+      if(dropped) toast('음성은 사건당 최대 ' + AUDIO_MAX + '개입니다. 앞의 ' + take.length + '개만 첨부했습니다.');
+      else if(failed) toast('음성 ' + failed + '개를 읽지 못했습니다. 다른 파일로 시도해 주세요.');
+      else if(take.length) toast('음성 ' + take.length + '개를 첨부했습니다. 원본 지문(SHA-256)도 함께 기록했습니다.');
+    });
+  }
+
+  /* ── 바로 녹음 (MediaRecorder) ── */
+  function recStamp(){
+    var d = new Date();
+    return '' + d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) + '-' +
+           pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+  }
+  function fmtRecClock(sec){
+    var s = Math.max(0, Math.round(sec));
+    if(s >= 3600) return Math.floor(s / 3600) + ':' + pad2(Math.floor(s / 60) % 60) + ':' + pad2(s % 60);
+    return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+  }
+  function recStatus(msg, kind){
+    if(!recStatusEl) return;
+    recStatusEl.textContent = msg;
+    recStatusEl.className = 'rec-status' + (kind ? ' ' + kind : '');
+  }
+  function recMimeCandidates(){
+    return ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg'];
+  }
+  function pickRecMime(){
+    if(!window.MediaRecorder) return '';
+    var cands = recMimeCandidates();
+    for(var i = 0; i < cands.length; i++){
+      try{ if(MediaRecorder.isTypeSupported(cands[i])) return cands[i]; }catch(e){}
+    }
+    return '';
+  }
+  function audioExt(mime){
+    var m = String(mime || '');
+    if(/mp4|m4a|aac/i.test(m)) return 'm4a';
+    if(/ogg/i.test(m)) return 'ogg';
+    if(/wav/i.test(m)) return 'wav';
+    if(/mpeg|mp3/i.test(m)) return 'mp3';
+    return 'webm';
+  }
+  function audioKindLabel(it){
+    return it && it.recorded ? '녹음' : '음성 파일';
+  }
+  function recSupported(){
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  }
+  function recHintUnsupported(){
+    return '이 브라우저는 화면 안 녹음을 지원하지 않습니다. 폰 기본 녹음기 앱으로 저장한 뒤 「🎧 음성 파일 첨부」를 이용해 주세요.';
+  }
+  function recHintDenied(){
+    return '마이크 권한이 거부되었습니다. 주소창의 마이크 권한을 「허용」으로 바꾸거나, 폰 기본 녹음기 앱으로 저장한 뒤 「🎧 음성 파일 첨부」를 이용해 주세요.';
+  }
+  function setRecordingUI(on){
+    btnRec.disabled = !!on;
+    btnRec.innerHTML = on ? '<span aria-hidden="true">●</span> 녹음 중' : recLabel;
+    btnRecStop.hidden = !on;
+    btnRecStop.disabled = !on;
+    var dot = recPanel ? recPanel.querySelector('.rec-dot') : null;
+    if(dot) dot.className = 'rec-dot' + (on ? '' : ' off');
+  }
+  function stopRecording(){
+    if(!rec.active || !rec.recorder) return;
+    try{ if(rec.recorder.state !== 'inactive') rec.recorder.stop(); }catch(e){}
+  }
+  function startRecording(){
+    if(rec.active) return;
+    if(recPanel) recPanel.hidden = false;
+    if(!recSupported()){
+      recStatus(recHintUnsupported(), 'warn');
+      toast('이 브라우저는 녹음을 지원하지 않습니다. 폰 기본 녹음기로 저장한 뒤 음성 파일 첨부를 이용해 주세요.');
+      return;
+    }
+    if(pendingAudio.length >= AUDIO_MAX){
+      recStatus('음성은 사건당 최대 ' + AUDIO_MAX + '개까지 첨부할 수 있습니다. 「×」로 하나를 빼고 다시 녹음해 주세요.', 'warn');
+      toast('음성은 사건당 최대 ' + AUDIO_MAX + '개까지 첨부할 수 있습니다.');
+      return;
+    }
+    btnRec.disabled = true;
+    recStatus('마이크 권한을 확인하는 중입니다…');
+    var p;
+    try{ p = navigator.mediaDevices.getUserMedia({ audio: true }); }catch(e){ p = Promise.reject(e); }
+    p.then(function(stream){
+      var mime = pickRecMime(), recd = null;
+      try{ recd = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+      catch(e){
+        try{ recd = new MediaRecorder(stream); }catch(e2){ recd = null; }
+      }
+      if(!recd){
+        stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} });
+        btnRec.disabled = false;
+        recStatus(recHintUnsupported(), 'warn');
+        toast('이 브라우저에서 녹음을 시작하지 못했습니다. 폰 기본 녹음기로 저장한 뒤 음성 파일 첨부를 이용해 주세요.');
+        return;
+      }
+      rec.recorder = recd; rec.stream = stream; rec.chunks = [];
+      rec.mime = recd.mimeType || mime || 'audio/webm';
+      recd.ondataavailable = function(e){ if(e.data && e.data.size) rec.chunks.push(e.data); };
+      recd.onerror = function(){ recStatus('녹음 중 오류가 생겼습니다. 정지 후 다시 시도해 주세요.', 'warn'); };
+      recd.onstop = function(){ finishRecording(); };
+      rec.active = true; rec.startedAt = Date.now();
+      recTimeEl.textContent = '00:00';
+      setRecordingUI(true);
+      recStatus('녹음 중입니다. 마치면 「■ 정지」를 누르세요. (이 창을 닫으면 녹음이 사라집니다)');
+      clearInterval(rec.timer);
+      rec.timer = setInterval(function(){
+        recTimeEl.textContent = fmtRecClock((Date.now() - rec.startedAt) / 1000);
+      }, 250);
+      try{ recd.start(1000); }catch(e){ recStatus('녹음을 시작하지 못했습니다.', 'warn'); }
+    }, function(err){
+      btnRec.disabled = false;
+      var name = (err && err.name) ? String(err.name) : '';
+      var denied = name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError';
+      recStatus(denied ? recHintDenied()
+                       : '마이크를 열지 못했습니다(' + (name || '알 수 없는 오류') + '). 폰 기본 녹음기 앱으로 저장한 뒤 「🎧 음성 파일 첨부」를 이용해 주세요.', 'warn');
+      toast(denied ? '마이크 권한이 거부되어 녹음할 수 없습니다. 폰 기본 녹음기로 저장한 뒤 음성 파일 첨부를 이용해 주세요.'
+                   : '마이크를 열지 못했습니다. 폰 기본 녹음기로 저장한 뒤 음성 파일 첨부를 이용해 주세요.');
+    });
+  }
+  function finishRecording(){
+    var chunks = rec.chunks, mime = rec.mime, startedAt = rec.startedAt;
+    var secs = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+    rec.active = false; rec.chunks = [];
+    clearInterval(rec.timer); rec.timer = null;
+    if(rec.stream){ try{ rec.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} }
+    rec.stream = null; rec.recorder = null;
+    setRecordingUI(false);
+    recTimeEl.textContent = fmtRecClock(secs);
+    var blob = null;
+    try{ blob = new Blob(chunks, { type: mime }); }catch(e){ blob = null; }
+    if(!blob || !blob.size){
+      recStatus('녹음된 소리가 없어 첨부하지 않았습니다. 마이크가 켜져 있는지 확인한 뒤 다시 시도해 주세요.', 'warn');
+      toast('녹음된 소리가 없습니다. 다시 시도해 주세요.');
+      return;
+    }
+    if(pendingAudio.length >= AUDIO_MAX){
+      recStatus('음성은 사건당 최대 ' + AUDIO_MAX + '개입니다. 「×」로 하나를 빼고 다시 녹음해 주세요.', 'warn');
+      toast('음성은 사건당 최대 ' + AUDIO_MAX + '개까지 첨부할 수 있습니다.');
+      return;
+    }
+    var now = Date.now();
+    var ext = audioExt(mime);
+    var item = { name: '녹음-' + recStamp() + '.' + ext, type: mime || 'audio/webm', size: blob.size,
+                 lastModified: now, duration: secs, url: URL.createObjectURL(blob), blob: blob,
+                 sha256: '', shaScope: 'none', recorded: true };
+    pendingAudio.push(item);
+    renderAttach();
+    recStatus('녹음 ' + fmtRecClock(secs) + '을 첨부했습니다. 원본 파일(SHA-256 지문)을 계산하는 중입니다…', 'ok');
+    toast('녹음 1건을 첨부했습니다. 원본 지문(SHA-256)도 함께 기록합니다.');
+    readFileBytes(blob).then(sha256Hex).then(function(h){
+      item.sha256 = h || ''; item.shaScope = h ? 'full' : 'none';
+      renderAttach();
+      recStatus('녹음 ' + fmtRecClock(secs) + ' 첨부 완료 · SHA-256 ' + (h ? h.slice(0, 16) + '…' : '미확인'), 'ok');
+    }, function(){ renderAttach(); });
+  }
+  function downloadAudioItem(item){
+    var src = item && (item.blob || item.file);
+    if(!src){
+      toast('백업에서 복원한 음성은 파일 정보만 있어 원본 파일을 내려받을 수 없습니다. 기기에 보관한 원본 파일을 함께 보관·제출하세요.');
+      return false;
+    }
+    saveBlobFile(src, item.name || '음성파일');
+    toast('음성 원본 파일 「' + (item.name || '음성파일') + '」을 기기에 저장했습니다. 폰의 다운로드 폴더를 확인하세요.');
+    return true;
+  }
+
   function attRow(kind, item, idx){
     var li = document.createElement('li'); li.className = 'att';
     if(kind === 'photo'){
@@ -3214,13 +3514,15 @@ scene: {
       li.appendChild(img);
     } else {
       var box = document.createElement('span'); box.className = 'att-vico';
-      box.setAttribute('aria-hidden', 'true'); box.textContent = '🎥';
+      box.setAttribute('aria-hidden', 'true'); box.textContent = (kind === 'audio') ? '🎧' : '🎥';
       li.appendChild(box);
     }
     var meta = document.createElement('span'); meta.className = 'att-meta';
     var sub = (kind === 'photo')
       ? '사진 · ' + fmtStampMin(item.lastModified) + ' · ' + fmtSize(item.size) + ' → ' + item.cw + '×' + item.ch + ' 저장'
-      : '영상 · ' + fmtSize(item.size) + (fmtDur(item.duration) ? ' · ' + fmtDur(item.duration) : '') + ' · ' + fmtStampMin(item.lastModified) + ' (원본 기기 보관)';
+      : (kind === 'audio')
+        ? '음성(' + audioKindLabel(item) + ') · ' + (fmtDur(item.duration) ? fmtDur(item.duration) + ' · ' : '') + fmtSize(item.size) + ' · ' + fmtStampMin(item.lastModified)
+        : '영상 · ' + fmtSize(item.size) + (fmtDur(item.duration) ? ' · ' + fmtDur(item.duration) : '') + ' · ' + fmtStampMin(item.lastModified) + ' (원본 기기 보관)';
     meta.innerHTML = '<span class="att-name">' + esc(item.name) + '</span><span class="att-sub">' + esc(sub) + '</span>';
     li.appendChild(meta);
     if(kind === 'video' && item.url){
@@ -3230,11 +3532,27 @@ scene: {
       vw.appendChild(vd);
       li.appendChild(vw);
     }
+    if(kind === 'audio' && item.url){
+      var aw = document.createElement('span'); aw.className = 'att-audio';
+      var au = document.createElement('audio');
+      au.controls = true; au.preload = 'metadata'; au.src = item.url;
+      aw.appendChild(au);
+      li.appendChild(aw);
+    }
+    if(kind === 'audio'){
+      var dl = document.createElement('button');
+      dl.type = 'button'; dl.className = 'att-dl';
+      dl.innerHTML = '<span aria-hidden="true">⬇</span> ' + (item.recorded ? '녹음 원본 저장' : '음성 원본 저장');
+      dl.setAttribute('aria-label', item.name + ' 원본 파일 다운로드');
+      dl.addEventListener('click', function(){ downloadAudioItem(item); });
+      li.appendChild(dl);
+    }
     var x = document.createElement('button');
     x.type = 'button'; x.className = 'att-x'; x.textContent = '×';
     x.setAttribute('aria-label', item.name + ' 첨부 제거');
     x.addEventListener('click', function(){
       if(kind === 'photo') pendingPhotos.splice(idx, 1);
+      else if(kind === 'audio'){ var a = pendingAudio.splice(idx, 1)[0]; if(a && a.url) URL.revokeObjectURL(a.url); }
       else { var v = pendingVideos.splice(idx, 1)[0]; if(v && v.url) URL.revokeObjectURL(v.url); }
       renderAttach();
     });
@@ -3246,11 +3564,12 @@ scene: {
     attachListEl.innerHTML = '';
     pendingPhotos.forEach(function(p, i){ attachListEl.appendChild(attRow('photo', p, i)); });
     pendingVideos.forEach(function(v, i){ attachListEl.appendChild(attRow('video', v, i)); });
-    var n = pendingPhotos.length + pendingVideos.length;
+    pendingAudio.forEach(function(a, i){ attachListEl.appendChild(attRow('audio', a, i)); });
+    var n = pendingPhotos.length + pendingVideos.length + pendingAudio.length;
     attachEmpty.hidden = n > 0 || attachBusy > 0;
     if(attachBusy > 0){
       var busy = document.createElement('li'); busy.className = 'att att-busy';
-      busy.innerHTML = '<span class="att-meta"><span class="att-sub">사진을 압축하고 원본 지문(SHA-256)을 계산하는 중입니다…</span></span>';
+      busy.innerHTML = '<span class="att-meta"><span class="att-sub">첨부 파일을 읽고 원본 지문(SHA-256)을 계산하는 중입니다…</span></span>';
       attachListEl.appendChild(busy);
     }
   }
@@ -3277,9 +3596,14 @@ scene: {
   $('btn-cam').addEventListener('click', function(){ fCam.value = ''; fCam.click(); });
   $('btn-photo').addEventListener('click', function(){ fPhoto.value = ''; fPhoto.click(); });
   $('btn-video').addEventListener('click', function(){ fVideo.value = ''; fVideo.click(); });
+  $('btn-audio').addEventListener('click', function(){ fAudio.value = ''; fAudio.click(); });
   fCam.addEventListener('change', function(){ ingestPhotos(fCam.files); fCam.value = ''; });
   fPhoto.addEventListener('change', function(){ ingestPhotos(fPhoto.files); fPhoto.value = ''; });
   fVideo.addEventListener('change', function(){ ingestVideos(fVideo.files); fVideo.value = ''; });
+  fAudio.addEventListener('change', function(){ ingestAudioFiles(fAudio.files); fAudio.value = ''; });
+  btnRec.addEventListener('click', startRecording);
+  btnRecStop.addEventListener('click', stopRecording);
+  window.addEventListener('pagehide', function(){ if(rec.active) stopRecording(); });
 
   function renderCats(){
     var cur = fCat.value;
@@ -3294,13 +3618,14 @@ scene: {
 
   $('ev-form').addEventListener('submit', function(e){
     e.preventDefault();
+    if(rec.active){ toast('녹음을 정지한 뒤 사건을 추가해 주세요. 정지하면 바로 첨부 목록으로 들어갑니다.'); return; }
     var d = fDate.value, m = fMemo.value.trim();
     if(!d){ toast('사건 날짜를 선택해 주세요.'); fDate.focus(); return; }
     if(!m){ toast('있었던 일 메모를 적어 주세요.'); fMemo.focus(); return; }
     addEvent({ date:d, time:fTime.value, place:fPlace.value.trim(), cat:fCat.value, memo:m,
                evid:fEvid.value.trim(), report: (state.mode === 'school' ? fReport.value : ''),
-               photos: pendingPhotos.slice(), videos: pendingVideos.slice() });
-    pendingPhotos = []; pendingVideos = []; renderAttach();
+               photos: pendingPhotos.slice(), videos: pendingVideos.slice(), audios: pendingAudio.slice() });
+    pendingPhotos = []; pendingVideos = []; pendingAudio = []; renderAttach();
     fMemo.value = ''; fEvid.value = '';
     renderTimeline();
     toast('사건 1건을 추가했습니다. 시간순으로 정렬했습니다.');
@@ -3333,11 +3658,15 @@ scene: {
 
   $('btn-reset').addEventListener('click', function(){
     var s = S();
-    if(!s.events.length && !pendingPhotos.length && !pendingVideos.length){ toast('초기화할 기록이 없습니다.'); return; }
+    if(!s.events.length && !pendingPhotos.length && !pendingVideos.length && !pendingAudio.length){ toast('초기화할 기록이 없습니다.'); return; }
     if(!window.confirm('이 카테고리에 기록된 사건 ' + s.events.length + '건과 대기 중인 첨부 자료를 모두 지웁니다. 계속할까요?')) return;
-    s.events.forEach(function(ev){ (ev.videos || []).forEach(function(v){ if(v.url) URL.revokeObjectURL(v.url); }); });
+    if(rec.active) stopRecording();
+    s.events.forEach(function(ev){ (ev.videos || []).forEach(function(v){ if(v.url) URL.revokeObjectURL(v.url); });
+                                  (ev.audios || []).forEach(function(a){ if(a.url) URL.revokeObjectURL(a.url); }); });
     pendingVideos.forEach(function(v){ if(v.url) URL.revokeObjectURL(v.url); });
-    pendingPhotos = []; pendingVideos = []; renderAttach();
+    pendingAudio.forEach(function(a){ if(a.url) URL.revokeObjectURL(a.url); });
+    pendingPhotos = []; pendingVideos = []; pendingAudio = []; renderAttach();
+    if(recPanel) recPanel.hidden = true;
     s.events = [];
     renderTimeline();
     toast('모든 기록을 지웠습니다.');
@@ -3402,16 +3731,16 @@ scene: {
     }).join('');
 
     var colCount = m.print.columns.length;
-    var mediaEv = [], mediaCount = 0, photoTotal = 0, videoTotal = 0;
+    var mediaEv = [], mediaCount = 0, photoTotal = 0, videoTotal = 0, audioTotal = 0;
     rows.forEach(function(ev, i){
-      var np = (ev.photos || []).length, nv = (ev.videos || []).length;
-      photoTotal += np; videoTotal += nv;
-      if(np || nv){ mediaEv.push({ ev: ev, no: i + 1 }); mediaCount += np + nv; }
+      var np = (ev.photos || []).length, nv = (ev.videos || []).length, na = (ev.audios || []).length;
+      photoTotal += np; videoTotal += nv; audioTotal += na;
+      if(np || nv || na){ mediaEv.push({ ev: ev, no: i + 1 }); mediaCount += np + nv + na; }
     });
     var mediaHtml = '';
     if(mediaEv.length){
-      mediaHtml = '<h2>첨부 사진·영상 (증빙 자료)</h2>' +
-        '<p style="font-size:9pt;color:#33425A;margin:0 0 2mm">사건 일람표의 연번과 대응됩니다(사진 ' + photoTotal + '장 · 영상 ' + videoTotal + '개, 원본 파일 SHA-256 지문 포함). 파일이 첨부되지 않은 증거는 일람표의 증거 칸에 직접 기재한 내용으로 남아 있습니다.</p>' +
+      mediaHtml = '<h2>첨부 사진·영상·음성 (증빙 자료)</h2>' +
+        '<p style="font-size:9pt;color:#33425A;margin:0 0 2mm">사건 일람표의 연번과 대응됩니다(사진 ' + photoTotal + '장 · 영상 ' + videoTotal + '개 · 음성 ' + audioTotal + '개, 원본 파일 SHA-256 지문 포함). 파일이 첨부되지 않은 증거는 일람표의 증거 칸에 직접 기재한 내용으로 남아 있습니다.</p>' +
         mediaEv.map(function(x){
           var ev = x.ev, pp = parts(ev.date), n = 0;
           var shortMemo = (ev.memo || '').replace(/\s+/g, ' ').slice(0, 40);
@@ -3436,9 +3765,18 @@ scene: {
               (fmtDur(vd.duration) ? ' · 재생길이: ' + esc(fmtDur(vd.duration)) : ' · 재생길이 미확인') +
               '<br>' + esc(shaLabel(vd)) + '</li>';
           }).join('');
+          var audsHtml = (ev.audios || []).map(function(ad){
+            n++;
+            return '<li><b>[증거 ' + x.no + '-' + n + ']</b> 음성 · ' + esc(audioKindLabel(ad)) + ' — 원본 음성 파일 기기 보관<br>' +
+              '원본 파일명: ' + esc(ad.name) + ' · 파일 일시: ' + esc(fmtStampSec(ad.lastModified)) +
+              ' · 용량: ' + esc(fmtSize(ad.size)) +
+              (fmtDur(ad.duration) ? ' · 재생길이: ' + esc(fmtDur(ad.duration)) : ' · 재생길이 미확인') +
+              '<br>' + esc(shaLabel(ad)) + '</li>';
+          }).join('');
           return '<div class="dg-ev"><div class="dg-h">' + esc(head) + '</div>' +
             (photosHtml ? '<div class="dg-photos">' + photosHtml + '</div>' : '') +
-            (vidsHtml ? '<ul class="dg-vids">' + vidsHtml + '</ul>' : '') + '</div>';
+            (vidsHtml ? '<ul class="dg-vids">' + vidsHtml + '</ul>' : '') +
+            (audsHtml ? '<ul class="dg-auds">' + audsHtml + '</ul>' : '') + '</div>';
         }).join('');
     }
     var tableHtml = rows.length
@@ -3465,6 +3803,11 @@ scene: {
     if(mediaCount){
       footnotes = footnotes.concat([
         '요약표의 이미지는 열람·인쇄용이며, 수사·법원 제출 시에는 EXIF·원본 화질이 남아 있는 기기 내 원본 파일을 삭제하지 말고 함께 보관·제출하세요. (기재된 SHA-256으로 원본 동일성 대조 가능)'
+      ]);
+    }
+    if(audioTotal){
+      footnotes = footnotes.concat([
+        '음성 원본 파일도 기기에서 삭제하지 말고 함께 보관·제출하세요. 이 문서에는 파일명·일시·용량·재생 길이·SHA-256 지문만 기록되어 있으며, 녹음 파일 자체는 담기지 않았습니다.'
       ]);
     }
     footnotes = footnotes.concat(m.print.notes || []).concat([m.print.hotline || '긴급 상황은 112.']);
@@ -3543,6 +3886,8 @@ scene: {
     '.dg-photos figcaption{font-size:7.6pt;color:#33425A;line-height:1.42;margin-top:1mm;word-break:break-all}',
     '.dg-vids{margin:2mm 0 0;padding-left:4mm}',
     '.dg-vids li{font-size:9pt;color:#33425A;margin:1.2mm 0;word-break:break-all}',
+    '.dg-auds{margin:2mm 0 0;padding-left:4mm}',
+    '.dg-auds li{font-size:9pt;color:#33425A;margin:1.2mm 0;word-break:break-all}',
     '.filebar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;',
     'padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0A1A2F;color:#C6D0DD;font-size:12px;z-index:9}',
     '.filebar button{font:inherit;font-weight:700;font-size:14px;color:#241A06;background:#C8A961;border:0;border-radius:10px;padding:0 16px;min-height:44px;cursor:pointer}',
@@ -3601,8 +3946,7 @@ scene: {
     if(!n) return false;
     return !window.confirm('아직 [ ] 빈칸이 남은 기록이 ' + n + '건 있습니다. 예시 문장을 실제 내용으로 고치는 것이 좋습니다.\n\n이대로 계속할까요?');
   }
-  function saveFile(content, mime, filename){
-    var blob = new Blob([content], { type: mime });
+  function saveBlobFile(blob, filename){
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url; a.download = filename; a.rel = 'noopener';
@@ -3614,6 +3958,9 @@ scene: {
       if(a.parentNode) a.parentNode.removeChild(a);
     }, 5000);
     return filename;
+  }
+  function saveFile(content, mime, filename){
+    return saveBlobFile(new Blob([content], { type: mime }), filename);
   }
   function plainBadge(r){
     if(r.cnt === 0) return '체크된 항목 없음';
@@ -3651,9 +3998,9 @@ scene: {
     out.push('  작성자      : ' + (name || '(미기재)'));
     out.push('  기록 기간   : ' + (rows.length ? fmtDay(rows[0].date) + ' ~ ' + fmtDay(rows[rows.length-1].date) : '기록 없음'));
     out.push('  기록 건수   : ' + rows.length + '건');
-    var photoTotal = 0, videoTotal = 0;
-    rows.forEach(function(e){ photoTotal += (e.photos || []).length; videoTotal += (e.videos || []).length; });
-    out.push('  첨부 자료   : 사진 ' + photoTotal + '장 · 영상 ' + videoTotal + '개 (사진은 파일에 함께 저장, 영상은 정보만 기록)');
+    var photoTotal = 0, videoTotal = 0, audioTotal = 0;
+    rows.forEach(function(e){ photoTotal += (e.photos || []).length; videoTotal += (e.videos || []).length; audioTotal += (e.audios || []).length; });
+    out.push('  첨부 자료   : 사진 ' + photoTotal + '장 · 영상 ' + videoTotal + '개 · 음성 ' + audioTotal + '개 (사진은 파일에 함께 저장, 영상·음성은 정보만 기록)');
     if(m.guardian) out.push('  보호자 확인 : ' + (S().guardian ? '확인함(법정대리인)' : '미확인'));
     out.push('');
     out.push('■ 자가점검 결과');
@@ -3688,9 +4035,10 @@ scene: {
         out = out.concat(indented('      ', e.memo));
         out.push('      증거: ' + (e.evid || '—'));
         if(e.report) out.push('      학교 통보: ' + e.report);
-        var phs = e.photos || [], vds = e.videos || [], an = 0;
+        var phs = e.photos || [], vds = e.videos || [], ads = e.audios || [], an = 0;
         if(phs.length) out.push('      [첨부 사진 ' + phs.length + '장: ' + phs.map(function(p){ return p.name + '(' + fmtStampSec(p.lastModified) + ')'; }).join(', ') + ']');
         if(vds.length) out.push('      [첨부 영상 ' + vds.length + '개: ' + vds.map(function(v){ return v.name + '(' + fmtStampSec(v.lastModified) + ')'; }).join(', ') + '] — 원본 영상 기기 보관');
+        if(ads.length) out.push('      [첨부 음성 ' + ads.length + '개: ' + ads.map(function(a){ return a.name + '(' + fmtStampSec(a.lastModified) + ')'; }).join(', ') + '] — 원본 음성 기기 보관');
         phs.forEach(function(p){
           an++;
           out.push('        [증거 ' + (i+1) + '-' + an + '] ' + p.name + ' · 원본 ' + fmtStampSec(p.lastModified) +
@@ -3701,6 +4049,12 @@ scene: {
           out.push('        [증거 ' + (i+1) + '-' + an + '] ' + v.name + ' · 원본 ' + fmtStampSec(v.lastModified) +
                    ' · ' + fmtSize(v.size) + (fmtDur(v.duration) ? ' · 길이 ' + fmtDur(v.duration) : ' · 길이 미확인') +
                    ' · 원본 영상 기기 보관 · ' + shaLabel(v));
+        });
+        ads.forEach(function(a){
+          an++;
+          out.push('        [증거 ' + (i+1) + '-' + an + '] ' + a.name + ' · 음성(' + audioKindLabel(a) + ') · 원본 ' + fmtStampSec(a.lastModified) +
+                   ' · ' + fmtSize(a.size) + (fmtDur(a.duration) ? ' · 길이 ' + fmtDur(a.duration) : ' · 길이 미확인') +
+                   ' · 원본 음성 기기 보관 · ' + shaLabel(a));
         });
       });
       out.push('');
@@ -3718,6 +4072,9 @@ scene: {
     if(photoTotal || videoTotal){
       out.push('  · 요약표의 이미지는 열람·인쇄용이며, 수사·법원 제출 시에는 EXIF·원본 화질이 남아 있는 기기 내 원본 파일을 삭제하지 말고 함께 보관·제출하세요. (기재된 SHA-256으로 원본 동일성 대조 가능)');
     }
+    if(audioTotal){
+      out.push('  · 음성 원본 파일도 기기에서 삭제하지 말고 함께 보관·제출하세요. (기재된 SHA-256으로 원본 동일성 대조 가능)');
+    }
     out.push('  · ' + (m.print.hotline || '긴급 상황은 112.'));
     return '\uFEFF' + out.join('\r\n') + '\r\n';
   }
@@ -3731,7 +4088,7 @@ scene: {
     return {
       app: '안심로그 SafeLog',
       type: 'ansimlog-backup',
-      version: 3,
+      version: 4,
       mode: m.id,
       modeLabel: m.label,
       printTitle: m.print.title,
@@ -3753,6 +4110,11 @@ scene: {
                  videos: (ev.videos || []).map(function(v){
                    return { name: v.name, type: v.type, size: v.size, lastModified: v.lastModified,
                             duration: v.duration || null, sha256: v.sha256 || '', shaScope: v.shaScope || 'none' };
+                 }),
+                 audios: (ev.audios || []).map(function(a){
+                   return { name: a.name, type: a.type, size: a.size, lastModified: a.lastModified,
+                            duration: a.duration || null, recorded: !!a.recorded,
+                            sha256: a.sha256 || '', shaScope: a.shaScope || 'none' };
                  }) };
       })
     };
@@ -3766,7 +4128,7 @@ scene: {
     if(data.type !== 'ansimlog-backup') return { error:'type' };
     if(!Array.isArray(data.events)) return { error:'events' };
     var ver = Number(data.version);
-    if(isFinite(ver) && ver > 3) return { error:'version' };
+    if(isFinite(ver) && ver > 4) return { error:'version' };
 
     var modeId = (typeof data.mode === 'string' && MODES[data.mode]) ? data.mode : 'stalking';
     var idx = INDEX[modeId], cats = MODES[modeId].cats;
@@ -3818,6 +4180,20 @@ scene: {
           });
         });
       }
+      var audios = [];
+      if(Array.isArray(ev.audios)){
+        ev.audios.slice(0, AUDIO_MAX).forEach(function(a){
+          if(!a || typeof a !== 'object' || typeof a.name !== 'string' || !a.name) return;
+          audios.push({
+            name: a.name, type: (typeof a.type === 'string') ? a.type : 'audio/*',
+            size: Number(a.size) || 0, lastModified: Number(a.lastModified) || 0,
+            duration: (isFinite(Number(a.duration)) && Number(a.duration) > 0) ? Number(a.duration) : null,
+            recorded: a.recorded === true,
+            sha256: (typeof a.sha256 === 'string' && /^[0-9a-f]{64}$/.test(a.sha256)) ? a.sha256 : '',
+            shaScope: (a.shaScope === 'sample' || a.shaScope === 'full') ? a.shaScope : 'none'
+          });
+        });
+      }
       events.push({
         date: date,
         time: (typeof ev.time === 'string' && /^\d{2}:\d{2}$/.test(ev.time)) ? ev.time : '',
@@ -3827,7 +4203,8 @@ scene: {
         evid: (typeof ev.evid === 'string') ? ev.evid : '',
         report: (typeof ev.report === 'string') ? ev.report : '',
         photos: photos,
-        videos: videos
+        videos: videos,
+        audios: audios
       });
     });
 
