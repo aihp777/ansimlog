@@ -9,7 +9,7 @@
  5) 보호자 확인 게이트, [ ] 빈칸 경고, 익명 ○○ 기본값, 금지 표현 0건
  6) 모바일 390/320 가로 넘침 0 · 터치 44px · 콘솔 에러 0 · 외부 요청 0 · 저장소 0
 """
-import asyncio, json, re, pathlib, hashlib, zlib, struct
+import asyncio, json, re, pathlib, hashlib, zlib, struct, io, wave, base64
 from playwright.async_api import async_playwright
 
 BASE = pathlib.Path('/workspace/work/ansimlog-site')
@@ -43,9 +43,11 @@ EXPECT = {
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(args=[
+            '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
+            '--autoplay-policy=no-user-gesture-required'])
         ctx = await b.new_context(viewport={"width":1280,"height":900}, device_scale_factor=2,
-                                  accept_downloads=True)
+                                  accept_downloads=True, permissions=['microphone'])
         pg = await ctx.new_page()
         pg.on("console", lambda m: report["console"].append(f"{m.type}: {m.text}") if m.type in ("error","warning") else None)
         pg.on("pageerror", lambda e: report["pageerrors"].append(str(e)))
@@ -271,7 +273,7 @@ async def main():
         dl3 = await d3.value
         f3 = DL / 'ansimlog-backup.json'; await dl3.save_as(str(f3))
         j3 = json.loads(f3.read_text(encoding='utf-8'))
-        chk("백업: type·version3", j3.get('type') == 'ansimlog-backup' and j3.get('version') == 3, j3.get('version'))
+        chk("백업: type·version4", j3.get('type') == 'ansimlog-backup' and j3.get('version') == 4, j3.get('version'))
         chk("백업: mode 필드(스토킹)", j3.get('mode') == 'stalking', j3.get('mode'))
         chk("백업: 체크 상태", j3.get('checks') == {'c4':True,'c1':True}, j3.get('checks'))
         chk("백업: 증거·사건·이름", len(j3.get('evidence',{})) == 1 and len(j3.get('events',[])) == 2 and j3.get('name') == '김OO')
@@ -413,7 +415,7 @@ async def main():
             await pg.click('#btn-save-json')
         f7 = DL / 'media-backup.json'; await (await dm2.value).save_as(str(f7))
         j7 = json.loads(f7.read_text(encoding='utf-8'))
-        chk("백업 버전 3", j7.get('version') == 3, j7.get('version'))
+        chk("백업 버전 4", j7.get('version') == 4, j7.get('version'))
         ev1, ev2 = j7['events'][0], j7['events'][1]
         chk("백업: 사진 3장 dataUrl+메타",
             len(ev1['photos']) == 3 and ev1['photos'][0]['dataUrl'].startswith('data:image/jpeg') and
@@ -447,6 +449,191 @@ async def main():
             window.scrollBy(0, r.top-260);})()""")
         await pg.wait_for_timeout(600)
         await pg.screenshot(path=str(BASE/'qa'/'live-ansimlog-attach-form-2026-12-09.png'))
+
+
+        # ── G3. 음성 채증(바로 녹음 · 음성 파일) + SHA-256 ──────────────
+        await pg.click('#btn-reset'); await pg.wait_for_timeout(400)
+        chk("음성 입력: accept 확장자·multiple",
+            await pg.get_attribute('#f-audio','accept') == 'audio/*,.m4a,.mp3,.wav,.aac,.ogg,.3gp,.amr,.webm' and
+            await pg.evaluate("document.getElementById('f-audio').multiple") is True and
+            await pg.get_attribute('#f-audio','capture') is None,
+            await pg.get_attribute('#f-audio','accept'))
+        chk("녹음·음성 첨부 버튼 2종 노출",
+            await pg.is_visible('#btn-rec') and await pg.is_visible('#btn-audio') and
+            '바로 녹음' in (await pg.inner_text('#btn-rec')) and '음성 파일 첨부' in (await pg.inner_text('#btn-audio')))
+        rec_note = await pg.inner_text('#rec-note')
+        chk("녹음 안내문(화면 끔·앱 전환 시 끊김 · 폰 녹음기 안내)",
+            '화면을 끄거나 다른 앱으로 전환하면 끊길 수 있어요' in rec_note and
+            '폰 기본 녹음기 앱으로 저장한 뒤 파일 첨부를 이용해 주세요' in rec_note, rec_note)
+        chk("음성 원본 보관·제출 안내(첨부 영역)",
+            '음성 원본 파일도 기기에서 삭제하지 말고 함께 보관·제출하세요' in (await pg.inner_text('#attach-note')))
+
+        await pg.click('#btn-rec')
+        await pg.wait_for_function("(()=>{const b=document.getElementById('btn-rec-stop'); return b && !b.hidden;})()", timeout=12000)
+        chk("녹음 시작: 상태 패널·정지 버튼 노출", await pg.is_visible('#rec-panel') and await pg.is_visible('#btn-rec-stop'))
+        chk("녹음 중 버튼 상태 표시", await pg.evaluate("document.getElementById('btn-rec').disabled"))
+        await pg.wait_for_timeout(1300)
+        tmr = await pg.inner_text('#rec-time')
+        chk("녹음 경과 시간 00:00 타이머 증가", bool(re.fullmatch(r'00:0[1-9]', tmr)), tmr)
+        await pg.click('#btn-rec-stop')
+        await pg.wait_for_function("document.querySelectorAll('#attach-list .att-audio audio').length === 1", timeout=15000)
+        chk("녹음 완료 → 대기 목록에 audio controls",
+            await pg.locator('#attach-list .att-audio audio').count() == 1 and
+            await pg.evaluate("(()=>{const a=document.querySelector('#attach-list .att-audio audio'); return !!a && a.controls && a.src.indexOf('blob:')===0;})()"))
+        rec_name = await pg.inner_text('#attach-list .att-name')
+        chk("녹음 파일명 규칙(녹음-날짜-시각)",
+            bool(re.match(r'^녹음-\d{8}-\d{6}\.(m4a|webm|ogg)$', rec_name)), rec_name)
+        chk("녹음 원본 다운로드 버튼", await pg.locator('#attach-list .att-dl').count() == 1)
+
+        await pg.fill('#f-time','09:30')
+        await pg.fill('#f-memo','테스트: 바로 녹음 1건을 첨부한 사건입니다. (원본 지문 확인)')
+        await pg.click('#btn-add'); await pg.wait_for_timeout(500)
+        chk("녹음 사건 추가 → 타임라인 음성 카드", await pg.locator('.ev-audio').count() == 1)
+        cap1 = await pg.inner_text('.ev-audio .cap')
+        chk("타임라인 음성 증거 번호 [증거 1-1]·녹음 표기", '[증거 1-1]' in cap1 and '녹음' in cap1 and rec_name in cap1, cap1)
+        chk("타임라인 음성 재생·원본 보관 안내",
+            await pg.locator('.ev-audio audio').count() == 1 and
+            '음성 원본 파일도 기기에서 삭제하지 말고' in (await pg.inner_text('.ev-amedia')))
+
+        async with pg.expect_download() as rd:
+            await pg.locator('.ev-audio .att-dl').first.click()
+        rdl = await rd.value
+        rdst = DL / 'rec-original.bin'; await rdl.save_as(str(rdst))
+        chk("녹음 원본 파일 다운로드(폰 저장)",
+            bool(re.match(r'^녹음-\d{8}-\d{6}\.(m4a|webm|ogg)$', rdl.suggested_filename)) and rdst.stat().st_size > 0,
+            [rdl.suggested_filename, rdst.stat().st_size])
+
+        def make_wav(sec=1.0, rate=8000):
+            buf = io.BytesIO()
+            w = wave.open(buf, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
+            frames = b''.join(struct.pack('<h', 2400 if (i // 80) % 2 == 0 else -2400) for i in range(int(rate * sec)))
+            w.writeframes(frames); w.close()
+            return buf.getvalue()
+        wav = make_wav(1.0)
+        hash_wav = hashlib.sha256(wav).hexdigest()
+        await pg.set_input_files('#f-audio', files=[
+            {"name":"통화녹음-1.wav","mimeType":"audio/wav","buffer":wav},
+            {"name":"현장녹음-2.wav","mimeType":"audio/wav","buffer":wav}])
+        await pg.wait_for_function("document.querySelectorAll('#attach-list .att-audio audio').length === 2", timeout=15000)
+        chk("음성 파일 2개 첨부 → 미리듣기 audio controls",
+            await pg.locator('#attach-list .att-audio audio').count() == 2)
+        await pg.set_input_files('#f-audio', files=[
+            {"name":"현장녹음-3.wav","mimeType":"audio/wav","buffer":wav},
+            {"name":"현장녹음-4.wav","mimeType":"audio/wav","buffer":wav}])
+        await pg.wait_for_timeout(1400)
+        chk("음성 사건당 최대 3개 제한", await pg.locator('#attach-list .att-audio').count() == 3,
+            await pg.locator('#attach-list .att-audio').count())
+        chk("음성 초과 안내 토스트", '최대 3개' in (await pg.inner_text('#toast')), await pg.inner_text('#toast'))
+
+        await pg.fill('#f-time','10:10')
+        await pg.fill('#f-memo','테스트: 음성 파일 3개를 첨부한 사건입니다. (메타·지문 확인)')
+        await pg.click('#btn-add'); await pg.wait_for_timeout(500)
+        chk("음성 첨부 사건 추가(2건)", '2건' in (await pg.inner_text('#tl-count')), await pg.inner_text('#tl-count'))
+        caps = ' '.join(await pg.locator('.ev-audio .cap').all_inner_texts())
+        chk("음성 증거 일련번호 사건별 2-1~2-3",
+            all(('[증거 2-%d]' % n) in caps for n in (1, 2, 3)) and '[증거 1-1]' in caps, caps[:120])
+
+        async with pg.expect_download() as da1:
+            await pg.click('#btn-save-html')
+        fa1 = DL / 'audio-doc.html'; await (await da1.value).save_as(str(fa1))
+        ha1 = fa1.read_text(encoding='utf-8')
+        chk("요약표: 음성 섹션·일련번호",
+            '첨부 사진·영상·음성' in ha1 and '[증거 1-1]</b> 음성' in ha1 and '[증거 2-3]</b> 음성' in ha1,
+            [ha1.count('dg-auds')])
+        chk("요약표: 음성 메타(파일명·일시·용량·재생길이·SHA-256)",
+            rec_name in ha1 and '통화녹음-1.wav' in ha1 and hash_wav in ha1 and
+            '재생길이' in ha1 and '용량: ' in ha1 and bool(re.search(r'파일 일시: \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}', ha1)))
+        chk("요약표: 음성 원본 보관·제출 안내",
+            '음성 원본 파일도 기기에서 삭제하지 말고 함께 보관·제출하세요' in ha1)
+
+        async with pg.expect_download() as da2:
+            await pg.click('#btn-save-txt')
+        fa2 = DL / 'audio-record.txt'; await (await da2.value).save_as(str(fa2))
+        ta2 = fa2.read_bytes().decode('utf-8-sig')
+        chk("텍스트: 첨부 음성 수·파일명·시각", '[첨부 음성 3개: 통화녹음-1.wav(' in ta2)
+        chk("텍스트: 음성 일련번호·SHA-256·녹음 표기",
+            '[증거 2-1]' in ta2 and '[증거 2-3]' in ta2 and hash_wav in ta2 and '음성(녹음)' in ta2)
+        chk("텍스트: 음성 원본 보관 안내", '음성 원본 파일도 기기에서 삭제하지 말고 함께 보관·제출하세요' in ta2)
+
+        async with pg.expect_download() as da3:
+            await pg.click('#btn-save-json')
+        fa3 = DL / 'audio-backup.json'; await (await da3.value).save_as(str(fa3))
+        ja3 = json.loads(fa3.read_text(encoding='utf-8'))
+        aud1 = ja3['events'][0]['audios'][0]
+        aud2 = ja3['events'][1]['audios']
+        chk("백업 v4: 녹음 메타(recorded·길이·SHA-256)",
+            ja3.get('version') == 4 and aud1['recorded'] is True and len(aud1['sha256']) == 64 and aud1['duration'] >= 1,
+            aud1)
+        chk("백업 v4: 음성 파일 메타 3건(이름·용량·해시 일치)",
+            len(aud2) == 3 and aud2[0]['name'] == '통화녹음-1.wav' and
+            aud2[0]['size'] == len(wav) and aud2[0]['sha256'] == hash_wav, aud2[0])
+        chk("백업 v4: 음성 바이너리 미포함", 'dataUrl' not in json.dumps(ja3['events'][1]['audios']))
+
+        await pg.click('#btn-reset'); await pg.wait_for_timeout(450)
+        chk("초기화 후 음성 카드·재생 제거",
+            await pg.locator('.ev-audio').count() == 0 and await pg.locator('#attach-list .att-audio').count() == 0)
+        await pg.set_input_files('#f-import', files=[{"name":"audio-backup.json","mimeType":"application/json","buffer":fa3.read_bytes()}])
+        await pg.wait_for_timeout(900)
+        chk("음성 백업 복원: 카드 4개", await pg.locator('.ev-audio').count() == 4,
+            await pg.locator('.ev-audio').count())
+        chk("복원 음성: 메타만 복원(재생 미리보기 없음·원본 기기 보관)",
+            await pg.locator('.ev-audio audio').count() == 0 and
+            '원본 파일은 기기에 보관' in (await pg.inner_text('.ev-audio')))
+
+        # 기존 백업(v3: 음성 없음) 호환
+        legacy3 = {"type":"ansimlog-backup","version":3,"mode":"stalking","checks":{},
+                   "events":[{"date":"2026-12-01","time":"08:00","cat":"전화·문자·SNS 연락","memo":"v3 백업 사건",
+                              "photos":[{"name":"old.png","type":"image/png","size":len(png_c),"lastModified":1733000000000,
+                                         "w":1,"h":1,"cw":1,"ch":1,"sha256":hashlib.sha256(png_c).hexdigest(),"shaScope":"full",
+                                         "dataUrl":"data:image/png;base64," + base64.b64encode(png_c).decode()}]}]}
+        await pg.set_input_files('#f-import', files=[{"name":"v3.json","mimeType":"application/json","buffer":json.dumps(legacy3,ensure_ascii=False).encode()}])
+        await pg.wait_for_timeout(900)
+        chk("기존 백업(v3) 복원: 사진 유지·음성 없음",
+            '1건' in (await pg.inner_text('#tl-count')) and await pg.locator('.ev-photo').count() == 1 and
+            await pg.locator('.ev-audio').count() == 0,
+            [await pg.inner_text('#tl-count'), await pg.locator('.ev-photo').count()])
+        await pg.set_input_files('#f-import', files=[{"name":"v5.json","mimeType":"application/json",
+                                                     "buffer":json.dumps({"type":"ansimlog-backup","version":5,"events":[]}).encode()}])
+        await pg.wait_for_timeout(500)
+        chk("더 새로운 백업(v5) 안내", '더 새로운 버전' in (await pg.inner_text('#toast')), await pg.inner_text('#toast'))
+
+        # 마이크 권한 거부 / 미지원 브라우저 안내
+        dnp = await ctx.new_page()
+        await dnp.add_init_script("""try{ navigator.mediaDevices.getUserMedia = function(){
+            return Promise.reject(Object.assign(new Error('Permission denied'), { name: 'NotAllowedError' })); }; }catch(e){}""")
+        await dnp.goto(URL, wait_until='load'); await dnp.wait_for_timeout(600)
+        await dnp.click('#btn-rec'); await dnp.wait_for_timeout(700)
+        dmsg = await dnp.inner_text('#rec-status')
+        chk("마이크 권한 거부 시 안내 문구",
+            '마이크 권한이 거부되었습니다' in dmsg and '음성 파일 첨부' in dmsg, dmsg)
+        chk("마이크 권한 거부 시 토스트", '마이크 권한이 거부' in (await dnp.inner_text('#toast')))
+        await dnp.close()
+
+        unp = await ctx.new_page()
+        await unp.add_init_script("try{ delete window.MediaRecorder; window.MediaRecorder = undefined; }catch(e){}")
+        await unp.goto(URL, wait_until='load'); await unp.wait_for_timeout(600)
+        await unp.click('#btn-rec'); await unp.wait_for_timeout(600)
+        umsg = await unp.inner_text('#rec-status')
+        chk("녹음 미지원 브라우저 안내 문구",
+            '화면 안 녹음을 지원하지 않습니다' in umsg and '음성 파일 첨부' in umsg, umsg)
+        await unp.close()
+
+        # ── 라이브 스크린샷용 음성 상태(데스크톱) ───────────
+        await pg.click('#btn-reset'); await pg.wait_for_timeout(450)
+        await pg.set_input_files('#f-audio', files=[{"name":"현장녹음-1105.wav","mimeType":"audio/wav","buffer":make_wav(2.0)}])
+        await pg.wait_for_timeout(1400)
+        await pg.click('#btn-rec')
+        await pg.wait_for_function("(()=>{const b=document.getElementById('btn-rec-stop'); return b && !b.hidden;})()", timeout=12000)
+        await pg.wait_for_timeout(1200)
+        await pg.click('#btn-rec-stop')
+        await pg.wait_for_function("document.querySelectorAll('#attach-list .att-audio audio').length === 2", timeout=15000)
+        await pg.fill('#f-time','11:05')
+        await pg.fill('#f-place','아파트 현관')
+        await pg.fill('#f-memo','현장에서 바로 녹음하고 폰 녹음 파일도 함께 첨부한 사건입니다. (원본 SHA-256 지문 확인용)')
+        await pg.wait_for_timeout(3300)
+        await pg.locator('#attach').screenshot(path=str(OUT/'audio-form-desktop.png'))
+        await pg.click('#btn-add'); await pg.wait_for_timeout(3300)
+        await pg.locator('#tl-list').screenshot(path=str(OUT/'audio-timeline-desktop.png'))
 
 
         # ── H. 학교폭력 저장 플로우 ────────────────────
@@ -639,6 +826,54 @@ async def main():
         await pg.screenshot(path=str(OUT/'03-print-cover.png'), full_page=True)
         await pg.pdf(path=str(OUT/'안심로그-요약표-검수.pdf'), format='A4', print_background=True)
         await pg.emulate_media(media='screen')
+
+        # ── 음성 채증 라이브 스크린샷(모바일 캐처 + 합성) ─────────
+        mctx = await b.new_context(viewport={"width":390,"height":844}, device_scale_factor=3,
+                                   is_mobile=True, has_touch=True, permissions=['microphone'])
+        mpg = await mctx.new_page()
+        mpg.on("pageerror", lambda e: report["pageerrors"].append("mobile-audio: " + str(e)))
+        await mpg.goto(URL, wait_until='load'); await mpg.wait_for_timeout(700)
+        await mpg.click('#btn-rec')
+        await mpg.wait_for_function("(()=>{const b=document.getElementById('btn-rec-stop'); return b && !b.hidden;})()", timeout=12000)
+        await mpg.wait_for_timeout(1200)
+        await mpg.click('#btn-rec-stop')
+        await mpg.wait_for_function("document.querySelectorAll('#attach-list .att-audio audio').length === 1", timeout=15000)
+        await mpg.set_input_files('#f-audio', files=[{"name":"현장녹음-1120.wav","mimeType":"audio/wav","buffer":make_wav(2.0)}])
+        await mpg.wait_for_timeout(1500)
+        await mpg.fill('#f-time','11:20')
+        await mpg.fill('#f-place','지하 주차장')
+        await mpg.fill('#f-memo','모바일에서 바로 녹음하고 폰 녹음 파일을 함께 첨부한 사건입니다.')
+        await mpg.wait_for_timeout(3200)
+        await mpg.locator('#attach').scroll_into_view_if_needed(); await mpg.wait_for_timeout(400)
+        await mpg.locator('#attach').screenshot(path=str(OUT/'audio-form-mobile.png'))
+        await mpg.click('#btn-add'); await mpg.wait_for_timeout(3300)
+        await mpg.locator('#tl-list').screenshot(path=str(OUT/'audio-timeline-mobile.png'))
+        await mctx.close()
+
+        try:
+            from PIL import Image
+            def _load(p, w):
+                im = Image.open(p)
+                return im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+            d_form = _load(OUT/'audio-form-desktop.png', 1080)
+            d_tl = _load(OUT/'audio-timeline-desktop.png', 1080)
+            m_form = _load(OUT/'audio-form-mobile.png', 520)
+            m_tl = _load(OUT/'audio-timeline-mobile.png', 520)
+            gap = 16
+            row3_h = max(m_form.height, m_tl.height)
+            canvas = Image.new('RGB', (1080, d_form.height + d_tl.height + row3_h + gap * 4), (240, 244, 249))
+            y = gap
+            canvas.paste(d_form, (0, y)); y += d_form.height + gap
+            canvas.paste(d_tl, (0, y)); y += d_tl.height + gap
+            x = (1080 - (520 * 2 + gap)) // 2
+            canvas.paste(m_form, (x, y))
+            canvas.paste(m_tl, (x + 520 + gap, y))
+            outshot = BASE / 'qa' / 'live-ansimlog-audio-2026-12-10.png'
+            canvas.save(outshot)
+            chk("음성 채증 라이브 스크린샷(데스크톱+모바일) 저장",
+                outshot.exists() and outshot.stat().st_size > 10000, str(outshot))
+        except Exception as e:
+            chk("음성 채증 라이브 스크린샷(데스크톱+모바일) 저장", False, repr(e))
 
         chk("콘솔 에러 없음", len([c for c in report["console"] if c.startswith("error")]) == 0, report["console"][:3])
         chk("페이지 예외 없음", len(report["pageerrors"]) == 0, report["pageerrors"][:3])

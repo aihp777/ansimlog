@@ -7,14 +7,14 @@
 
 | 파일 | 내용 |
 |---|---|
-| `index.html` | 단일 HTML(의존성 0). 자가점검·5분 타임라인·A4 PDF 인쇄·112 고정 바·제휴 상담 카드 + **내 기기에 파일 저장(.html 요약표 · .txt 기록 · .json 이어쓰기 백업/불러오기)** + **채증 자료 첨부(카메라 촬영 · 사진/캡처 · 영상, SHA-256 원본 지문)** + 상단 퀵 내비·원터치 날짜 칩 + **정식 패키지(4,900원) 상품 안내·판매 조건 + 이용약관·환불정책·개인정보처리방침 모달** |
+| `index.html` | 단일 HTML(의존성 0). 자가점검·5분 타임라인·A4 PDF 인쇄·112 고정 바·제휴 상담 카드 + **내 기기에 파일 저장(.html 요약표 · .txt 기록 · .json 이어쓰기 백업/불러오기)** + **채증 자료 첨부(카메라 촬영 · 사진/캡처 · 영상 · 현장 바로 녹음 · 음성 파일, SHA-256 원본 지문)** + 상단 퀵 내비·원터치 날짜 칩 + **정식 패키지(4,900원) 상품 안내·판매 조건 + 이용약관·환불정책·개인정보처리방침 모달** |
 | `robots.txt` | 전체 허용 + `Sitemap: https://ansimlog.kr/sitemap.xml` |
 | `sitemap.xml` | `https://ansimlog.kr/` 1건 (lastmod 2026-12-09) |
-| `qa/verify.py` | Playwright 자동 검증 **235항목**(7개 카테고리 전환·카테고리별 체크/사례/증거·요약표·저장·복원·첨부 사진/영상·SHA-256·모바일·법적 문구) → `qa/qa-report.json` |
+| `qa/verify.py` | Playwright 자동 검증 **281항목**(7개 카테고리 전환·카테고리별 체크/사례/증거·요약표·저장·복원·첨부 사진/영상/**녹음·음성**·SHA-256·모바일·법적 문구) → `qa/qa-report.json` |
 | `qa/netcheck.py` | 외부 요청 0건·localStorage/sessionStorage/cookie 미사용 확인 |
 | `qa/shots.py` | `ansimlog-*.png` 스크린샷 |
 | `qa/ansimlog-요약표-검수.pdf` | 인쇄 결과(PDF) |
-| `qa/verify-live.py` | 라이브 `https://ansimlog.kr/` 동일 235항목 검증 → `qa/live/` + 필수 스크린샷 |
+| `qa/verify-live.py` | 라이브 `https://ansimlog.kr/` 동일 281항목 + 스크린샷 1항목 검증 → `qa/live/` + 필수 스크린샷 |
 | `qa/downloads/` | 검증 중 실제로 내려받은 .html/.txt/.json 파일 |
 
 ## 2026-12-09 추가 — 파일 저장·불러오기 + 사용성 개선
@@ -80,13 +80,31 @@
 | 법적 안내 | “요약표의 이미지는 열람·인쇄용이며, 수사·법원 제출 시에는 EXIF·원본 화질이 남아 있는 기기 내 원본 파일을 삭제하지 말고 함께 보관·제출하세요. (기재된 SHA-256으로 원본 동일성 대조 가능)” — 요약표 하단·텍스트에 포함 |
 | 원칙 유지 | `localStorage`/`sessionStorage`/`cookie` 0, 외부 요청 0, 서버 미전송. 영상 바이너리는 어떤 파일에도 넣지 않음 |
 
+## 2026-12-10 추가 — 현장 바로 녹음 · 음성 파일 첨부(원본 SHA-256)
+
+사건 입력 폼의 `📎 채증 자료 첨부`에 음성을 더했습니다. 녹음·음성 모두 브라우저 안에서만 처리되며 서버로 전송되지 않습니다.
+
+| 항목 | 내용 |
+|---|---|
+| `🎙️ 바로 녹음` | `navigator.mediaDevices.getUserMedia({audio:true})` + `MediaRecorder`. `audio/mp4` → `audio/webm;codecs=opus` → `audio/webm` → `audio/ogg` 순으로 지원 MIME 자동 판별(파일 확장자 `.m4a`/`.webm`/`.ogg` 대응) |
+| 녹음 상태 UI | `●` 표시 + 경과 시간 `00:00` 타이머(0.25초 갱신, 1시간 이상은 `H:MM:SS`), `■ 정지` 버튼, 녹음 중 `🎙️ 바로 녹음` 버튼 비활성. 녹음 중 사건 추가는 “녹음을 정지한 뒤” 안내로 막고, `pagehide`·초기화 시 트랙 정지 |
+| 권한·미지원 안내 | 마이크 거부(`NotAllowedError`/`SecurityError`) → “마이크 권한이 거부되었습니다. 주소창의 마이크 권한을 「허용」으로 바꾸거나, 폰 기본 녹음기 앱으로 저장한 뒤 「🎧 음성 파일 첨부」를 이용해 주세요.” / `MediaRecorder`·`getUserMedia` 없는 브라우저 → “이 브라우저는 화면 안 녹음을 지원하지 않습니다…” — 패널 문구 + 토스트 동시 표시 |
+| 안내 문구 | “브라우저 녹음은 화면을 끄거나 다른 앱으로 전환하면 끊길 수 있어요. 긴 통화·현장 녹음은 폰 기본 녹음기 앱으로 저장한 뒤 파일 첨부를 이용해 주세요.” |
+| `🎧 음성 파일 첨부` | `<input type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.3gp,.amr,.webm" multiple>` — **사건당 최대 3개**(초과 시 토스트) |
+| 녹음 직후 | 완료 즉시 대기 첨부 목록에 들어가고 `<audio controls>`로 바로 재생, **`⬇ 녹음 원본 저장`** 버튼으로 Blob을 폰에 파일로 저장(첨부 파일도 `⬇ 음성 원본 저장`) |
+| 원본 지문 | 녹음 Blob 바이트와 첨부 파일 원본 바이트 모두 `crypto.subtle.digest('SHA-256')`(미지원 시 내장 구현)로 계산. 100MB 이하는 전체, 초과 시 앞·끝 1MB 샘플(`shaScope:sample` 표기) |
+| 증거 번호 | `[증거 N-M]` — 사건별로 사진 → 영상 → 음성 순서로 이어 붙임. 타임라인 카드에 `[증거 1-1] 파일명 · 녹음/음성 파일 · 길이 · 용량`과 재생기 표시 |
+| 출력 | `.html` 요약표 `첨부 사진·영상·음성 (증빙 자료)` 섹션(파일명·파일 일시·용량·재생길이·SHA-256), `.txt` `[첨부 음성 N개: …]` + `[증거 N-M] … · 음성(녹음) · 원본 음성 기기 보관 · SHA-256 …`, A4 인쇄 동일 |
+| 백업 | `.json` `version:4` — 음성은 `name·type·size·lastModified·duration·recorded·sha256·shaScope` 메타만(바이너리 미포함). 복원하면 카드·메타·증거 번호가 그대로 살아나고 재생은 원본 파일 안내로 대체된다. **v1·v2·v3 백업 호환 유지** |
+| 원칙 유지 | 서버 전송 0, `localStorage`/`sessionStorage`/`cookie`/`indexedDB` 0, 외부 요청 0. 음성 바이너리는 저장 파일에 넣지 않고 기기 원본 보관 안내(“음성 원본 파일도 기기에서 삭제하지 말고 함께 보관·제출하세요”) |
+
 ## 검증 (2026-12-09, 개인판)
 
 ```
 LD_LIBRARY_PATH=/workspace/tmp/deblibs/root/usr/lib/x86_64-linux-gnu python3 qa/verify.py
-→ 235/235 PASS, 콘솔 에러 0, 페이지 예외 0  (qa/qa-report.json)
+→ 281/281 PASS, 콘솔 에러 0, 페이지 예외 0  (qa/qa-report.json)
 LD_LIBRARY_PATH=/workspace/tmp/deblibs/root/usr/lib/x86_64-linux-gnu python3 qa/verify-live.py
-→ 라이브 235/235 PASS (qa/live/qa-report.json)
+→ 라이브 282/282 PASS (qa/live/qa-report.json)
 LD_LIBRARY_PATH=... python3 qa/netcheck.py
 → 총 요청 1(문서 1건) · 외부 요청 0 · localStorage 0 / sessionStorage 0 / cookie ''
 ```
