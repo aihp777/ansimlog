@@ -9,7 +9,10 @@
 |---|---|
 | `index.html` | 단일 HTML(의존성 0). 자가점검·5분 타임라인·A4 PDF 인쇄·112 고정 바·제휴 상담 카드 + **내 기기에 파일 저장(.html 요약표 · .txt 기록 · .json 이어쓰기 백업/불러오기)** + **채증 자료 첨부(카메라 촬영 · 사진/캡처 · 영상 · 현장 바로 녹음 · 음성 파일, SHA-256 원본 지문)** + 상단 퀵 내비·원터치 날짜 칩 + **정식 패키지(4,900원) 상품 안내·판매 조건 + 이용약관·환불정책·개인정보처리방침 모달** |
 | `robots.txt` | 전체 허용 + `Sitemap: https://ansimlog.kr/sitemap.xml` |
-| `sitemap.xml` | `https://ansimlog.kr/` 1건 (lastmod 2026-12-09) |
+| `sitemap.xml` | 루트 + 7개 유형 경로(`/stalking` `/school` `/workplace` `/lease` `/noise` `/online` `/site`) 8건 (lastmod 2026-12-11) |
+| `{slug}/index.html` | 7종 검색 전용 정적 페이지(고유 title·description·og:title·canonical·히어로 문구, 기본 유형 자동 선택). `_build/build_pages.py` 생성 |
+| `_build/forms.js` | 7종 제출용 서식 정의(서식명·기본정보 빈칸·구성 절·출구 기관·제휴 배너) |
+| `qa/verify_upgrade.py` | 2026-12-11 업그레이드 검증 152항목(서식·출구·후기·SEO·모바일) |
 | `qa/verify.py` | Playwright 자동 검증 **281항목**(7개 카테고리 전환·카테고리별 체크/사례/증거·요약표·저장·복원·첨부 사진/영상/**녹음·음성**·SHA-256·모바일·법적 문구) → `qa/qa-report.json` |
 | `qa/netcheck.py` | 외부 요청 0건·localStorage/sessionStorage/cookie 미사용 확인 |
 | `qa/shots.py` | `ansimlog-*.png` 스크린샷 |
@@ -144,3 +147,20 @@ LD_LIBRARY_PATH=... python3 qa/netcheck.py
 - 사업자 필수 정보(상호·대표·사업자등록번호·주소·고객센터·유선전화·통신판매업 신고)와 “사업자가 다른 별도 서비스” 1줄 요약, 하단 요약줄은 **클릭 없이 푸터에 그대로 상시 노출**(PG 심사·전자상거래법 요건).
 - 모바일 푸터 높이 390px 기준 1,651px → 1,375px(−276px), 320px 기준 1,958px → 1,663px(−295px). 320px 가로 넘침 0.
 - 빌드 소스 정합성: `_build/`가 2026-12-09 15:50 채증 자료 커밋 이후 뒤처져 있어 `python3 _build/build.py` 실행 시 첨부 기능이 사라지는 상태였습니다. `index.html`에서 `_build/base.html`·`body.html`·`logic.js`를 **현재 배포본 그대로 재생성**해 빌드 결과가 `index.html`과 일치하도록 맞췄습니다(빌드 시 학교폭력 bullet 중복 삽입 방지 assert 추가).
+
+
+## 2026-12-11 추가 — 7종 제출용 서식 · 유형별 출구 · 무료 개방 · 익명 후기 · SEO 서브페이지
+
+시장성 업그레이드(설계: `docs/upgrade-design-2026-12-11.md` 6장) 구현본입니다.
+
+| 항목 | 내용 |
+|---|---|
+| 7종 서식 | 단일 '사건 일람표' → 유형별 정식 서식 7종(피해 경위서·학폭 사안 정리서·괴롭힘 확인서·임대차 통지서·소음 일지·사이버 피해 정리서·현장 경위 일지). 상·하단 법적 고지 2회, 실명·서명·기한은 빈칸 |
+| 증거 목록표 | `[증거 N-M]` · 파일명 · 촬영 일시 · 용량/길이 · 원본 SHA-256(샘플 시 표기) 표. 파일 없는 증거는 빈 행 3개 |
+| 유형별 출구 | 결과 화면 아래 `#exit-box` — 유형별 공식 기관(전화·링크). ㈜와이드가드 제휴 배너는 `stalking`·`scene`에서만 강조 |
+| 무료 개방 | `#free-line`·`#free-badge` — "정가 4,900원 · 12월 한정 전 기능 무료 개방". 결제 버튼은 계속 disabled |
+| 익명 후기 | `#dlg-review` — 유형 자동·별점 1~5·한 줄 소감. 피해기록과 완전 분리, 자동 전송 0. 복사(클립보드) 또는 `mailto:rokmc520331@naver.com`(제목 `[안심로그 익명후기]`)로 이용자가 직접 발송 |
+| SEO | `/stalking` `/school` `/workplace` `/lease` `/noise` `/online` `/site` 7개 정적 페이지 + `sitemap.xml` 8건 + JSON-LD + 상호 링크 |
+| 파일명 | `안심로그-{서식약칭}-YYYYMMDD-HHMM.html` (피해경위서·학폭사안정리서·괴롭힘확인서·임대차통지서·소음분쟁일지·사이버피해정리서·현장경위일지) |
+| 원칙 유지 | 서버 전송 0, `localStorage`/`sessionStorage`/`cookie` 0, 외부 요청 0, 112 고정 바·자가점검·원터치 사례·첨부(사진/영상/음성/SHA-256)·백업 v1~v4 복원 그대로 |
+| 검증 | `qa/verify_upgrade.py` 로컬 152/152 → 라이브 152/152 PASS |

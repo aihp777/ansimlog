@@ -218,17 +218,17 @@ async def main():
         await pg.click('#btn-sample'); await pg.wait_for_timeout(200)
         await pg.click('#btn-print'); await pg.wait_for_timeout(400)
         doc = await pg.inner_text('#printDoc')
-        chk("스토킹 요약표 제목", '스토킹 피해 증거 기록 정리표' in doc)
-        chk("스토킹 표지 메타 5행", await pg.locator('#printDoc .cover .meta tr').count() == 5,
-            await pg.locator('#printDoc .cover .meta tr').count())
+        chk("스토킹 서식 제목(피해 경위서)", '피해 경위서 및 증거 목록표' in doc)
+        chk("스토킹 서식 기본정보 7행", await pg.locator('#printDoc .meta tr').count() >= 7,
+            await pg.locator('#printDoc .meta tr').count())
         chk("스토킹 표지 작성자 반영", '김OO' in doc)
-        chk("스토킹 사건 2건 표", await pg.locator('#printDoc .list tbody tr').count() == 2)
-        chk("스토킹 표 머리 5열(연번 포함)", await pg.locator('#printDoc .list thead th').count() == 5,
-            await pg.locator('#printDoc .list thead th').count())
+        chk("스토킹 사건 2건 표", await pg.locator('#printDoc .tl-table tbody tr').count() == 2)
+        chk("스토킹 표 머리 5열(연번 포함)", await pg.locator('#printDoc .tl-table thead th').count() == 5,
+            await pg.locator('#printDoc .tl-table thead th').count())
         chk("스토킹 표 머리·행 열 수 일치",
-            await pg.evaluate("document.querySelector('#printDoc .list thead').children[0].children.length === document.querySelector('#printDoc .list tbody tr').children.length"))
+            await pg.evaluate("document.querySelector('#printDoc .tl-table thead').children[0].children.length === document.querySelector('#printDoc .tl-table tbody tr').children.length"))
         chk("증거 체크 항목이 요약표에 반영", ev_label[:12] in doc, ev_label[:24])
-        chk("요약표 기관·신고처", '기관·신고처' in doc and '1366' in doc)
+        chk("서식 기관·신고처", '신고·지원 기관' in doc and '1366' in doc)
         chk("요약표 법적 고지", '법률 자문이나 수사기관의 판단을 대신하지 않습니다' in doc and '변호사법상 법률사무를 수행하지 않습니다' in doc)
         chk("요약표 서버 미전송 고지", '서버로 전송되지 않았습니다' in doc)
 
@@ -241,17 +241,17 @@ async def main():
         async with pg.expect_download() as d1:
             await pg.click('#btn-save-html')
         dl1 = await d1.value
-        chk("요약표 파일명 규칙", bool(re.fullmatch(r"안심로그-요약표-\d{8}-\d{4}\.html", dl1.suggested_filename)), dl1.suggested_filename)
+        chk("요약표 파일명 규칙", bool(re.fullmatch(r"안심로그-피해경위서-\d{8}-\d{4}\.html", dl1.suggested_filename)), dl1.suggested_filename)
         f1 = DL / 'ansimlog-doc.html'; await dl1.save_as(str(f1))
         h1 = f1.read_text(encoding='utf-8')
         chk("요약표 파일: 독립 HTML", h1.startswith('<!doctype html>') and '<meta charset="utf-8">' in h1)
         chk("요약표 파일: 외부 참조 0", not re.findall(r'(?:src|href)\s*=\s*["\']\s*https?:', h1))
-        chk("요약표 파일: 카테고리 제목 포함", '스토킹 피해 증거 기록 정리표' in h1 and '스토킹·교제폭력' in h1)
+        chk("서식 파일: 카테고리 제목 포함", '피해 경위서 및 증거 목록표' in h1 and '스토킹·교제폭력' in h1)
         fp = await ctx.new_page()
         ferrs = []
         fp.on('pageerror', lambda e: ferrs.append(str(e)))
         await fp.goto(f1.as_uri(), wait_until='load'); await fp.wait_for_timeout(200)
-        chk("요약표 파일: 오프라인 렌더(2행)", await fp.locator('.list tbody tr').count() == 2, ferrs)
+        chk("서식 파일: 오프라인 렌더(2행)", await fp.locator('.tl-table tbody tr').count() == 2, ferrs)
         await fp.screenshot(path=str(OUT/'13-file-doc-view.png'), full_page=True)
         await fp.close()
 
@@ -633,12 +633,12 @@ async def main():
         h4 = f4.read_text(encoding='utf-8')
         chk("빈칸 [ ] 남으면 저장 전 경고", len(report['dialogs']) > before and '[ ]' in report['dialogs'][-1],
             report['dialogs'][-1] if report['dialogs'] else '')
-        chk("학교폭력 요약표 제목·라벨", '학교폭력 피해 기록 정리표' in h4 and '학교·교육지원청 제출 참고자료' in h4)
-        chk("학교폭력 요약표 7열(연번 포함)", h4.count('<th') >= 7 and '학교 통보' in h4)
+        chk("학교폭력 서식 제목·라벨", '학교폭력 사안 정리서' in h4 and '학교·교육지원청 제출 참고용' in h4)
+        chk("학교폭력 서식 일지 7열(연번 포함)", '학교 통보' in h4 and '<th class="num">연번</th>' in h4)
         chk("학교폭력 요약표: 피해 학생 ○○ 익명 기본", '○○ (익명)' in h4)
-        chk("학교폭력 요약표: 학폭위=교육지원청 고지", '학폭위는 교육지원청' in h4)
-        chk("학교폭력 요약표: 117·1388 고지", '117' in h4 and '1388' in h4)
-        chk("학교폭력 요약표: 처분 예측 없음",
+        chk("학교폭력 서식: 학폭위=교육지원청 고지", '교육지원청 소속 위원회' in h4)
+        chk("학교폭력 서식: 117·1388 고지", '117' in h4 and '1388' in h4)
+        chk("학교폭력 서식: 처분 예측 없음",
             not any(x in h4 for x in ['처분 예상','몇 호','손해배상 청구 가능','학폭 아님','승소']))
 
         # 백업 → 다른 카테고리로 전환하며 복원

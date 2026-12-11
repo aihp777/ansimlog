@@ -10,3 +10,5 @@ DEPLOY.md
 marketing/
 _build/
 qa/tmp/
+
+qa/local/

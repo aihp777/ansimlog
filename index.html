@@ -497,12 +497,35 @@
     .screen{display:none !important}
     .toast{display:none !important}
     #printDoc{display:block !important}
-    #printDoc .cover{ page-break-after:always; }
+    #printDoc .form-doc{padding:0; border:0; box-shadow:none; margin:0}
+    #printDoc .psub{font-size:10.5pt; margin:0 0 5mm}
+    #printDoc .pintro{font-size:9.2pt; line-height:1.6; margin:0 0 4mm}
+    #printDoc .legal-top, #printDoc .legal-bot{border:1pt solid #101C2E; background:#F4F6FA !important; padding:3mm 3.5mm; font-size:8.6pt; line-height:1.6; margin:0 0 6mm; break-inside:avoid; page-break-inside:avoid}
+    #printDoc .legal-bot{margin:8mm 0 0}
+    #printDoc .legal-top b, #printDoc .legal-bot b{display:block; font-size:9pt; margin-bottom:1mm}
+    #printDoc .secnote{font-size:8.6pt; color:#33425A !important; margin:1.5mm 0 0; line-height:1.55}
+    #printDoc table.evtable{font-size:8pt}
+    #printDoc table.evtable th, #printDoc table.evtable td{padding:1.4mm 1.3mm}
+    #printDoc .evno{width:19mm; text-align:center; font-weight:700}
+    #printDoc .evkind{width:17mm}
+    #printDoc .evwhen{width:30mm}
+    #printDoc .evsize{width:22mm}
+    #printDoc table.evtable .sha{font-size:6.8pt; word-break:break-all; line-height:1.4}
+    #printDoc .evnone{text-align:center; color:#4A5563 !important}
+    #printDoc .blankrow{height:8mm}
+    #printDoc .evsub{font-size:9pt; font-weight:700; margin-top:3mm}
+    #printDoc table.yesno td.c{width:16mm; text-align:center}
+    #printDoc .lines{margin-top:2mm}
+    #printDoc .lines .ln{border-bottom:.6pt solid #9AA5B2; height:9mm}
+    #printDoc .deadline{border:.8pt solid #6E7A88; padding:4mm 4.5mm; font-size:10pt; line-height:1.7; margin-top:2mm}
+    #printDoc .meta th{width:38mm; background:#F4F6FA !important; font-weight:700}
+    #printDoc .fsec{break-inside:auto}
     #printDoc h1{font-size:23pt; letter-spacing:-.02em; margin:0 0 4mm}
     #printDoc, #printDoc *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
     #printDoc h1, #printDoc h2, #printDoc h3, #printDoc th, #printDoc td,
     #printDoc p, #printDoc li, #printDoc span, #printDoc div{color:#000 !important}
     #printDoc h2{font-size:13pt; margin:8mm 0 3mm; padding-bottom:2mm; border-bottom:1.2pt solid #101C2E; color:#101C2E !important}
+    #printDoc h2{break-after:avoid; page-break-after:avoid}
     #printDoc .plabel{font-size:9pt; letter-spacing:.18em; color:#4A5563 !important; margin-bottom:3mm}
     #printDoc .ptopline{border-top:3pt solid #101C2E; width:26mm; margin-bottom:6mm}
     #printDoc table{width:100%; border-collapse:collapse; font-size:9.4pt}
@@ -660,9 +683,80 @@
   .dg-auds li{font-size:9pt; color:#33425A; margin:1.2mm 0; word-break:break-all}
   @media (max-width:640px){ .att-audio audio, .ev-audio audio{height:44px} }
 
+  /* ── 오픈 기념 무료 개방 배지 (2026-12-11) ── */
+  .free-line{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:14px;
+    border:1px solid var(--gold-line); background:linear-gradient(180deg,#FFFDF7,#FBF3E1);
+    border-radius:12px; padding:10px 13px; font-size:13px; color:var(--navy-900)}
+  .free-line .fl-badge{font-size:11px; font-weight:800; letter-spacing:.04em; color:#fff; background:var(--gold-d);
+    border-radius:999px; padding:3px 9px; white-space:nowrap}
+  .free-line b{font-size:13.4px; letter-spacing:-.02em}
+  .free-line a{margin-left:auto; font-size:12.4px; font-weight:700; color:var(--gold-ink); text-decoration:none}
+  .free-line a:hover{text-decoration:underline}
+  @media (max-width:420px){ .free-line a{margin-left:0} }
+
+  .free-badge{border:1px solid var(--gold-line); background:linear-gradient(180deg,#FFFDF7,#FBF3E1);
+    border-radius:14px; padding:13px 14px; margin:4px 0 16px}
+  .fb-main{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+  .fb-main .fb-price{font-size:12.6px; color:var(--muted); font-weight:700}
+  .fb-main .fb-price s{opacity:.85}
+  .fb-main b{font-size:15.5px; letter-spacing:-.02em; color:var(--navy-900)}
+  .fb-sub{margin:7px 0 0; font-size:12.6px; line-height:1.62; color:var(--navy-700)}
+
+  /* ── 유형별 다음 단계(출구) ── */
+  .exit{margin-top:18px; border:1px solid var(--line); border-radius:14px; background:var(--paper-2); padding:14px}
+  .exit-head h3{font-size:15px; color:var(--navy-900); letter-spacing:-.02em}
+  .exit-head p{font-size:12.3px; color:var(--muted); margin-top:3px}
+  .exit-rows{display:grid; gap:7px; margin-top:11px}
+  .exit-row{display:flex; align-items:flex-start; gap:8px; flex-wrap:wrap; background:#fff;
+    border:1px solid var(--line); border-radius:11px; padding:10px 12px; font-size:13px; color:var(--navy-900);
+    text-decoration:none}
+  .exit-row b{font-size:13.4px; letter-spacing:-.01em; white-space:nowrap}
+  .exit-row .ex-l{font-size:12.8px; font-weight:600}
+  .exit-row small{flex-basis:100%; font-size:12px; color:var(--muted); line-height:1.5}
+  .exit-row.em{border-color:#F0C9C9; background:#FFF7F7}
+  .exit-row.em b{color:var(--danger)}
+  .exit-row.go:hover{border-color:var(--gold-d); background:var(--gold-tint)}
+  .exit-partner{margin-top:11px; display:grid; grid-template-columns:auto 1fr; gap:10px;
+    border:1px solid var(--gold-d); border-radius:12px; padding:12px;
+    background:linear-gradient(180deg,#FFFDF7,#F8EFDA)}
+  .exit-partner .ep-tag{font-size:11px; font-weight:800; color:#fff; background:var(--gold-d);
+    border-radius:6px; padding:2px 7px; height:fit-content; white-space:nowrap}
+  .exit-partner .ep-body b{font-size:13.6px; color:var(--navy-900); letter-spacing:-.02em}
+  .exit-partner .ep-body p{font-size:12.4px; color:var(--navy-700); line-height:1.6; margin-top:4px}
+  .ep-acts{display:flex; gap:6px; flex-wrap:wrap; margin-top:9px}
+  .ep-acts .btn{margin:0}
+  .ep-fine{font-size:11.6px; color:var(--muted); margin-top:7px}
+  @media (max-width:420px){ .exit-partner{grid-template-columns:1fr} }
+
+  /* ── 익명 후기 CTA · 모달 ── */
+  .review-cta{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between;
+    margin-top:14px; border:1px dashed var(--gold-line); border-radius:12px; padding:11px 13px; background:#fff}
+  .rc-txt b{display:block; font-size:13.4px; color:var(--navy-900)}
+  .rc-txt span{font-size:12.2px; color:var(--muted); line-height:1.55}
+  .review-nudge{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between;
+    margin-top:10px; border:1px solid var(--gold-line); background:var(--gold-tint); border-radius:11px; padding:10px 12px;
+    font-size:12.5px; color:var(--navy-900)}
+  .review-nudge[hidden]{display:none}
+  dialog.review{max-width:520px}
+  dialog.review .rv-row{display:block; margin:14px 0}
+  dialog.review .rv-l{display:block; font-size:12.6px; font-weight:700; color:var(--navy-900); margin-bottom:6px}
+  dialog.review .rv-row > b{font-size:14px; color:var(--gold-ink)}
+  .stars{display:flex; align-items:center; gap:4px; flex-wrap:wrap}
+  .stars .star{font-size:27px; line-height:1; color:#D7DEE7; background:none; border:0; padding:2px 3px;
+    cursor:pointer; min-height:44px; min-width:38px; border-radius:8px}
+  .stars .star.on{color:#E0A93B}
+  .stars .star:focus-visible{outline:2px solid var(--gold-d); outline-offset:1px}
+  .stars .star-label{font-size:12.2px; color:var(--muted); margin-left:6px}
+  dialog.review textarea{width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 11px;
+    font:inherit; font-size:13.6px; line-height:1.6; resize:vertical; color:var(--navy-900); background:#fff}
+  .rv-box{margin-top:12px; border:1px solid var(--line); border-radius:11px; background:var(--paper-2); padding:12px}
+  .rv-note{font-size:12.4px; line-height:1.62; color:var(--navy-700)}
+  .rv-actions{display:flex; gap:7px; flex-wrap:wrap; margin-top:10px}
+  .rv-fine{font-size:11.6px; color:var(--muted); margin-top:8px}
+
 </style>
 </head>
-<body>
+<body data-default-mode="stalking">
 
 <!-- ══ 상단 고정 안내 (전 화면 공통) ══ -->
 <div class="notice screen" role="region" aria-label="긴급 안내 및 면책 고지">
@@ -696,6 +790,11 @@
       <b>원터치 사례 템플릿</b>, <b>꼭 챙길 증거 체크리스트</b>가 열립니다.
       정리한 기록은 <b>제출용 요약표</b>로 내 기기에 저장할 수 있습니다.
     </p>
+    <div class="free-line" id="free-line">
+      <span class="fl-badge">오픈 기념</span>
+      <b>정가 4,900원 · 12월 한정 전 기능 무료 개방</b>
+      <a href="#export">제출용 서식 7종 무료로 받기 →</a>
+    </div>
     <div class="pills">
       <span class="pill ok">7개 유형 카테고리</span>
       <span class="pill ok">입력 내용 서버 전송 없음</span>
@@ -756,6 +855,16 @@
         <ul class="guide" id="lvl-guide"></ul>
         <div class="result-actions" id="lvl-actions"></div>
         <a class="btn btn-primary btn-block next-step" href="#timeline">2단계 기록 정리로 바로 가기 →</a>
+      </div>
+
+      <!-- 유형별 다음 단계(출구) — 공식 기관 + 해당 유형에만 제휴 상담 강조 -->
+      <div class="exit" id="exit-box" aria-labelledby="exit-title">
+        <div class="exit-head">
+          <h3 id="exit-title">지금 할 일 — 공식 신고·지원 기관</h3>
+          <p>전화번호를 누르면 바로 연결됩니다. 긴급하면 112가 먼저입니다.</p>
+        </div>
+        <div class="exit-rows" id="exit-rows"></div>
+        <div class="exit-partner" id="exit-partner" hidden></div>
       </div>
     </div>
   </section>
@@ -893,6 +1002,13 @@
         <span class="sec-num" style="background:rgba(200,169,97,.18)" aria-hidden="true">3</span>
         <div><h2 id="export-title" style="font-size:20px">내 폰·PC에 파일로 저장</h2></div>
       </div>
+      <div class="free-badge" id="free-badge">
+        <div class="fb-main">
+          <span class="fb-price">정가 <s>4,900원</s></span>
+          <b>오픈 기념 12월 한정 · 전 기능 무료 개방</b>
+        </div>
+        <p class="fb-sub">결제 연동 전이라 <b>7종 제출용 서식 · 증거 목록표(SHA-256) · 백업 · 인쇄/PDF</b>를 지금 모두 무료로 쓸 수 있습니다. 12월 이후 유료 전환 시에도 이번에 저장한 파일은 그대로 남습니다.</p>
+      </div>
       <p>
         자동 저장은 하지 않습니다. <b>저장 버튼을 누를 때만</b> 이 기기의 다운로드 폴더로 파일이 내려받아지고, 서버로는 아무것도 전송되지 않습니다.
       </p>
@@ -919,8 +1035,19 @@
         <button type="button" class="btn btn-ghost btn-sm" id="btn-preview">미리보기</button>
         <input type="file" id="f-import" accept=".json,application/json" hidden>
       </div>
+      <div class="review-cta" id="review-cta">
+        <div class="rc-txt">
+          <b>⭐ 10초 익명 후기 남기기</b>
+          <span>서식이 도움이 됐다면 별점 한 번만 남겨 주세요. 사건 내용·이름·연락처는 적지 않습니다.</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-review">10초 익명 후기</button>
+      </div>
+      <div class="review-nudge" id="review-nudge" hidden>
+        <span>파일이 저장되었습니다. 10초 익명 후기를 남겨 주시면 다음 업데이트에 큰 도움이 됩니다.</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-review-2">⭐ 익명 후기 남기기</button>
+      </div>
       <p class="hintline" id="export-hint">
-        표지(자가점검 결과·기록 개요) + 시간순 사건 일람표가 담깁니다. 첨부한 사진은 요약표 파일에 썸네일·파일명·일시·SHA-256 지문과 함께 들어가고, 영상은 원본을 기기에 둔 채 파일 정보만 기록됩니다. 원본 증거(캡처·녹음·CCTV)는 별도로 보관하고, 제출할 때 “원본 보관 중”이라고 함께 알리면 됩니다.
+        선택한 유형의 <b>제출용 정식 서식</b>(피해 경위서·학폭 사안 정리서·괴롭힘 확인서·임대차 통지서·소음 일지·사이버 피해 정리서·현장 경위 일지)과 <b>증거 목록표</b>가 담깁니다. 첨부한 사진은 요약표 파일에 썸네일·파일명·일시·SHA-256 지문과 함께 들어가고, 영상은 원본을 기기에 둔 채 파일 정보만 기록됩니다. 원본 증거(캡처·녹음·CCTV)는 별도로 보관하고, 제출할 때 “원본 보관 중”이라고 함께 알리면 됩니다.
       </p>
     </div>
   </section>
@@ -1373,6 +1500,49 @@
     <p>상담 가능 내용: 출퇴근·등하교 동행, 법원·경찰서 출석 동행, 주거지 순찰·시설 점검 등 현장 동행 보호.</p>
     <p>신고·기록과 별개로 실제 이동 구간의 안전이 걱정될 때 이용하는 상담입니다. 비용과 상담 가능 범위는 상담 시 안내받고, 상담 신청·계약은 ㈜와이드가드와 직접 진행됩니다.</p>
     <p class="eff">상담 신청: <a href="https://www.wideguard.co.kr/consult" target="_blank" rel="noopener noreferrer">30초 간편상담 신청</a> · <a href="tel:0319452001">전화 031-945-2001</a></p>
+  </div>
+</dialog>
+
+<!-- ══ 10초 익명 후기 (피해 기록과 완전 분리 · 자동 전송 없음) ══ -->
+<dialog class="legal review" id="dlg-review" aria-labelledby="dlg-review-title">
+  <div class="dlg-head">
+    <h3 id="dlg-review-title">10초 익명 후기</h3>
+    <button type="button" class="dlg-close">닫기</button>
+  </div>
+  <div class="dlg-body">
+    <p class="em"><b>⚠ 사건 내용·이름·연락처·상대방 정보는 절대 적지 마세요.</b><br>
+      이 후기 창은 피해 기록과 완전히 분리되어 있습니다. 화면에서 정리한 사건·증거·자가점검 내용은 <b>후기로 전혀 전달되지 않습니다.</b></p>
+
+    <div class="rv-row">
+      <span class="rv-l">① 이용한 유형</span>
+      <b id="rv-mode">스토킹·교제폭력</b>
+    </div>
+
+    <div class="rv-row">
+      <span class="rv-l">② 서식 정리가 얼마나 도움이 됐나요?</span>
+      <div class="stars" id="rv-stars" role="radiogroup" aria-label="별점 1점부터 5점">
+        <button type="button" class="star" data-v="1" role="radio" aria-checked="false" aria-label="1점">★</button>
+        <button type="button" class="star" data-v="2" role="radio" aria-checked="false" aria-label="2점">★</button>
+        <button type="button" class="star" data-v="3" role="radio" aria-checked="false" aria-label="3점">★</button>
+        <button type="button" class="star" data-v="4" role="radio" aria-checked="false" aria-label="4점">★</button>
+        <button type="button" class="star" data-v="5" role="radio" aria-checked="false" aria-label="5점">★</button>
+        <span class="star-label" id="rv-star-label">선택 안 함</span>
+      </div>
+    </div>
+
+    <label class="rv-row">
+      <span class="rv-l">③ 한 줄 익명 소감 <span class="hint">(사건 내용·이름 금지 · 최대 120자)</span></span>
+      <textarea id="rv-text" maxlength="120" rows="3" placeholder="예) 학폭 사안 정리할 때 순서가 잡혀서 좋았어요."></textarea>
+    </label>
+
+    <div class="rv-box">
+      <p class="rv-note"><b>입력하신 피해 기록은 절대 전송되지 않습니다.</b> 이 후기는 서버로 자동 전송되지 않습니다. 아래 버튼으로 직접 복사해 보내시거나, 메일 앱으로 보내 주세요.</p>
+      <div class="rv-actions">
+        <button type="button" class="btn btn-primary" id="rv-copy">익명 후기 복사</button>
+        <a class="btn btn-ghost" id="rv-mail" href="mailto:rokmc520331@naver.com?subject=%5B%EC%95%88%EC%8B%AC%EB%A1%9C%EA%B7%B8%20%EC%9D%B5%EB%AA%85%ED%9B%84%EA%B8%B0%5D">메일로 보내기</a>
+      </div>
+      <p class="rv-fine">받는 곳 rokmc520331@naver.com · 제목 <b>[안심로그 익명후기]</b> · 익명 의견으로만 활용합니다.</p>
+    </div>
   </div>
 </dialog>
 
@@ -2480,6 +2650,387 @@ scene: {
 
 };
 
+/* ═══════════════════════════════════════════════════════════════
+   안심로그 — 7종 유형별 제출용 서식 정의 (2026-12-11)
+   · 이 파일은 "데이터"만 담는다. 실제 HTML 생성은 logic.js 의 renderFormDoc().
+   · 모든 서식은 이용자가 입력한 사실·날짜·증거만 조립한다. (법률 자문·서면 대리 아님)
+   · 제출처·당사자 실명·서명란은 blank(빈칸)로 두어 인쇄 후 직접 기입한다.
+   ═══════════════════════════════════════════════════════════════ */
+var FORMS = {
+
+/* ─────────── 1. 스토킹·교제폭력 ─────────── */
+stalking: {
+  slug: 'stalking',
+  shortName: '피해경위서',
+  seo: {
+    title: '스토킹·교제폭력 피해 경위서 양식 — 신고 전 타임라인·증거 정리 | 안심로그',
+    desc: '스토킹·교제폭력 피해를 시간순 경위서와 증거 목록표(원본 SHA-256 지문)로 정리하는 무료 서식. 112·1366·132 신고 전에 3분이면 준비됩니다. 입력 내용은 서버로 전송되지 않습니다.',
+    ogTitle: '스토킹·교제폭력 피해 경위서·증거 목록표 무료 작성',
+    h1: '스토킹·교제폭력,<br><em>경위서 한 장</em>으로 정리하세요.',
+    lead: '따라오기·반복 연락 같은 겪은 일을 시간순 <b>피해 경위서</b>와 <b>증거 목록표</b>로 정리합니다. 신고 전에 사실관계를 한눈에 보여 줄 수 있고, 첨부한 사진·녹음의 <b>원본 SHA-256 지문</b>도 함께 남습니다.'
+  },
+  doc: {
+    name: '피해 경위서 및 증거 목록표',
+    purpose: '경찰 신고·고소 참고용',
+    writer: '피해자',
+    cover: '이 서식은 피해자 본인이 겪은 일을 시간순으로 정리해 신고·고소 때 참고자료로 내는 개인 정리서입니다. 수사기관이 요구하는 공식 진술서와는 별개이며, 기관이 정한 서식이 있으면 그 서식을 우선 사용하세요.',
+    basics: [
+      { l: '작성자 성명', auto: 'name' },
+      { l: '연락처', blank: true },
+      { l: '피해자 – 상대방 관계', blank: true },
+      { l: '신고 예정 경찰서·부서', blank: true },
+      { l: '기록 기간', auto: 'period' },
+      { l: '기록 건수', auto: 'count' },
+      { l: '작성일', today: true }
+    ],
+    sections: [
+      { h: '1. 피해 경위 요약 (자가점검 체크 항목)', t: 'picked', note: '체크한 항목은 겪은 일의 유형을 정리한 것입니다. 실제 법 적용 여부는 수사기관·법원의 판단입니다.' },
+      { h: '2. 시간순 피해 타임라인', t: 'timeline' },
+      { h: '3. 증거 목록표', t: 'evidence' },
+      { h: '4. 신고·상담 이력 (직접 기입)', t: 'blank', cols: ['일시', '기관', '접수·상담 번호', '내용'], rows: 3 },
+      { h: '5. 그 밖에 알리고 싶은 것', t: 'lines', rows: 3 }
+    ],
+    sign: ['작성자 서명 (인)', '작성일'],
+    notes: [
+      '같은 행동이 반복된 횟수와, 연락을 중단해 달라고 요청한 날짜를 함께 알리면 좋습니다.',
+      '원본 증거(휴대폰 캡처 원본·녹음·CCTV)는 삭제하지 말고 기기에 그대로 보관하세요.'
+    ]
+  },
+  exit: {
+    title: '지금 할 일 — 공식 신고·지원 기관',
+    rows: [
+      { n: '112', tel: '112', l: '경찰 긴급 신고', d: '지금 위험하거나 신체 위협이 있으면 즉시', em: true },
+      { n: '1366', tel: '1366', l: '여성긴급전화', d: '24시간 무료 상담 · 임시 보호·지원 연계' },
+      { n: '132', tel: '132', l: '대한법률구조공단', d: '무료 법률상담 (국선변호사 안내)' },
+      { n: '경찰서 여성·청소년과', l: '긴급응급조치·잠정조치 상담', d: '신고 후 담당 부서에서 보호조치를 안내합니다.' }
+    ],
+    partner: {
+      title: '㈜와이드가드 신변보호·동행 상담',
+      body: '출퇴근·등하교·법원 출석 등 실제 이동 구간의 안전이 걱정될 때 상담할 수 있는 별도 서비스입니다. 경비업 허가 제2442호 정식 경비법인.',
+      link: 'https://www.wideguard.co.kr/consult',
+      tel: '031-945-2001'
+    }
+  }
+},
+
+/* ─────────── 2. 학교폭력 (보호자) ─────────── */
+school: {
+  slug: 'school',
+  shortName: '학폭사안정리서',
+  seo: {
+    title: '학교폭력 사안 정리서 양식 (학부모) — 학폭위·교육청 제출 자료 | 안심로그',
+    desc: '학교폭력(보호자) 피해 기록을 사안 정리서와 증거 목록표로 정리하는 무료 양식. 117·교육지원청 Wee센터·학교폭력대책심의위원회 절차를 함께 안내합니다. 입력 내용은 서버로 전송되지 않습니다.',
+    ogTitle: '학교폭력 사안 정리서·증거 목록표 무료 작성 (학부모용)',
+    h1: '아이의 학교폭력,<br><em>사안 정리서</em>로 차분하게.',
+    lead: '보호자가 관찰한 사실을 <b>육하원칙 피해 일지</b>와 <b>증거 목록표</b>로 정리합니다. 학교 전담기구·교육지원청 학폭위에 알릴 때 순서대로 보여 줄 수 있고, 가해 학생은 <b>○○(익명)</b>으로 남습니다.'
+  },
+  doc: {
+    name: '학교폭력 사안 정리서',
+    purpose: '학교·교육지원청 제출 참고용',
+    writer: '보호자',
+    cover: '이 서식은 보호자(법정대리인)가 아이에게 있었던 일을 정리해 학교 전담기구·교육지원청에 알릴 때 참고하는 개인 정리서입니다. 학교폭력대책심의위원회의 심의·조치는 학교가 아니라 교육지원청 소속 위원회에서 이뤄집니다.',
+    basics: [
+      { l: '보호자 성명', auto: 'name' },
+      { l: '피해 학생 표시명', v: '○○ (익명)' },
+      { l: '학교 · 학년 · 반', blank: true },
+      { l: '담임 교사', blank: true },
+      { l: '최초 인지일', blank: true },
+      { l: '기록 기간', auto: 'period' },
+      { l: '기록 건수', auto: 'count' },
+      { l: '작성일', today: true }
+    ],
+    sections: [
+      { h: '1. 피해 유형 (보호자가 관찰한 사실)', t: 'picked' },
+      { h: '2. 육하원칙 피해 일지 (시간순)', t: 'timeline' },
+      { h: '3. 목격자 · 학교 측 1차 조치 이력 (직접 기입)', t: 'blank', cols: ['일시', '알린 곳·담당자', '목격자', '학교가 한 조치'], rows: 3 },
+      { h: '4. 증거 목록표', t: 'evidence' },
+      { h: '5. 보호자가 요청하는 사항', t: 'lines', rows: 3 }
+    ],
+    sign: ['보호자 서명 (인)', '작성일'],
+    notes: [
+      '가해 학생 이름은 실명 대신 ○○으로 적었습니다. 실명은 제출처가 요구할 때만 사용하세요.',
+      '원본 증거를 삭제하지 않았다는 사실, 학교에 알린 날짜와 그때 학교가 한 조치를 함께 알리면 좋습니다.',
+      '아이가 겪은 영향(병원 진료·결석·등교 거부)은 진단서를 별도로 보관하세요.'
+    ]
+  },
+  exit: {
+    title: '지금 할 일 — 공식 신고·지원 기관',
+    rows: [
+      { n: '117', tel: '117', l: '학교폭력 신고·상담', d: '24시간 · 신고 접수번호를 기록해 두세요', em: true },
+      { n: '교육지원청 Wee센터', l: '학생·보호자 상담', d: '아이의 정서·심리 상담과 학교 적응 지원' },
+      { n: '학교폭력대책심의위원회', l: '심의·조치 절차', d: '교육지원청 소속 위원회에서 진행됩니다(학교 아님).' },
+      { n: '1388', tel: '1388', l: '청소년전화', d: '아이도 보호자도 상담할 수 있습니다' },
+      { n: '112', tel: '112', l: '폭행·성폭력·불법촬영', d: '형사 사안은 112가 먼저입니다' }
+    ]
+  }
+},
+
+/* ─────────── 3. 직장 내 괴롭힘 ─────────── */
+workplace: {
+  slug: 'workplace',
+  shortName: '괴롭힘확인서',
+  seo: {
+    title: '직장 내 괴롭힘 사실관계 확인서 양식 — 노동청 진정·사내 신고 자료 | 안심로그',
+    desc: '직장 내 괴롭힘(폭언·업무배제·부당지시)을 사실관계 확인서와 증거 목록표로 정리하는 무료 양식. 고용노동부 1350·직장갑질119 절차를 안내합니다. 입력 내용은 서버로 전송되지 않습니다.',
+    ogTitle: '직장 내 괴롭힘 사실관계 확인서·증거 목록표 무료 작성',
+    h1: '직장 내 괴롭힘,<br><em>사실관계 확인서</em>로 남기세요.',
+    lead: '폭언·업무배제·부당지시를 일시·장소·발언·목격자 단위로 정리합니다. 사내 고충처리위 신고나 <b>노동청 진정</b> 때 그대로 제출할 수 있는 <b>사실관계 확인서</b>와 <b>증거 목록표</b>가 만들어집니다.'
+  },
+  doc: {
+    name: '직장 내 괴롭힘 사실관계 확인서',
+    purpose: '사내 고충·노동청 진정 참고용',
+    writer: '작성자',
+    cover: '이 서식은 근로자 본인이 겪은 일을 정리해 사내 고충처리위원회 신고나 고용노동부 진정 때 참고자료로 내는 개인 정리서입니다. 조사·징계 결과는 이 문서로 예측하지 않습니다.',
+    basics: [
+      { l: '작성자 성명', auto: 'name' },
+      { l: '소속 · 직위', blank: true },
+      { l: '사업장명 · 소재지', blank: true },
+      { l: '행위자 · 회사 담당자', blank: true },
+      { l: '회사에 신고한 날', blank: true },
+      { l: '기록 기간', auto: 'period' },
+      { l: '기록 건수', auto: 'count' },
+      { l: '작성일', today: true }
+    ],
+    sections: [
+      { h: '1. 지위 우위성 · 업무상 적정범위 점검', t: 'yesno', rows: [
+        '행위자가 나보다 직위·고용형태·업무상 지위에서 우위에 있습니까?',
+        '업무상 적정 범위를 넘어선 행위(폭언·사적 심부름·업무 배제 등)입니까?',
+        '같은 행위가 2회 이상 반복되었습니까?',
+        '행위 때문에 업무·건강·평가에 영향이 있었습니까?'
+      ] },
+      { h: '2. 괴롭힘 행위 유형 (자가점검 체크 항목)', t: 'picked' },
+      { h: '3. 일시 · 장소 · 발언/행위 · 목격자 일람', t: 'timeline' },
+      { h: '4. 증거 목록표 (녹취 · 메신저 · 메일)', t: 'evidence' },
+      { h: '5. 회사 통보 이력 (직접 기입)', t: 'blank', cols: ['일시', '알린 곳·담당자', '방법', '회사 답변'], rows: 3 },
+      { h: '6. 요청 사항', t: 'lines', rows: 3 }
+    ],
+    sign: ['작성자 서명 (인)', '작성일'],
+    notes: [
+      '사용자는 신고를 받으면 지체 없이 조사하고 필요한 조치를 해야 합니다(근로기준법 제76조의3).',
+      '메신저·메일·문서 원본을 보관하고 있다는 사실을 함께 알리면 좋습니다.',
+      '녹취는 대화 당사자로서 자신이 한 녹음인지 확인하고, 제3자 대화 녹음은 법적 검토가 필요할 수 있습니다.'
+    ]
+  },
+  exit: {
+    title: '지금 할 일 — 공식 신고·지원 기관',
+    rows: [
+      { n: '1350', tel: '1350', l: '고용노동부 상담', d: '직장 내 괴롭힘 신고·진정 절차, 노동 상담(평일)', em: true },
+      { n: '직장갑질119', l: '노동 상담·진정 안내', d: '직장 괴롭힘·갑질 상담을 무료로 받을 수 있습니다(온라인·전화).' },
+      { n: '사내 고충처리위원회', l: '회사 신고 창구', d: '접수 일시·담당자를 적어 두세요.' },
+      { n: '112', tel: '112', l: '폭행·협박', d: '형사 사안은 112가 먼저입니다' }
+    ]
+  }
+},
+
+/* ─────────── 4. 전세·임대차·하자 분쟁 ─────────── */
+housing: {
+  slug: 'lease',
+  shortName: '임대차통지서',
+  seo: {
+    title: '전세·임대차 하자·보증금 분쟁 통지서(내용증명 초안) 양식 | 안심로그',
+    desc: '전세·임대차 보증금 미반환, 누수·결로 수리 거부를 통지서(내용증명 초안)와 증거 목록표로 정리하는 무료 양식. 주택임대차분쟁조정위원회(1600-1004)·HUG 전세피해지원센터(1533-8119) 안내.',
+    ogTitle: '임대차 하자·보증금 분쟁 통지서(내용증명 초안) 무료 작성',
+    h1: '전세·임대차 분쟁,<br><em>통지서 초안</em>부터.',
+    lead: '계약 개요와 수리·반환 요청 이력, 미조치 내역을 정리해 <b>내용증명 초안</b>으로 쓸 수 있는 통지서를 만듭니다. 요청한 날짜와 상대방 답변, 증빙 사진의 <b>원본 SHA-256</b>까지 한 번에 남습니다.'
+  },
+  doc: {
+    name: '임대차 하자·보증금 분쟁 통지서',
+    purpose: '내용증명 초안용',
+    writer: '작성자',
+    cover: '이 서식은 임차인이 임대인에게 하자 수리·보증금 반환 등을 요청한 사실을 정리해 내용증명 초안으로 쓰는 개인 정리서입니다. 내용증명은 우체국에서 발송하며, 이 문서 자체가 법적 효력을 발생시키는 것은 아닙니다.',
+    basics: [
+      { l: '수신 (임대인 성명)', blank: true },
+      { l: '수신 주소', blank: true },
+      { l: '발신 (임차인 성명)', auto: 'name' },
+      { l: '발신 연락처', blank: true },
+      { l: '작성일', today: true }
+    ],
+    sections: [
+      { h: '1. 임대차 목적물 · 계약 개요', t: 'blank', cols: ['항목', '내용'], rows: 6, fixed: [
+        ['목적물 주소', ''], ['계약 기간', ''], ['보증금 / 차임', ''], ['입주일', ''], ['계약서 특약', '']
+      ] },
+      { h: '2. 요청 · 교섭 이력 (시간순)', t: 'timeline' },
+      { h: '3. 하자 · 미조치 내역 (자가점검 체크 항목)', t: 'picked' },
+      { h: '4. 증거 목록표 (하자 사진 · 견적 · 문자)', t: 'evidence' },
+      { h: '5. 요청 내용', t: 'lines', rows: 3 },
+      { h: '6. 이행 요청 기한', t: 'deadline' }
+    ],
+    sign: ['발신인 서명 (인)', '작성일'],
+    notes: [
+      '권리·의무의 최종 판단은 계약 내용과 법원·조정기구의 몫입니다. 이 문서는 결과를 예측하지 않습니다.',
+      '계약서·특약과 보증금 이체 내역, 요청한 날짜와 상대방 답변을 함께 보관하세요.',
+      '내용증명은 우체국 접수증을 보관해야 발송 사실을 증명할 수 있습니다.'
+    ]
+  },
+  exit: {
+    title: '지금 할 일 — 공식 지원 기관',
+    rows: [
+      { n: '1600-1004', tel: '16001004', l: '주택임대차분쟁조정위원회', d: '보증금·수리·계약 갱신 등 임대차 분쟁 조정 신청', em: true },
+      { n: '1533-8119', tel: '15338119', l: 'HUG 전세피해지원센터', d: '전세보증금 반환 지연·사기 피해 상담, 긴급 주거 지원 안내' },
+      { n: '132', tel: '132', l: '대한법률구조공단', d: '무료 법률상담 (주거 관련 포함)' },
+      { n: '내용증명', l: '우체국 발송', d: '요청 사실을 서면으로 남기는 방법. 접수증을 보관하세요.' }
+    ]
+  }
+},
+
+/* ─────────── 5. 층간소음·이웃 분쟁 ─────────── */
+neighbor: {
+  slug: 'noise',
+  shortName: '소음분쟁일지',
+  seo: {
+    title: '층간소음·이웃 분쟁 일지 양식 — 관리사무소·이웃사이센터 제출 | 안심로그',
+    desc: '층간소음·이웃 갈등을 발생 일지와 민원 접수 이력, 증거 목록표로 정리하는 무료 양식. 층간소음이웃사이센터(1661-2642)·환경분쟁조정위원회 절차를 안내합니다. 입력 내용은 서버로 전송되지 않습니다.',
+    ogTitle: '생활소음·이웃 분쟁 일지·증거 목록표 무료 작성',
+    h1: '층간소음·이웃 갈등,<br><em>일지</em>로 쌓아 두세요.',
+    lead: '언제·얼마나·어떤 소음이 있었는지 일지로 쌓고, 관리사무소 민원 접수 이력과 녹음·측정 기록을 <b>증거 목록표</b>로 묶습니다. 이웃사이센터·조정위에 제출할 때 순서대로 보여 줄 수 있습니다.'
+  },
+  doc: {
+    name: '생활소음·이웃 분쟁 일지',
+    purpose: '관리사무소·조정위 제출 참고용',
+    writer: '작성자',
+    cover: '이 서식은 이웃 간 소음·생활 갈등을 겪은 본인이 시간순으로 정리해 관리사무소·분쟁조정기구에 제출할 때 참고하는 개인 정리서입니다. 소음의 법적 기준과 조치 여부는 지자체·분쟁조정기구의 판단에 따릅니다.',
+    basics: [
+      { l: '작성자 성명', auto: 'name' },
+      { l: '우리 집 주소 (동·호)', blank: true },
+      { l: '상대 (동·호)', blank: true },
+      { l: '관리사무소', blank: true },
+      { l: '기록 기간', auto: 'period' },
+      { l: '기록 건수', auto: 'count' },
+      { l: '작성일', today: true }
+    ],
+    sections: [
+      { h: '1. 발생 일지 (시간순)', t: 'timeline', note: '시간 칸에 주간/야간 구분과 지속 시간을 함께 적으면 좋습니다. 예) 22:40 (야간) · 25분' },
+      { h: '2. 관리사무소 민원 접수 이력 (직접 기입)', t: 'blank', cols: ['일시', '접수 경로', '담당자', '조치 · 답변'], rows: 3 },
+      { h: '3. 증거 목록표 (녹음 · 측정 · 사진)', t: 'evidence' },
+      { h: '4. 요청 사항', t: 'lines', rows: 3 }
+    ],
+    sign: ['작성자 서명 (인)', '작성일'],
+    notes: [
+      '소음일지·녹음 등 원본을 보관하고 있다는 사실, 관리사무소·지자체에 알린 날짜와 받은 답변을 함께 알리면 좋습니다.',
+      '이 문서는 소음 측정값을 대신하지 않습니다. 측정이 필요하면 이웃사이센터에 상담하세요.'
+    ]
+  },
+  exit: {
+    title: '지금 할 일 — 공식 지원 기관',
+    rows: [
+      { n: '1661-2642', tel: '16612642', l: '층간소음이웃사이센터', d: '상담·소음 측정·조정 안내', em: true },
+      { n: '환경분쟁조정위원회', l: '환경 피해 조정', d: '소음 피해의 조정 신청 절차를 안내합니다(중앙·지역).' },
+      { n: '관리사무소 · 입주자대표회의', l: '민원 접수', d: '접수 일시·담당자를 적어 두세요.' },
+      { n: '112', tel: '112', l: '협박·보복성 행동', d: '위험 상황은 즉시 신고' }
+    ]
+  }
+},
+
+/* ─────────── 6. 악플·협박·온라인 사기 ─────────── */
+online: {
+  slug: 'online',
+  shortName: '사이버피해정리서',
+  seo: {
+    title: '악플·협박·온라인 사기 증거 정리서 양식 — 경찰(ECRM) 제출 | 안심로그',
+    desc: '악플·명예훼손·협박·온라인 사기를 증거 정리서와 SHA-256 목록표로 정리하는 무료 양식. 경찰청 사이버범죄 신고시스템(ECRM)·182·더치트 이용을 안내합니다. 입력 내용은 서버로 전송되지 않습니다.',
+    ogTitle: '사이버 피해 증거 정리서·캡처 SHA-256 목록 무료 작성',
+    h1: '악플·온라인 사기,<br><em>캡처 그대로</em> 증거로.',
+    lead: '게시물 URL·계정·송금 내역을 시간순으로 정리하고, 캡처 파일의 <b>원본 SHA-256 지문</b>을 붙여 <b>사이버 피해 증거 정리서</b>를 만듭니다. ECRM·경찰서 제출 전에 정리해 두면 진술이 훨씬 빨라집니다.'
+  },
+  doc: {
+    name: '사이버 피해 증거 정리서',
+    purpose: 'ECRM·경찰서 제출 참고용',
+    writer: '작성자',
+    cover: '이 서식은 온라인에서 겪은 피해를 정리해 경찰청 사이버범죄 신고시스템(ECRM)이나 경찰서에 제출할 때 참고하는 개인 정리서입니다. 게시물의 위법성과 처벌 여부는 수사기관·법원의 판단입니다.',
+    basics: [
+      { l: '작성자 성명', auto: 'name' },
+      { l: '연락처', blank: true },
+      { l: '플랫폼 · 서비스', blank: true },
+      { l: '상대 계정 ID · 닉네임', blank: true },
+      { l: '상대 계좌 (금전 피해 시)', blank: true },
+      { l: '기록 기간', auto: 'period' },
+      { l: '기록 건수', auto: 'count' },
+      { l: '작성일', today: true }
+    ],
+    sections: [
+      { h: '1. 피해 유형 (자가점검 체크 항목)', t: 'picked' },
+      { h: '2. 피해 일시 · 경로 · 내용 (시간순)', t: 'timeline' },
+      { h: '3. 금전 피해 내역 (직접 기입)', t: 'blank', cols: ['일시', '금액', '받는 계좌', '송금 증빙'], rows: 3 },
+      { h: '4. 증거(캡처 · URL) 목록표', t: 'evidence' },
+      { h: '5. 플랫폼 신고 · 삭제 요청 이력 (직접 기입)', t: 'blank', cols: ['일시', '플랫폼', '접수 번호', '처리 결과'], rows: 3 },
+      { h: '6. 요청 사항', t: 'lines', rows: 3 }
+    ],
+    sign: ['작성자 서명 (인)', '작성일'],
+    notes: [
+      '게시물 URL·계정 ID와 원본 캡처를 보관하고 있다는 사실, 같은 내용이 반복된 횟수를 함께 알리면 좋습니다.',
+      '사실과 다른 내용을 적으면 명예훼손 문제가 될 수 있으므로, 본 것이나 들은 것을 그대로 적으세요.',
+      '금전 피해가 있으면 송금 내역과 상대 계좌번호를 함께 정리하세요.'
+    ]
+  },
+  exit: {
+    title: '지금 할 일 — 공식 신고·지원 기관',
+    rows: [
+      { n: 'ECRM', url: 'https://ecrm.police.go.kr', l: '경찰청 사이버범죄 신고시스템', d: '온라인으로 사이버 범죄 신고·상담 (24시간 접수)', em: true },
+      { n: '182', tel: '182', l: '경찰청 사이버수사', d: '사이버 범죄 신고·상담 전화' },
+      { n: '더치트', url: 'https://thecheat.co.kr', l: '사기 계좌·이력 조회', d: '상대 계좌·연락처의 사기 신고 이력을 확인할 수 있습니다.' },
+      { n: '방송통신심의위원회', l: '게시물 삭제 요청', d: '불법·유해 정보 삭제 요청(게시물 신고)' },
+      { n: '112', tel: '112', l: '대면 위협', d: '신체 위협으로 번지면 즉시 신고' }
+    ]
+  }
+},
+
+/* ─────────── 7. 현장·점유·출입 분쟁 ─────────── */
+scene: {
+  slug: 'site',
+  shortName: '현장경위일지',
+  seo: {
+    title: '현장·점유·출입 분쟁 경위 일지 양식 — 채증·경찰 대응 정리 | 안심로그',
+    desc: '무단 침입·출입 방해·점유 충돌·시설 훼손을 현장 경위 일지와 채증 목록표(SHA-256)로 정리하는 무료 양식. 관할 경찰서 신고와 ㈜와이드가드 현장 질서유지 상담을 안내합니다.',
+    ogTitle: '현장 출입·방해 경위 일지·채증 목록표 무료 작성',
+    h1: '현장 출입·점유 분쟁,<br><em>경위 일지</em>로 대응하세요.',
+    lead: '무단 침입·출입 방해·점유 충돌을 시간순으로 기록하고, 현장 사진·영상·CCTV 목록을 <b>SHA-256 지문</b>과 함께 묶습니다. 경찰 신고나 관리단 보고, <b>합법 현장 질서유지</b> 상담에 그대로 쓸 수 있습니다.'
+  },
+  doc: {
+    name: '현장 출입·방해 경위 일지',
+    purpose: '법적 대응·현장 관리 참고용',
+    writer: '작성자',
+    cover: '이 서식은 현장에서 직접 확인한 출입·점유·방해 상황을 정리해 경찰 신고·관리단 보고에 참고하는 개인 정리서입니다. 점유·출입의 권리 판단은 계약·관리 규약과 법원의 몫입니다.',
+    basics: [
+      { l: '현장 위치', blank: true },
+      { l: '점유 · 관리 주체', blank: true },
+      { l: '작성자 지위', v: '소유자 · 점유자 · 관리자 중 (      )' },
+      { l: '관할 경찰서 · 지구대', blank: true },
+      { l: '기록 기간', auto: 'period' },
+      { l: '기록 건수', auto: 'count' },
+      { l: '작성일', today: true }
+    ],
+    sections: [
+      { h: '1. 출입 · 방해 유형 (자가점검 체크 항목)', t: 'picked' },
+      { h: '2. 시간순 경위 일지', t: 'timeline' },
+      { h: '3. 채증 목록표 (사진 · 영상 · CCTV)', t: 'evidence' },
+      { h: '4. 신고 · 보고 이력 (직접 기입)', t: 'blank', cols: ['일시', '신고처·보고처', '접수 번호', '내용'], rows: 3 },
+      { h: '5. 요청 사항', t: 'lines', rows: 3 }
+    ],
+    sign: ['작성자 서명 (인)', '작성일'],
+    notes: [
+      '현장 사진·CCTV·출입기록을 보관하고 있다는 사실, 같은 행동이 반복된 날짜와 횟수를 함께 알리면 좋습니다.',
+      'CCTV는 보존 기간이 짧으므로 서면으로 보존을 요청하고 그 사본을 보관하세요.',
+      '현장 안전·시설경비 상담은 ㈜와이드가드의 별도 서비스입니다.'
+    ]
+  },
+  exit: {
+    title: '지금 할 일 — 공식 신고·지원 기관',
+    rows: [
+      { n: '112', tel: '112', l: '관할 경찰서 신고', d: '무단 침입·폭행·업무방해는 즉시 신고', em: true },
+      { n: '관리단 · 입주자대표회의', l: '출입·점유 관련 기록', d: '결정과 기록을 남기는 창구입니다.' },
+      { n: 'CCTV · 출입기록', l: '보존 요청', d: '보존 기간을 확인하고 서면으로 보존을 요청하세요.' }
+    ],
+    partner: {
+      title: '㈜와이드가드 합법 현장 질서유지·시설경비 상담',
+      body: '무단 점유·출입·이주 과정의 충돌은 현장 안전과 인력 배치가 함께 필요합니다. 경비업 허가 제2442호 정식 경비법인의 별도 서비스입니다.',
+      link: 'https://www.wideguard.co.kr/consult',
+      tel: '031-945-2001'
+    }
+  }
+}
+
+};
+
 (function(){
   'use strict';
 
@@ -2506,6 +3057,9 @@ scene: {
   var evdGroups = $('evd-groups');
   var guardTitle = $('guard-title'), guardSub = $('guard-sub'), guardBody = $('guard-body'), guardChips = $('guard-chips');
   var printDoc = $('printDoc'), toastEl = $('toast');
+  var exitBox = $('exit-box'), exitTitle = $('exit-title'), exitRows = $('exit-rows'), exitPartner = $('exit-partner');
+  var reviewDlg = $('dlg-review'), rvStars = $('rv-stars'), rvText = $('rv-text'), rvMode = $('rv-mode'),
+      rvMail = $('rv-mail'), rvCopy = $('rv-copy'), rvLabel = $('rv-star-label'), reviewNudge = $('review-nudge');
 
   function M(){ return MODES[state.mode]; }
   function S(){ return state.modes[state.mode]; }
@@ -2621,6 +3175,7 @@ scene: {
     renderTemplates();
     renderEvidence();
     renderResult();
+    renderExit();
     renderTimeline();
     renderGuard();
   }
@@ -2645,6 +3200,42 @@ scene: {
       d.innerHTML = '<span class="n">' + esc(row.n) + '</span><span class="r">' + esc(stripTags(row.r)) + '</span>';
       instBox.appendChild(d);
     });
+  }
+
+  /* ── 유형별 다음 단계(출구) — 공식 기관 + (해당 유형만) 제휴 상담 ── */
+  function renderExit(){
+    var ex = F().exit;
+    if(!exitBox || !ex) return;
+    exitTitle.textContent = ex.title || '다음 단계 — 공식 신고·지원 기관';
+    exitRows.innerHTML = '';
+    (ex.rows || []).forEach(function(x){
+      var node;
+      if(x.tel){ node = document.createElement('a'); node.href = 'tel:' + x.tel; }
+      else if(x.url){ node = document.createElement('a'); node.href = x.url; node.target = '_blank'; node.rel = 'noopener noreferrer'; }
+      else { node = document.createElement('div'); }
+      node.className = 'exit-row' + (x.em ? ' em' : '') + (x.tel || x.url ? ' go' : '');
+      node.innerHTML = '<b>' + esc(x.n) + '</b>' +
+        (x.l ? '<span class="ex-l">' + esc(x.l) + '</span>' : '') +
+        (x.d ? '<small>' + esc(x.d) + '</small>' : '');
+      exitRows.appendChild(node);
+    });
+    if(ex.partner){
+      exitPartner.hidden = false;
+      exitPartner.innerHTML =
+        '<div class="ep-tag">[제휴]</div>' +
+        '<div class="ep-body">' +
+          '<b>' + esc(ex.partner.title) + '</b>' +
+          '<p>' + esc(ex.partner.body) + '</p>' +
+          '<div class="ep-acts">' +
+            '<a class="btn btn-primary btn-sm" href="' + esc(ex.partner.link) + '" target="_blank" rel="noopener noreferrer">30초 간편상담 신청</a>' +
+            '<a class="btn btn-ghost btn-sm" href="tel:' + esc(String(ex.partner.tel).replace(/[^0-9]/g, '')) + '">전화 ' + esc(ex.partner.tel) + '</a>' +
+          '</div>' +
+          '<p class="ep-fine">㈜와이드가드의 별도 서비스입니다. 비용과 가능 범위는 상담 시 안내받으세요.</p>' +
+        '</div>';
+    } else {
+      exitPartner.hidden = true;
+      exitPartner.innerHTML = '';
+    }
   }
 
   /* ─────────────────────────── 체크리스트 ─────────────────────────── */
@@ -3684,63 +4275,191 @@ scene: {
     return '';
   }
 
-  function renderPrintDoc(opts){
-    opts = opts || {};
-    var m = M(), r = opts.result || assess(), rows = sortedEvents();
-    var today = todayStr();
-    var name = (fName.value || '').trim();
-    var badgeTxt;
-    if(r.cnt === 0) badgeTxt = '체크된 항목 없음';
-    else badgeTxt = (m.levelMode === 'levels' ? m.levels[r.level].badge : m.steps[r.step].badge).replace(/^[^\s]+\s*/, '');
+  /* ═══════ 7종 제출용 서식 (2026-12-11) ═══════ */
+  var FORM_LEGAL = '본 문서는 법률 자문이나 소송 서면 대리가 아니며, 이용자 본인이 사실관계를 정리해 제출할 때 참고하는 개인 정리서입니다.';
+  function F(){ return FORMS[state.mode]; }
 
+  function formBasicsHtml(d){
+    var rows = sortedEvents();
     var periodTxt = rows.length ? (fmtDay(rows[0].date) + ' ~ ' + fmtDay(rows[rows.length-1].date)) : '기록 없음';
-    var pickedHtml = r.picked.length
-      ? '<ul class="steps">' + r.picked.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
-      : '<div class="empty" style="margin-top:2mm">체크된 항목이 없습니다.</div>';
+    var name = (fName.value || '').trim();
+    var tr = '';
+    (d.basics || []).forEach(function(b){
+      var v = '';
+      if(b.today) v = fmtDay(todayStr());
+      else if(b.auto === 'period') v = periodTxt;
+      else if(b.auto === 'count') v = rows.length + '건';
+      else if(b.auto === 'name') v = name;
+      else v = b.v || '';
+      tr += '<tr><th>' + esc(b.l) + '</th><td' + (v ? '' : ' class="bl"') + '>' + (v ? esc(v) : '&nbsp;') + '</td></tr>';
+    });
+    return '<table class="meta">' + tr + '</table>';
+  }
 
-    var metaHtml =
-      '<tr><td>작성일</td><td>' + esc(fmtDay(today)) + '</td></tr>' +
-      '<tr><td>작성자</td><td>' + (name ? esc(name) : '— (미기재)') + '</td></tr>' +
-      ((m.print.extraMeta || []).map(function(x){
-        return '<tr><td>' + esc(x.l) + '</td><td>' + esc(x.v) + '</td></tr>';
-      }).join('')) +
-      '<tr><td>기록 기간</td><td>' + esc(periodTxt) + '</td></tr>' +
-      '<tr><td>기록 건수</td><td>' + rows.length + '건</td></tr>' +
-      '<tr><td>자가점검 결과</td><td><span class="pbadge">' + esc(badgeTxt) + '</span> 체크 ' + r.cnt + '개' +
-        (r.crit ? ' · 긴급 표시 ' + r.crit + '개' : '') + '</td></tr>';
-
-    var counts = {}, countOrder = [];
+  function formTimelineHtml(sec){
+    var m = M(), rows = sortedEvents();
+    if(!rows.length) return '<div class="empty">기록된 사건이 없습니다. 화면의 ‘사건 추가’에서 있었던 일을 적으면 여기에 시간순으로 들어갑니다.</div>';
+    var counts = {}, order = [];
     rows.forEach(function(ev){
-      if(counts[ev.cat] === undefined){ counts[ev.cat] = 0; countOrder.push(ev.cat); }
+      if(counts[ev.cat] === undefined){ counts[ev.cat] = 0; order.push(ev.cat); }
       counts[ev.cat]++;
     });
-    var countHtml = rows.length
-      ? '<ul class="steps">' + countOrder.map(function(c){ return '<li>' + esc(c) + ' — ' + counts[c] + '건</li>'; }).join('') + '</ul>'
-      : '';
+    var html = '<table class="tl-table' + (m.print.wide ? ' wide' : '') + '"><thead><tr><th class="num">연번</th>' +
+      m.print.columns.map(function(c){ return '<th' + (c.cls ? ' class="' + c.cls + '"' : '') + '>' + esc(c.l) + '</th>'; }).join('') +
+      '</tr></thead><tbody>' +
+      rows.map(function(ev, i){
+        return '<tr><td class="num">' + (i+1) + '</td>' +
+          m.print.columns.map(function(c){
+            var v = cellValue(ev, c);
+            if(c.k === 'evid'){
+              var nAt = (ev.photos || []).length + (ev.videos || []).length + (ev.audios || []).length;
+              if(nAt && !(ev.evid || '').trim()){
+                v = '[증거 ' + (i+1) + '-1' + (nAt > 1 ? ' ~ ' + (i+1) + '-' + nAt : '') + '] 원본 기기 보관';
+              }
+            }
+            return '<td' + (c.cls ? ' class="' + c.cls + '"' : '') + '>' + esc(v).replace(/\n/g, '<br>') + '</td>';
+          }).join('') + '</tr>';
+      }).join('') + '</tbody></table>' +
+      '<p class="secnote">유형별 사건 수 — ' + order.map(function(c){ return esc(c) + ' ' + counts[c] + '건'; }).join(' · ') + '</p>';
+    // 맨 아래 직접 기입용 여백 행 (제출처에서 추가 기록을 요구할 때)
+    return html;
+  }
+
+  function formEvidenceRows(){
+    var rows = [];
+    sortedEvents().forEach(function(ev, i){
+      var n = 0;
+      (ev.photos || []).forEach(function(p){
+        n++;
+        rows.push({ no:(i+1) + '-' + n, kind:'사진', name:p.name, when:fmtStampSec(p.lastModified),
+                    size:fmtSize(p.size), sha:(p.sha256 || ''), scope:p.shaScope });
+      });
+      (ev.videos || []).forEach(function(v){
+        n++;
+        rows.push({ no:(i+1) + '-' + n, kind:'영상', name:v.name, when:fmtStampSec(v.lastModified),
+                    size:fmtSize(v.size) + (fmtDur(v.duration) ? ' · ' + fmtDur(v.duration) : ''), sha:(v.sha256 || ''), scope:v.shaScope });
+      });
+      (ev.audios || []).forEach(function(a){
+        n++;
+        rows.push({ no:(i+1) + '-' + n, kind:'음성(' + audioKindLabel(a) + ')', name:a.name, when:fmtStampSec(a.lastModified),
+                    size:fmtSize(a.size) + (fmtDur(a.duration) ? ' · ' + fmtDur(a.duration) : ''), sha:(a.sha256 || ''), scope:a.shaScope });
+      });
+    });
+    return rows;
+  }
+
+  function formEvidenceHtml(){
+    var list = formEvidenceRows();
+    var ev = checkedEvidence();
+    var html = '<table class="evtable"><thead><tr>' +
+      '<th class="evno">증거 번호</th><th class="evkind">종류</th><th>파일명 · 내용</th>' +
+      '<th class="evwhen">촬영·작성 일시</th><th class="evsize">용량 · 길이</th><th>SHA-256 원본 지문</th>' +
+      '</tr></thead><tbody>';
+    if(list.length){
+      html += list.map(function(x){
+        return '<tr><td class="evno">[증거 ' + esc(x.no) + ']</td><td>' + esc(x.kind) + '</td>' +
+          '<td>' + esc(x.name) + '</td><td>' + esc(x.when) + '</td><td>' + esc(x.size) + '</td>' +
+          '<td class="sha">' + (x.sha ? esc(x.sha) + (x.scope === 'sample' ? '<br>(앞·끝 1MB 샘플)' : '') : '미확인 — 파일 용량·일시로 기록') + '</td></tr>';
+      }).join('');
+    } else {
+      html += '<tr><td colspan="6" class="evnone">첨부한 사진·영상·음성 파일이 없습니다. 종이 문서·현장 보관 파일은 아래 빈칸에 직접 적으세요.</td></tr>';
+    }
+    // 직접 기입용 빈 행 3개
+    for(var i = 0; i < 3; i++){
+      html += '<tr><td class="evno blankrow"></td><td class="blankrow"></td><td class="blankrow"></td>' +
+              '<td class="blankrow"></td><td class="blankrow"></td><td class="blankrow"></td></tr>';
+    }
+    html += '</tbody></table>' +
+      '<p class="secnote">사진·영상·음성 원본은 기기에 그대로 보관하고, 제출할 때 “원본 보관 중”이라고 함께 알리세요. 기재된 SHA-256 지문으로 원본 동일성을 대조할 수 있습니다. (파일을 첨부하지 않고 직접 적은 종이·현장 자료는 빈칸에 기입)</p>';
+    if(ev.length){
+      html += '<div class="evsub">함께 보관 중인 증거 (체크한 항목)</div><ul class="steps">' +
+        ev.map(function(x){ return '<li>[' + esc(x.group) + '] ' + esc(x.text) + '</li>'; }).join('') + '</ul>';
+    }
+    return html;
+  }
+
+  function formBlankHtml(sec){
+    var cols = sec.cols || [];
+    var html = '<table><thead><tr>' + cols.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    (sec.fixed || []).forEach(function(row){
+      html += '<tr>' + row.map(function(v, i){
+        return i === 0 ? '<th>' + esc(v) + '</th>' : '<td class="' + (v ? '' : 'bl') + '">' + (v ? esc(v) : '&nbsp;') + '</td>';
+      }).join('') + '</tr>';
+    });
+    for(var i = 0; i < (sec.rows || 0); i++){
+      html += '<tr>' + cols.map(function(){ return '<td class="blankrow"></td>'; }).join('') + '</tr>';
+    }
+    return html + '</tbody></table>';
+  }
+
+  function formLinesHtml(sec){
+    var n = sec.rows || 3, out = '<div class="lines">';
+    for(var i = 0; i < n; i++) out += '<div class="ln"></div>';
+    return out + '</div>';
+  }
+
+  function formYesNoHtml(sec){
+    return '<table class="yesno"><thead><tr><th>점검 항목</th><th class="c">예</th><th class="c">아니오</th></tr></thead><tbody>' +
+      (sec.rows || []).map(function(q){
+        return '<tr><td>' + esc(q) + '</td><td class="c">&nbsp;</td><td class="c">&nbsp;</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function formDeadlineHtml(){
+    return '<div class="deadline">위 사항을 <b>20&nbsp;&nbsp;&nbsp;년&nbsp;&nbsp;&nbsp;월&nbsp;&nbsp;&nbsp;일</b>까지 이행해 주시기 바랍니다. ' +
+      '기한까지 이행이 없거나 답변이 없으면, 관계 기관 상담·분쟁조정 신청 등 다음 절차를 진행하겠습니다.</div>' +
+      '<p class="secnote">이행 기한은 직접 정해 적으세요. 이 문서는 내용증명 초안이며, 발송은 우체국에서 하실 수 있습니다.</p>';
+  }
+
+  function formExitHtml(){
+    var ex = F().exit;
+    if(!ex) return '';
+    return '<ul class="steps">' + ex.rows.map(function(x){
+      return '<li>' + esc(x.n) + (x.l ? ' — ' + esc(x.l) : '') + (x.d ? ' / ' + esc(x.d) : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+
+  function renderPrintDoc(opts){
+    opts = opts || {};
+    var m = M(), f = F(), d = f.doc, rows = sortedEvents();
+    var today = todayStr();
+
+    var secHtml = '';
+    (d.sections || []).forEach(function(sec){
+      secHtml += '<div class="fsec"><h2>' + esc(sec.h) + '</h2>';
+      if(sec.note) secHtml += '<p class="secnote">' + esc(sec.note) + '</p>';
+      if(sec.t === 'picked'){
+        var picked = assess().picked;
+        secHtml += picked.length
+          ? '<ul class="steps">' + picked.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+          : '<div class="empty">체크된 항목이 없습니다. 화면 1단계의 자가점검에서 해당 항목을 체크하면 여기에 정리됩니다.</div>';
+      } else if(sec.t === 'timeline'){
+        secHtml += formTimelineHtml(sec);
+      } else if(sec.t === 'evidence'){
+        secHtml += formEvidenceHtml();
+      } else if(sec.t === 'blank'){
+        secHtml += formBlankHtml(sec);
+      } else if(sec.t === 'lines'){
+        secHtml += formLinesHtml(sec);
+      } else if(sec.t === 'yesno'){
+        secHtml += formYesNoHtml(sec);
+      } else if(sec.t === 'deadline'){
+        secHtml += formDeadlineHtml();
+      }
+      secHtml += '</div>';
+    });
 
     var evid = checkedEvidence();
-    var evidHtml = evid.length
-      ? evid.map(function(g){
-          var items = evid.filter(function(x){ return x.group === g.group; }).map(function(x){ return '<li>' + esc(x.text) + '</li>'; }).join('');
-          return '<div style="font-size:9pt;font-weight:700;margin-top:2mm">' + esc(g.group) + '</div><ul class="steps">' + items + '</ul>';
-        }).filter(function(v, i, arr){ return arr.indexOf(v) === i; }).join('')
-      : '<div class="empty" style="margin-top:2mm">체크한 증거가 없습니다.</div>';
-
-    var instHtml = (m.inst || []).map(function(x){
-      return '<li>' + esc(x.n) + ' — ' + esc(stripTags(x.r)) + '</li>';
-    }).join('');
-
-    var colCount = m.print.columns.length;
-    var mediaEv = [], mediaCount = 0, photoTotal = 0, videoTotal = 0, audioTotal = 0;
+    var mediaEv = [], photoTotal = 0, videoTotal = 0, audioTotal = 0;
     rows.forEach(function(ev, i){
       var np = (ev.photos || []).length, nv = (ev.videos || []).length, na = (ev.audios || []).length;
       photoTotal += np; videoTotal += nv; audioTotal += na;
-      if(np || nv || na){ mediaEv.push({ ev: ev, no: i + 1 }); mediaCount += np + nv + na; }
+      if(np || nv || na) mediaEv.push({ ev: ev, no: i + 1 });
     });
     var mediaHtml = '';
     if(mediaEv.length){
       mediaHtml = '<h2>첨부 사진·영상·음성 (증빙 자료)</h2>' +
-        '<p style="font-size:9pt;color:#33425A;margin:0 0 2mm">사건 일람표의 연번과 대응됩니다(사진 ' + photoTotal + '장 · 영상 ' + videoTotal + '개 · 음성 ' + audioTotal + '개, 원본 파일 SHA-256 지문 포함). 파일이 첨부되지 않은 증거는 일람표의 증거 칸에 직접 기재한 내용으로 남아 있습니다.</p>' +
+        '<p class="secnote">위 증거 목록표의 [증거 N-M] 번호와 그대로 대응됩니다(사진 ' + photoTotal + '장 · 영상 ' + videoTotal + '개 · 음성 ' + audioTotal + '개). 이미지는 열람·인쇄용이며, 제출 시에는 기기 안 원본 파일을 함께 보관·제출하세요.</p>' +
         mediaEv.map(function(x){
           var ev = x.ev, pp = parts(ev.date), n = 0;
           var shortMemo = (ev.memo || '').replace(/\s+/g, ' ').slice(0, 40);
@@ -3779,63 +4498,43 @@ scene: {
             (audsHtml ? '<ul class="dg-auds">' + audsHtml + '</ul>' : '') + '</div>';
         }).join('');
     }
-    var tableHtml = rows.length
-      ? '<table' + (m.print.wide ? ' class="wide"' : '') + '><thead><tr>' +
-        '<th class="num">연번</th>' + m.print.columns.map(function(c){
-          return '<th' + (c.cls ? ' class="' + c.cls + '"' : '') + '>' + esc(c.l) + '</th>';
-        }).join('') + '</tr></thead><tbody>' +
-        rows.map(function(ev, i){
-          return '<tr><td class="num">' + (i+1) + '</td>' +
-            m.print.columns.map(function(c){
-              var v = cellValue(ev, c);
-              var html = esc(v).replace(/\n/g, '<br>');
-              return '<td' + (c.cls ? ' class="' + c.cls + '"' : '') + '>' + html + '</td>';
-            }).join('') + '</tr>';
-        }).join('') + '</tbody></table>'
-      : '<div class="empty">기록된 사건이 없습니다.</div>';
 
     var footnotes = [
-      '본 문서는 ' + (m.print.writer === '보호자' ? '보호자가' : m.print.writer === '피해자' ? '피해자가' : '작성자가') +
+      '본 문서는 ' + (d.writer === '보호자' ? '보호자가' : d.writer === '피해자' ? '피해자가' : '작성자가') +
         ' 직접 작성한 기록 정리 자료이며, 법률 자문이나 수사기관의 판단을 대신하지 않습니다.',
       '안심로그는 법률 자문·법률 판단·수사 대행을 하지 않으며, 변호사법상 법률사무를 수행하지 않습니다.',
       '이 문서는 안심로그에서 작성자의 브라우저 안에서만 생성되었고, 어떤 내용도 서버로 전송되지 않았습니다.'
     ];
-    if(mediaCount){
-      footnotes = footnotes.concat([
-        '요약표의 이미지는 열람·인쇄용이며, 수사·법원 제출 시에는 EXIF·원본 화질이 남아 있는 기기 내 원본 파일을 삭제하지 말고 함께 보관·제출하세요. (기재된 SHA-256으로 원본 동일성 대조 가능)'
-      ]);
+    if(photoTotal || videoTotal){
+      footnotes.push('요약표의 이미지는 열람·인쇄용이며, 수사·법원 제출 시에는 EXIF·원본 화질이 남아 있는 기기 내 원본 파일을 삭제하지 말고 함께 보관·제출하세요. (기재된 SHA-256으로 원본 동일성 대조 가능)');
     }
     if(audioTotal){
-      footnotes = footnotes.concat([
-        '음성 원본 파일도 기기에서 삭제하지 말고 함께 보관·제출하세요. 이 문서에는 파일명·일시·용량·재생 길이·SHA-256 지문만 기록되어 있으며, 녹음 파일 자체는 담기지 않았습니다.'
-      ]);
+      footnotes.push('음성 원본 파일도 기기에서 삭제하지 말고 함께 보관·제출하세요. 이 문서에는 파일명·일시·용량·재생 길이·SHA-256 지문만 기록되어 있으며, 녹음 파일 자체는 담기지 않았습니다.');
     }
-    footnotes = footnotes.concat(m.print.notes || []).concat([m.print.hotline || '긴급 상황은 112.']);
+    footnotes = footnotes.concat(d.notes || []).concat([m.print.hotline || '긴급 상황은 112.']);
+
+    var signHtml = (d.sign || ['작성자 서명', '작성일']).map(function(s){
+      return '<div><span>' + esc(s) + '</span></div>';
+    }).join('');
 
     printDoc.innerHTML =
-      '<div class="cover">' +
-        '<div class="plabel">' + esc(m.print.label) + '</div>' +
+      '<div class="form-doc">' +
+        '<div class="plabel">안심로그 개인 정리서 · ' + esc(d.purpose) + '</div>' +
         '<div class="ptopline"></div>' +
-        '<h1>' + esc(m.print.title) + '</h1>' +
-        '<p style="font-size:10.5pt; color:#33475d; margin:0 0 7mm">' + esc(m.print.sub) + '</p>' +
-        '<table class="meta">' + metaHtml + '</table>' +
-        '<h2>자가점검 체크 항목</h2>' + pickedHtml +
-        (countHtml ? '<h2>유형별 사건 수</h2>' + countHtml : '') +
-        '<h2>증거 목록 (체크한 항목)</h2>' + evidHtml +
-        '<h2>기관·신고처</h2><ul class="steps">' + instHtml + '</ul>' +
-        '<h2>제출 시 함께 알리면 좋은 것</h2>' +
-        '<ul class="steps">' + (m.print.submission || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
-        '<div class="sign">' +
-          '<div><span>작성자 서명</span></div>' +
-          '<div><span>작성 일자</span></div>' +
-        '</div>' +
-        '<div class="pfoot">' + footnotes.map(function(f){ return '※ ' + esc(f) + '<br>'; }).join('') + '</div>' +
-      '</div>' +
-      '<div class="list">' +
-        '<h2>사건 일람표 (시간순)</h2>' + tableHtml +
+        '<h1>' + esc(d.name) + '</h1>' +
+        '<p class="psub">' + esc(m.label) + ' · ' + esc(d.purpose) + ' · 출력일 ' + esc(fmtDay(today)) + '</p>' +
+        '<div class="legal-top"><b>법적 고지</b>' + esc(FORM_LEGAL) + ' 안심로그는 법률 자문·법률 판단·수사 대행을 하지 않으며, 변호사법상 법률사무를 수행하지 않습니다.</div>' +
+        '<p class="pintro">' + esc(d.cover) + '</p>' +
+        '<h2>기본 정보</h2>' + formBasicsHtml(d) +
+        secHtml +
         mediaHtml +
-        '<div class="pfoot">총 ' + rows.length + '건 · ' + esc(m.label) + ' · 출력일 ' + esc(fmtDay(today)) + ' · 안심로그 기록 정리표</div>' +
+        '<div class="fsec"><h2>안내 — 신고·지원 기관</h2>' + formExitHtml() + '</div>' +
+        '<div class="sign">' + signHtml + '</div>' +
+        '<div class="legal-bot"><b>법적 고지</b>' + esc(FORM_LEGAL) + '</div>' +
+        '<div class="pfoot">' + footnotes.map(function(x){ return '※ ' + esc(x) + '<br>'; }).join('') +
+          '총 ' + rows.length + '건 · ' + esc(m.label) + ' · ' + esc(d.name) + ' · 안심로그</div>' +
       '</div>';
+    return evid.length;
   }
 
   /* ─────────────────── 파일로 저장 · 백업 복원 ─────────────────── */
@@ -3846,11 +4545,11 @@ scene: {
     'body{margin:0;background:#EDF1F6;color:#101C2E;line-height:1.6;font-size:15px;word-break:keep-all;',
     'font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}',
     '.docwrap{max-width:210mm;margin:0 auto;padding:24px 0 96px}',
-    '.cover,.list{background:#fff;padding:16mm 14mm;margin:0 auto 18px;border:1px solid #E4E9F1;box-shadow:0 8px 28px -20px rgba(10,26,47,.55);border-radius:4px}',
+    '.form-doc{background:#fff;padding:16mm 14mm;margin:0 auto 18px;border:1px solid #E4E9F1;box-shadow:0 8px 28px -20px rgba(10,26,47,.55);border-radius:4px}',
     '.plabel{font-size:10pt;letter-spacing:.18em;color:#4A5563;margin-bottom:3mm}',
     '.ptopline{border-top:3pt solid #101C2E;width:26mm;margin-bottom:6mm}',
     'h1{font-size:23pt;letter-spacing:-.02em;margin:0 0 4mm;line-height:1.3}',
-    'h2{font-size:13pt;margin:8mm 0 3mm;padding-bottom:2mm;border-bottom:1.2pt solid #101C2E;color:#101C2E}',
+    'h2{font-size:13pt;margin:8mm 0 3mm;padding-bottom:2mm;border-bottom:1.2pt solid #101C2E;color:#101C2E;break-after:avoid;page-break-after:avoid}',
     'table{width:100%;border-collapse:collapse;font-size:9.4pt;margin-top:2mm}',
     'th,td{border:.6pt solid #6E7A88;padding:2.2mm 2mm;text-align:left;vertical-align:top}',
     'th{background:#EFF3F8;font-weight:700;font-size:9pt}',
@@ -3892,12 +4591,34 @@ scene: {
     'padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0A1A2F;color:#C6D0DD;font-size:12px;z-index:9}',
     '.filebar button{font:inherit;font-weight:700;font-size:14px;color:#241A06;background:#C8A961;border:0;border-radius:10px;padding:0 16px;min-height:44px;cursor:pointer}',
     '.filebar span{color:#A8B6C6}',
+    '.psub{font-size:10.5pt;color:#33475d;margin:0 0 6mm}',
+    '.pintro{font-size:9.4pt;color:#33425A;line-height:1.65;margin:0 0 4mm}',
+    '.legal-top,.legal-bot{border:1pt solid #101C2E;background:#F4F6FA;padding:3mm 3.5mm;font-size:8.6pt;line-height:1.6;margin:0 0 6mm;break-inside:avoid;page-break-inside:avoid}',
+    '.legal-bot{margin:8mm 0 0}',
+    '.legal-top b,.legal-bot b{display:block;font-size:9pt;margin-bottom:1mm}',
+    '.secnote{font-size:8.6pt;color:#33425A;margin:1.5mm 0 0;line-height:1.55}',
+    'table.evtable{font-size:8pt}',
+    'table.evtable th,table.evtable td{padding:1.4mm 1.3mm}',
+    '.evno{width:19mm;text-align:center;font-weight:700}',
+    '.evkind{width:17mm}',
+    '.evwhen{width:30mm;font-variant-numeric:tabular-nums}',
+    '.evsize{width:22mm}',
+    'table.evtable .sha{font-size:6.8pt;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.4}',
+    '.evnone{text-align:center;color:#4A5563!important}',
+    '.blankrow{height:8mm}',
+    '.evsub{font-size:9pt;font-weight:700;margin-top:3mm}',
+    'table.yesno td.c{width:16mm;text-align:center}',
+    '.lines{margin-top:2mm}',
+    '.lines .ln{border-bottom:.6pt solid #9AA5B2;height:9mm}',
+    '.deadline{border:.8pt solid #6E7A88;padding:4mm 4.5mm;font-size:10pt;line-height:1.7;margin-top:2mm}',
+    '.meta th{width:38mm;background:#F4F6FA;font-weight:700}',
+    '.meta .bl{background:#fff}',
     '@page{size:A4;margin:16mm 14mm 18mm}',
     '@media print{',
     'body{background:#fff;font-size:10.5pt}',
     '.docwrap{max-width:none;margin:0;padding:0}',
-    '.cover,.list{border:0;box-shadow:none;border-radius:0;margin:0;padding:0}',
-    '.cover{page-break-after:always}',
+    '.form-doc{border:0;box-shadow:none;border-radius:0;margin:0;padding:0}',
+    '.legal-top,.legal-bot{background:#F4F6FA!important}',
     '.filebar{display:none!important}',
     'h1,h2,h3,th,td,p,li,span,div{color:#000!important}',
     'h2{border-bottom:1.2pt solid #101C2E}',
@@ -3974,7 +4695,7 @@ scene: {
 
   function buildDocFile(){
     renderPrintDoc();
-    var title = '안심로그 요약표 - ' + M().label + ' - ' + fmtDay(todayStr());
+    var title = '안심로그 ' + F().doc.name + ' - ' + M().label + ' - ' + fmtDay(todayStr());
     return '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<title>' + esc(title) + '</title>\n<style>\n' + DOC_CSS + '\n</style>\n</head>\n<body>\n' +
@@ -3990,7 +4711,7 @@ scene: {
     var out = [];
     out.push('안심로그(SafeLog) 기록 파일');
     out.push('카테고리: ' + m.label);
-    out.push('문서 종류: ' + m.print.title + ' (' + m.print.label + ')');
+    out.push('문서 종류: ' + F().doc.name + ' (' + F().doc.purpose + ')');
     out.push('저장 일시: ' + savedAtLabel() + ' (기기 시각)');
     out.push('이 파일은 안심로그 화면에서 작성자가 직접 저장한 것입니다. 어떤 내용도 서버로 전송되지 않았습니다.');
     out.push('');
@@ -4066,6 +4787,7 @@ scene: {
     (m.print.submission || []).forEach(function(x){ out.push('  · ' + x); });
     out.push('');
     out.push('■ 안내');
+    out.push('  · ' + FORM_LEGAL);
     out.push('  · 본 문서는 ' + (m.print.writer === '보호자' ? '보호자가' : '작성자가') + ' 직접 작성한 기록 정리 자료이며, 법률 자문이나 수사기관의 판단을 대신하지 않습니다.');
     out.push('  · 안심로그는 법률 자문·법률 판단·수사 대행을 하지 않으며, 변호사법상 법률사무를 수행하지 않습니다.');
     (m.print.notes || []).forEach(function(x){ out.push('  · ' + x); });
@@ -4234,14 +4956,16 @@ scene: {
   $('btn-save-html').addEventListener('click', function(){
     if(needGuardian() || nothingToSave()) return;
     if(blankDraftBlocks()) return;
-    saveFile(buildDocFile(), 'text/html;charset=utf-8', '안심로그-요약표-' + stamp() + '.html');
-    toast('요약표를 파일로 저장했습니다. 다운로드 폴더를 확인하세요.');
+    saveFile(buildDocFile(), 'text/html;charset=utf-8', '안심로그-' + F().shortName + '-' + stamp() + '.html');
+    toast('제출용 서식을 파일로 저장했습니다. 다운로드 폴더를 확인하세요.');
+    nudgeReview();
   });
   $('btn-save-txt').addEventListener('click', function(){
     if(needGuardian() || nothingToSave()) return;
     if(blankDraftBlocks()) return;
     saveFile(buildTxtFile(), 'text/plain;charset=utf-8', '안심로그-기록-' + stamp() + '.txt');
     toast('기록 텍스트 파일을 저장했습니다. 다운로드 폴더를 확인하세요.');
+    nudgeReview();
   });
   $('btn-save-json').addEventListener('click', function(){
     if(nothingToSave()) return;
@@ -4267,7 +4991,10 @@ scene: {
     w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
       '<title>' + esc(M().print.title) + ' 미리보기</title><style>' + css + '</style>' +
       '<style>#printDoc{display:block !important} body{background:#F1F5FA; padding:24px} ' +
-      '#printDoc .cover, #printDoc .list{background:#fff; max-width:210mm; margin:0 auto 20px; padding:16mm 14mm; box-shadow:0 6px 24px rgba(10,26,47,.12); border:1px solid #E4E9F1}</style>' +
+      '#printDoc .form-doc{background:#fff; max-width:210mm; margin:0 auto 20px; padding:16mm 14mm; box-shadow:0 6px 24px rgba(10,26,47,.12); border:1px solid #E4E9F1}' +
+      '#printDoc h1{font-size:23pt; margin:0 0 4mm} #printDoc h2{font-size:13pt; margin:8mm 0 3mm; border-bottom:1.2pt solid #101C2E}' +
+      '#printDoc table{width:100%; border-collapse:collapse; font-size:9.4pt} #printDoc th,#printDoc td{border:.6pt solid #6E7A88; padding:2.2mm} #printDoc th{background:#EFF3F8}' +
+      '#printDoc .legal-top,#printDoc .legal-bot{border:1pt solid #101C2E; background:#F4F6FA; padding:3mm; font-size:8.6pt} #printDoc .blankrow{height:8mm} #printDoc .lines .ln{border-bottom:.6pt solid #9AA5B2; height:9mm}</style>' +
       '</head><body>' + printDoc.innerHTML + '</body></html>');
     w.document.close();
   });
@@ -4354,10 +5081,73 @@ scene: {
     if(el) document.documentElement.style.setProperty('--notice-h', Math.round(el.getBoundingClientRect().height) + 'px');
   }
 
+  /* ── 오픈 기념 10초 익명 후기 (피해 기록과 완전 분리 · 서버 전송 없음) ── */
+  var rvRating = 0;
+  function reviewBody(){
+    return '[안심로그 익명후기]' + '\n' +
+      '- 이용 유형: ' + M().label + '\n' +
+      '- 별점: ' + (rvRating ? rvRating + ' / 5' : '미선택') + '\n' +
+      '- 소감: ' + (rvText.value.trim() || '(없음)') + '\n' +
+      '- 작성 시각: ' + savedAtLabel() + '\n' +
+      '※ 사건 내용·이름·연락처는 적지 않았습니다.';
+  }
+  function syncReview(){
+    if(!rvMail) return;
+    var subj = '[안심로그 익명후기] ' + M().label + ' ' + (rvRating ? rvRating + '점' : '');
+    rvMail.href = 'mailto:rokmc520331@naver.com?subject=' + encodeURIComponent(subj) +
+                  '&body=' + encodeURIComponent(reviewBody());
+  }
+  function openReview(){
+    if(!reviewDlg) return;
+    rvMode.textContent = M().label;
+    syncReview();
+    if(typeof reviewDlg.showModal === 'function'){ if(!reviewDlg.open) reviewDlg.showModal(); }
+    else reviewDlg.setAttribute('open', '');
+  }
+  ['btn-review', 'btn-review-2'].forEach(function(id){
+    var b = $(id);
+    if(b) b.addEventListener('click', openReview);
+  });
+  if(rvStars){
+    Array.prototype.forEach.call(rvStars.querySelectorAll('[data-v]'), function(b){
+      b.addEventListener('click', function(){
+        rvRating = parseInt(b.getAttribute('data-v'), 10) || 0;
+        Array.prototype.forEach.call(rvStars.querySelectorAll('[data-v]'), function(x){
+          var v = parseInt(x.getAttribute('data-v'), 10);
+          x.classList.toggle('on', v <= rvRating);
+          x.setAttribute('aria-checked', String(v === rvRating));
+        });
+        if(rvLabel) rvLabel.textContent = rvRating + '점 / 5';
+        syncReview();
+      });
+    });
+  }
+  if(rvText) rvText.addEventListener('input', syncReview);
+  if(rvCopy) rvCopy.addEventListener('click', function(){
+    var text = reviewBody();
+    function done(){ toast('익명 후기를 복사했습니다. 원하는 곳에 붙여넣어 보내 주세요.'); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch(e){ toast('복사가 차단되었습니다. 후기 내용을 길게 눌러 직접 복사해 주세요.'); }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  });
+  function nudgeReview(){
+    if(reviewNudge) reviewNudge.hidden = false;
+  }
+
   /* ─────────────────────────── 초기화 ─────────────────────────── */
   var qmode = null;
   try { qmode = new URLSearchParams(window.location.search).get('mode'); } catch(e){}
-  var initial = (qmode && MODES[qmode]) ? qmode : 'stalking';
+  var dmode = document.body ? document.body.getAttribute('data-default-mode') : null;
+  var initial = (qmode && MODES[qmode]) ? qmode : ((dmode && MODES[dmode]) ? dmode : 'stalking');
 
   syncNoticeHeight();
   window.addEventListener('resize', syncNoticeHeight);
