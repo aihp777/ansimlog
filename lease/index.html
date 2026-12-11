@@ -753,6 +753,12 @@
   .rv-note{font-size:12.4px; line-height:1.62; color:var(--navy-700)}
   .rv-actions{display:flex; gap:7px; flex-wrap:wrap; margin-top:10px}
   .rv-fine{font-size:11.6px; color:var(--muted); margin-top:8px}
+  /* 출력 카드(어두운 배경) 안에서 밝은 박스의 글자색을 되돌린다 */
+  .export .free-badge p{color:#3B4859}
+  .export .free-badge .fb-price{color:#5C6979}
+  .export .review-cta .btn-ghost,
+  .export .review-nudge .btn-ghost{background:#fff; color:var(--navy-900); border-color:var(--line)}
+  .export .review-nudge{color:var(--navy-900)}
 
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "안심로그 — 임대차 하자·보증금 분쟁 통지서(내용증명 초안) 무료 작성", "url": "https://ansimlog.kr/lease", "applicationCategory": "LifestyleApplication", "operatingSystem": "Web", "inLanguage": "ko", "description": "전세·임대차 보증금 미반환, 누수·결로 수리 거부를 통지서(내용증명 초안)와 증거 목록표로 정리하는 무료 양식. 주택임대차분쟁조정위원회(1600-1004)·HUG 전세피해지원센터(1533-8119) 안내.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW", "description": "오픈 기념 12월 한정 전 기능 무료 개방 (정가 4,900원)"}, "publisher": {"@type": "Organization", "name": "올뉴(All new)철거"}}</script>
@@ -1027,7 +1033,7 @@
 
       <div class="save-main">
         <button type="button" class="btn btn-primary btn-lg" id="btn-save-html">
-          <span aria-hidden="true">📄</span> 요약표 파일로 저장
+          <span aria-hidden="true">📄</span> 제출용 서식 저장
           <small>.html · 폰에서 바로 열리고 인쇄돼요</small>
         </button>
         <button type="button" class="btn btn-ghost btn-lg" id="btn-save-json">

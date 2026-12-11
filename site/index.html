@@ -753,6 +753,12 @@
   .rv-note{font-size:12.4px; line-height:1.62; color:var(--navy-700)}
   .rv-actions{display:flex; gap:7px; flex-wrap:wrap; margin-top:10px}
   .rv-fine{font-size:11.6px; color:var(--muted); margin-top:8px}
+  /* 출력 카드(어두운 배경) 안에서 밝은 박스의 글자색을 되돌린다 */
+  .export .free-badge p{color:#3B4859}
+  .export .free-badge .fb-price{color:#5C6979}
+  .export .review-cta .btn-ghost,
+  .export .review-nudge .btn-ghost{background:#fff; color:var(--navy-900); border-color:var(--line)}
+  .export .review-nudge{color:var(--navy-900)}
 
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "안심로그 — 현장 출입·방해 경위 일지·채증 목록표 무료 작성", "url": "https://ansimlog.kr/site", "applicationCategory": "LifestyleApplication", "operatingSystem": "Web", "inLanguage": "ko", "description": "무단 침입·출입 방해·점유 충돌·시설 훼손을 현장 경위 일지와 채증 목록표(SHA-256)로 정리하는 무료 양식. 관할 경찰서 신고와 ㈜와이드가드 현장 질서유지 상담을 안내합니다.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW", "description": "오픈 기념 12월 한정 전 기능 무료 개방 (정가 4,900원)"}, "publisher": {"@type": "Organization", "name": "올뉴(All new)철거"}}</script>
@@ -1027,7 +1033,7 @@
 
       <div class="save-main">
         <button type="button" class="btn btn-primary btn-lg" id="btn-save-html">
-          <span aria-hidden="true">📄</span> 요약표 파일로 저장
+          <span aria-hidden="true">📄</span> 제출용 서식 저장
           <small>.html · 폰에서 바로 열리고 인쇄돼요</small>
         </button>
         <button type="button" class="btn btn-ghost btn-lg" id="btn-save-json">
