@@ -4996,11 +4996,20 @@ scene: {
     var css = document.querySelector('style').textContent;
     w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
       '<title>' + esc(M().print.title) + ' 미리보기</title><style>' + css + '</style>' +
-      '<style>#printDoc{display:block !important} body{background:#F1F5FA; padding:24px} ' +
-      '#printDoc .form-doc{background:#fff; max-width:210mm; margin:0 auto 20px; padding:16mm 14mm; box-shadow:0 6px 24px rgba(10,26,47,.12); border:1px solid #E4E9F1}' +
-      '#printDoc h1{font-size:23pt; margin:0 0 4mm} #printDoc h2{font-size:13pt; margin:8mm 0 3mm; border-bottom:1.2pt solid #101C2E}' +
-      '#printDoc table{width:100%; border-collapse:collapse; font-size:9.4pt} #printDoc th,#printDoc td{border:.6pt solid #6E7A88; padding:2.2mm} #printDoc th{background:#EFF3F8}' +
-      '#printDoc .legal-top,#printDoc .legal-bot{border:1pt solid #101C2E; background:#F4F6FA; padding:3mm; font-size:8.6pt} #printDoc .blankrow{height:8mm} #printDoc .lines .ln{border-bottom:.6pt solid #9AA5B2; height:9mm}</style>' +
+      '<style>body{background:#E9EEF5; margin:0; padding:24px 12px 64px; font-family:\"Pretendard\",-apple-system,\"Malgun Gothic\",\"Noto Sans KR\",sans-serif; color:#101C2E; line-height:1.6} ' +
+      '.form-doc{background:#fff; max-width:210mm; margin:0 auto 20px; padding:14mm 13mm; box-shadow:0 6px 24px rgba(10,26,47,.12); border:1px solid #E4E9F1; border-radius:4px}' +
+      '.form-doc h1{font-size:23pt; margin:0 0 4mm; letter-spacing:-.02em} .form-doc h2{font-size:13pt; margin:8mm 0 3mm; padding-bottom:2mm; border-bottom:1.2pt solid #101C2E}' +
+      '.form-doc .psub{font-size:10.5pt; color:#33475d; margin:0 0 5mm} .form-doc .pintro{font-size:9.4pt; color:#33425A; line-height:1.65; margin:0 0 4mm}' +
+      '.form-doc .plabel{font-size:10pt; letter-spacing:.18em; color:#4A5563; margin-bottom:3mm} .form-doc .ptopline{border-top:3pt solid #101C2E; width:26mm; margin-bottom:6mm}' +
+      '.form-doc table{width:100%; border-collapse:collapse; font-size:9.4pt; margin-top:2mm} .form-doc th,.form-doc td{border:.6pt solid #6E7A88; padding:2.2mm; text-align:left; vertical-align:top}' +
+      '.form-doc th{background:#EFF3F8; font-weight:700} .form-doc .meta th{width:38mm; background:#F4F6FA}' +
+      '.form-doc .legal-top,.form-doc .legal-bot{border:1pt solid #101C2E; background:#F4F6FA; padding:3mm 3.5mm; font-size:8.6pt; line-height:1.6; margin:0 0 6mm} .form-doc .legal-bot{margin:8mm 0 0} .form-doc .legal-top b,.form-doc .legal-bot b{display:block; margin-bottom:1mm}' +
+      '.form-doc .blankrow{height:8mm} .form-doc .lines .ln{border-bottom:.6pt solid #9AA5B2; height:9mm} .form-doc .secnote{font-size:8.6pt; color:#33425A; margin:1.5mm 0 0}' +
+      '.form-doc .steps{padding-left:5mm; margin:2mm 0 0} .form-doc .steps li{margin:1.4mm 0; font-size:10pt} .form-doc .empty{padding:6mm; text-align:center; color:#4A5563; border:.6pt dashed #9AA5B2}' +
+      '.form-doc table.evtable{font-size:8pt} .form-doc .evno{width:19mm; text-align:center; font-weight:700} .form-doc .evkind{width:17mm} .form-doc .evwhen{width:30mm} .form-doc .evsize{width:22mm}' +
+      '.form-doc table.evtable .sha{font-size:6.8pt; word-break:break-all} .form-doc .evsub{font-size:9pt; font-weight:700; margin-top:3mm}' +
+      '.form-doc .deadline{border:.8pt solid #6E7A88; padding:4mm; font-size:10pt; line-height:1.7} .form-doc .sign{display:flex; gap:8mm; margin-top:12mm; font-size:10pt} .form-doc .sign div{flex:1; border-bottom:.8pt solid #33425A; padding-top:16mm; position:relative} .form-doc .sign span{position:absolute; left:0; right:0; bottom:-5.5mm; text-align:center; font-size:9pt; color:#4A5563}' +
+      '.form-doc .pfoot{margin-top:8mm; border-top:.6pt solid #9AA5B2; padding-top:3mm; font-size:8.6pt; color:#33425A; line-height:1.65} .form-doc .dg-ev{border:.6pt solid #B9C4D2; border-radius:2mm; padding:2.5mm 3mm; margin:2mm 0 3mm} .form-doc .dg-h{font-size:9pt; font-weight:700} .form-doc .dg-photos{display:flex; flex-wrap:wrap; gap:2.5mm} .form-doc .dg-photos figure{margin:0; width:56mm} .form-doc .dg-photos img{width:56mm; height:40mm; object-fit:contain; border:.6pt solid #9AA5B2} .form-doc .dg-photos figcaption{font-size:7.6pt; color:#33425A; word-break:break-all}</style>' +
       '</head><body>' + printDoc.innerHTML + '</body></html>');
     w.document.close();
   });
