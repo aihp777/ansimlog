@@ -323,7 +323,12 @@ async def main():
         chk("서브페이지 og:title 7개 모두 다름", len(set(ogtitles)) == 7, len(set(ogtitles)))
 
         # ═══ F. 저장소·외부 요청 ═══
-        ext = [u for u in reqs if not (u.startswith(('file:', 'data:', 'blob:')) or u.startswith(ROOT_URL.rsplit('/',1)[0]))]
+        from urllib.parse import urlparse as _up
+        def _internal(u):
+            if u.startswith(('file:', 'data:', 'blob:')):
+                return True
+            return (_up(u).hostname or '') in ('ansimlog.kr', 'www.ansimlog.kr')
+        ext = [u for u in reqs if not _internal(u)]
         chk("외부 요청 0 (문서만)", len(ext) == 0, ext[:3])
         store = await pg.evaluate("""JSON.stringify({l:Object.keys(localStorage).length,
             s:Object.keys(sessionStorage).length, c:document.cookie})""")
