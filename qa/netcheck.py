@@ -1,6 +1,6 @@
 import asyncio, pathlib
 from playwright.async_api import async_playwright
-URL = pathlib.Path('/workspace/work/ansimlog-site/index.html').as_uri()
+URL = pathlib.Path('/workspace/work/ansimlog-site/index.html').as_uri() + '?nopop=1'   # 팝업 미노출 고정
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()

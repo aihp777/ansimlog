@@ -15,7 +15,7 @@ from playwright.async_api import async_playwright
 BASE = pathlib.Path('/workspace/work/ansimlog-site')
 OUT = BASE / 'qa'
 OUT.mkdir(exist_ok=True)
-URL = BASE.joinpath('index.html').as_uri()
+URL = BASE.joinpath('index.html').as_uri() + '?nopop=1'   # 팝업 미노출 고정
 
 report = {"console": [], "pageerrors": [], "dialogs": [], "checks": []}
 
@@ -737,7 +737,7 @@ async def main():
 
         # ── J. 딥링크 (?mode=school) ─────────────────
         dp = await ctx.new_page()
-        await dp.goto(URL + '?mode=school', wait_until='load'); await dp.wait_for_timeout(300)
+        await dp.goto(URL + '&mode=school', wait_until='load'); await dp.wait_for_timeout(300)
         chk("?mode=school 딥링크 진입",
             await dp.evaluate("document.querySelector('.mode-card[aria-pressed=\"true\"]').dataset.mode") == 'school')
         await dp.close()

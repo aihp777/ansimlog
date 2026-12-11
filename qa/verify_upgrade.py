@@ -84,7 +84,7 @@ async def main():
             asyncio.ensure_future(d.accept())
         pg.on("dialog", on_dialog)
 
-        await pg.goto(ROOT_URL, wait_until="load")
+        await pg.goto(ROOT_URL + ('&' if '?' in ROOT_URL else '?') + 'nopop=1', wait_until="load")
         await pg.wait_for_timeout(500)
 
         async def cur_mode():
@@ -284,7 +284,7 @@ async def main():
         # ═══ E. SEO 서브페이지 7개 ═══
         titles, descs, ogtitles = [], [], []
         for mid, slug in SLUGS.items():
-            url = f"{SUB_BASE}/{slug}" if LIVE else (BASE / slug / 'index.html').as_uri()
+            url = (f"{SUB_BASE}/{slug}" if LIVE else (BASE / slug / 'index.html').as_uri()) + '?nopop=1'
             page2 = await ctx.new_page()
             errs = []
             page2.on("pageerror", lambda e: errs.append(str(e)))

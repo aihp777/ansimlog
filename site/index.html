@@ -760,6 +760,70 @@
   .export .review-nudge .btn-ghost{background:#fff; color:var(--navy-900); border-color:var(--line)}
   .export .review-nudge{color:var(--navy-900)}
 
+  /* ── 오픈 기념 12월 무료·후기 팝업(레이어) ─────────────
+     닫기 = 이번 화면에서만(저장 없음) · '오늘 하루 다시 보지 않기' = 이 기기에 날짜만 */
+  dialog.free-pop{
+    width:min(472px, calc(100% - 28px)); max-width:472px; max-height:calc(100vh - 40px);
+    margin:auto; padding:0; border:1px solid rgba(200,169,97,.52); border-radius:20px;
+    overflow:auto; -webkit-overflow-scrolling:touch;
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(200,169,97,.22) 0%, rgba(200,169,97,0) 58%),
+      linear-gradient(164deg, #12294A 0%, var(--navy-900) 48%, var(--navy-950) 100%);
+    color:#E7EDF5; box-shadow:0 36px 96px -30px rgba(4,10,20,.82);
+  }
+  dialog.free-pop::backdrop{background:rgba(6,15,29,.66)}
+  dialog.free-pop[open]{animation:fpPop .24s cubic-bezier(.22,.85,.3,1) both}
+  @keyframes fpPop{from{opacity:0; transform:translateY(10px) scale(.988)} to{opacity:1; transform:none}}
+  dialog.free-pop .fp-inner{position:relative; padding:20px 21px 18px}
+  dialog.free-pop .fp-close{
+    position:absolute; top:11px; right:11px; width:40px; height:40px; display:grid; place-items:center;
+    border-radius:11px; border:1px solid rgba(226,200,142,.34); background:rgba(255,255,255,.06);
+    color:#F1E7D2; font-size:16px; line-height:1; cursor:pointer;
+  }
+  dialog.free-pop .fp-close:hover{border-color:var(--gold-line); background:rgba(226,200,142,.18); color:#fff}
+  dialog.free-pop .fp-kicker{
+    display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.14em;
+    color:#241A06; background:linear-gradient(180deg,var(--gold-l),var(--gold));
+    padding:5px 10px; border-radius:999px;
+  }
+  dialog.free-pop .fp-title{margin:12px 0 0; font-size:21px; line-height:1.32; letter-spacing:-.035em; color:#fff; padding-right:36px}
+  dialog.free-pop .fp-sub{margin-top:8px; font-size:14.5px; font-weight:700; color:var(--gold-l); letter-spacing:-.01em}
+  dialog.free-pop .fp-sub s{color:#93A6BC; font-weight:600; text-decoration-thickness:1.5px}
+  dialog.free-pop .fp-sub b{color:#fff; font-size:16px}
+  dialog.free-pop .fp-list{list-style:none; margin:15px 0 0; padding:0; border-top:1px solid rgba(200,169,97,.24)}
+  dialog.free-pop .fp-list li{display:flex; gap:9px; align-items:flex-start; padding:9px 0;
+    border-bottom:1px solid rgba(200,169,97,.14); font-size:13.1px; line-height:1.55; color:#D9E3EF}
+  dialog.free-pop .fp-ic{flex:none; width:18px; height:18px; margin-top:1px; border-radius:6px; display:grid; place-items:center;
+    font-size:10.5px; font-weight:800; color:#241A06; background:linear-gradient(180deg,var(--gold-l),var(--gold))}
+  dialog.free-pop .fp-actions{display:grid; gap:8px; margin-top:16px}
+  dialog.free-pop .fp-btn{display:flex; align-items:center; justify-content:center; gap:7px; width:100%; min-height:50px;
+    border-radius:13px; font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.01em; cursor:pointer; border:1px solid transparent}
+  dialog.free-pop .fp-btn-primary{background:linear-gradient(180deg,var(--gold-l),var(--gold)); color:#241A06;
+    box-shadow:0 10px 24px -14px rgba(200,169,97,.95)}
+  dialog.free-pop .fp-btn-primary:hover{background:linear-gradient(180deg,#EFD8A3,var(--gold-l))}
+  dialog.free-pop .fp-btn-ghost{background:rgba(255,255,255,.05); color:#F3F6FA; border-color:rgba(226,200,142,.42); min-height:46px; font-size:14px}
+  dialog.free-pop .fp-btn-ghost:hover{background:rgba(226,200,142,.16); border-color:var(--gold-line); color:#fff}
+  dialog.free-pop .fp-fine{margin:12px 0 0; font-size:11.6px; line-height:1.62; color:#A6B6C8}
+  dialog.free-pop .fp-fine b{color:#E7D7B4; font-weight:700}
+  dialog.free-pop .fp-today{margin-top:8px; width:100%; min-height:44px; padding:8px 6px; border:0; border-radius:10px; background:none;
+    color:#BCC9D8; font-family:inherit; font-size:12.2px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+  dialog.free-pop .fp-today:hover{color:var(--gold-l)}
+  dialog.free-pop .fp-grab{display:none}
+  @media (max-width:480px){
+    dialog.free-pop{
+      width:100%; max-width:none; margin:auto 0 0; border-radius:22px 22px 0 0;
+      border-left:0; border-right:0; border-bottom:0; max-height:92vh;
+      background:linear-gradient(180deg,#12294A 0%, var(--navy-900) 42%, var(--navy-950) 100%);
+    }
+    dialog.free-pop[open]{animation:fpSheet .26s cubic-bezier(.22,.85,.3,1) both}
+    @keyframes fpSheet{from{opacity:0; transform:translateY(26px)} to{opacity:1; transform:none}}
+    dialog.free-pop .fp-inner{padding:14px 18px calc(16px + env(safe-area-inset-bottom, 0px))}
+    dialog.free-pop .fp-grab{display:block; width:38px; height:4px; border-radius:999px; background:rgba(226,200,142,.45); margin:0 auto 12px}
+    dialog.free-pop .fp-close{top:8px; right:10px}
+    dialog.free-pop .fp-title{font-size:19.5px; padding-right:38px}
+    dialog.free-pop .fp-list li{font-size:12.7px}
+  }
+
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "안심로그 — 현장 출입·방해 경위 일지·채증 목록표 무료 작성", "url": "https://ansimlog.kr/site", "applicationCategory": "LifestyleApplication", "operatingSystem": "Web", "inLanguage": "ko", "description": "무단 침입·출입 방해·점유 충돌·시설 훼손을 현장 경위 일지와 채증 목록표(SHA-256)로 정리하는 무료 양식. 관할 경찰서 신고와 ㈜와이드가드 현장 질서유지 상담을 안내합니다.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW", "description": "오픈 기념 12월 한정 전 기능 무료 개방 (정가 4,900원)"}, "publisher": {"@type": "Organization", "name": "올뉴(All new)철거"}}</script>
 </head>
@@ -1557,6 +1621,29 @@
       </div>
       <p class="rv-fine">받는 곳 rokmc520331@naver.com · 제목 <b>[안심로그 익명후기]</b> · 익명 의견으로만 활용합니다.</p>
     </div>
+  </div>
+</dialog>
+
+<!-- ══ 오픈 기념 12월 무료 안내 팝업 (닫기 = 이번 화면만 · '오늘 하루 다시 보지 않기' = 이 기기에 날짜만) ══ -->
+<dialog class="legal free-pop" id="dlg-free" aria-labelledby="dlg-free-title">
+  <div class="fp-inner">
+    <span class="fp-grab" aria-hidden="true"></span>
+    <button type="button" class="fp-close" aria-label="팝업 닫기">✕</button>
+    <span class="fp-kicker">OPEN 기념</span>
+    <h2 class="fp-title" id="dlg-free-title">🎁 12월 한정, 전 기능 무료</h2>
+    <p class="fp-sub">정가 <s>4,900원</s> → 지금 <b>0원</b></p>
+    <ul class="fp-list">
+      <li><span class="fp-ic" aria-hidden="true">✓</span><span>제출용 정식 서식 7종(경찰·학교·회사·집주인 제출용)</span></li>
+      <li><span class="fp-ic" aria-hidden="true">✓</span><span>증거 목록표 + 원본 SHA-256 지문</span></li>
+      <li><span class="fp-ic" aria-hidden="true">✓</span><span>인쇄/PDF · 이어쓰기 백업까지 무료</span></li>
+    </ul>
+    <div class="fp-actions">
+      <button type="button" class="fp-btn fp-btn-primary" id="fp-start" autofocus>무료로 시작하기</button>
+      <button type="button" class="fp-btn fp-btn-ghost" id="fp-review">10초 익명 후기</button>
+    </div>
+    <p class="fp-fine">사건 기록은 서버로 전송되지 않고 자동 저장도 하지 않습니다.</p>
+    <p class="fp-fine"><b>'닫기'</b>는 이번 화면에서만, <b>'오늘 하루 다시 보지 않기'</b>는 이 기기에 날짜만 기억합니다. 사건 기록은 저장하거나 전송하지 않습니다.</p>
+    <button type="button" class="fp-today" id="fp-hide-today">오늘 하루 다시 보지 않기</button>
   </div>
 </dialog>
 
@@ -5164,6 +5251,63 @@ scene: {
   });
   function nudgeReview(){
     if(reviewNudge) reviewNudge.hidden = false;
+  }
+
+  /* ── 오픈 기념 12월 무료·후기 팝업 ──────────────
+     · 닫기(X·ESC·배경) = 이번 화면에서만 닫기. 아무것도 저장하지 않아 새로고침하면 다시 뜬다.
+     · '오늘 하루 다시 보지 않기' = 이 기기에 날짜만 저장(localStorage 1개 키, KST YYYY-MM-DD).
+     · KST 2026-12-31 23:59:59 이후에는 저장값과 무관하게 영구 미노출. */
+  var FREEPOP_KEY = 'ansimlog_free_pop_day';
+  var freeDlg = $('dlg-free');
+  function freePopKST(){ return new Date(new Date().getTime() + 9 * 60 * 60 * 1000); }
+  function freePopPad(n){ return (n < 10 ? '0' : '') + n; }
+  function freePopToday(){
+    var k = freePopKST();
+    return k.getUTCFullYear() + '-' + freePopPad(k.getUTCMonth() + 1) + '-' + freePopPad(k.getUTCDate());
+  }
+  function freePopInPeriod(){
+    var k = freePopKST();
+    var wall = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate(),
+                        k.getUTCHours(), k.getUTCMinutes(), k.getUTCSeconds());
+    return wall <= Date.UTC(2026, 11, 31, 23, 59, 59);
+  }
+  function freePopDayStored(){
+    try { return localStorage.getItem(FREEPOP_KEY) || ''; } catch(e){ return ''; }
+  }
+  function freePopShut(){
+    if(!freeDlg) return;
+    if(freeDlg.open && typeof freeDlg.close === 'function') freeDlg.close();
+    else freeDlg.removeAttribute('open');
+  }
+  function freePopMaybe(){
+    if(!freeDlg || freeDlg.open) return;
+    var nopop = false;
+    try { nopop = new URLSearchParams(window.location.search).get('nopop') === '1'; } catch(e){}
+    if(nopop || window.location.hash) return;
+    if(document.querySelector('dialog[open]')) return;
+    if(!freePopInPeriod()) return;
+    if(freePopDayStored() === freePopToday()) return;
+    try {
+      if(typeof freeDlg.showModal === 'function') freeDlg.showModal();
+      else freeDlg.setAttribute('open', '');
+    } catch(e){ /* 다른 창이 열려 있으면 조용히 넘어간다 */ }
+  }
+  if(freeDlg){
+    var fpStart = $('fp-start'), fpReview = $('fp-review'), fpHideToday = $('fp-hide-today');
+    var fpClose = freeDlg.querySelector('.fp-close');
+    if(fpClose) fpClose.addEventListener('click', freePopShut);   /* 닫기: 저장 없음 */
+    freeDlg.addEventListener('click', function(e){ if(e.target === freeDlg) freePopShut(); });
+    if(fpStart) fpStart.addEventListener('click', function(){
+      freePopShut();
+      var m = $('modes');
+      if(m){ try { m.scrollIntoView({behavior:'smooth', block:'start'}); } catch(e){ m.scrollIntoView(); } }
+    });
+    if(fpReview) fpReview.addEventListener('click', function(){ freePopShut(); openReview(); });
+    if(fpHideToday) fpHideToday.addEventListener('click', function(){
+      try { localStorage.setItem(FREEPOP_KEY, freePopToday()); } catch(e){}
+      freePopShut();
+    });
+    setTimeout(freePopMaybe, 1200);
   }
 
   /* ─────────────────────────── 초기화 ─────────────────────────── */
