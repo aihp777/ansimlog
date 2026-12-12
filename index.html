@@ -73,7 +73,7 @@
 
   /* ── 상단 고정 안내 ───────────────────────────── */
   .notice{
-    position:sticky; top:0; z-index:50;
+    position:sticky; top:0; z-index:60;
     background:var(--navy-900); color:#E7EDF5;
     border-bottom:1px solid rgba(200,169,97,.45);
     padding:8px 14px calc(8px + env(safe-area-inset-bottom)*0);
@@ -91,6 +91,11 @@
   }
   .btn-112 small{font-weight:500; font-size:11px; opacity:.92; display:block; line-height:1.15}
   .btn-112:hover{background:#9C4433}
+  @media (max-width:560px){
+    .notice{padding:6px 12px}
+    .notice p{font-size:11.5px; line-height:1.4}
+    .btn-112{min-height:44px; padding:6px 11px; font-size:14px}
+  }
 
   /* ── 레이아웃 ───────────────────────────── */
   .page{max-width:760px; margin:0 auto; padding:0 16px 64px}
@@ -261,6 +266,13 @@
     background:#fff; color:#6B7987; font-size:16px; line-height:1; display:grid; place-items:center;
   }
   .ev-del:hover{color:var(--red); border-color:var(--red-line); background:var(--red-bg)}
+  .ev-acts{flex:none; display:flex; flex-direction:column; gap:6px; align-items:stretch}
+  .ev-edit{
+    min-height:36px; padding:0 10px; border-radius:9px; border:1px solid var(--line);
+    background:#fff; color:var(--navy-700); font-size:12.5px; font-weight:700; line-height:1;
+  }
+  .ev-edit:hover{border-color:var(--gold-line); background:var(--gold-tint); color:var(--gold-ink)}
+  .ev-acts .ev-del{align-self:flex-end}
 
   /* ── 채증 자료 첨부 (사진·영상) ───────────── */
   .attach{grid-column:1 / -1; border:1px dashed #D6DEE9; border-radius:12px; padding:12px 13px; background:var(--paper-3)}
@@ -356,7 +368,7 @@
 
   /* ── 토스트 ───────────────────────────── */
   .toast{
-    position:fixed; left:50%; bottom:22px; transform:translate(-50%, 16px);
+    position:fixed; left:50%; top:calc(var(--notice-h, 84px) + 10px); transform:translate(-50%, -12px);
     background:var(--navy-900); color:#F3F6FA; border:1px solid rgba(200,169,97,.45); padding:12px 18px; border-radius:12px; font-size:13.5px;
     box-shadow:0 12px 30px -10px rgba(0,0,0,.5); opacity:0; pointer-events:none;
     transition:opacity .2s, transform .2s; z-index:100; max-width:calc(100% - 32px); text-align:center;
@@ -376,6 +388,11 @@
   .quicknav .qn-load{color:var(--gold-ink); border-color:var(--gold-line); background:var(--gold-tint)}
   .quicknav .qn-load:hover{background:#F6EDD9}
 
+  .hero-operator{margin-top:10px; font-size:12px; color:var(--muted)}
+  .attach-warn{margin-top:9px; padding:9px 11px; border:1px solid var(--amber-line); background:var(--amber-bg);
+    border-radius:10px; font-size:12.8px; line-height:1.55; color:var(--ink-2)}
+  .save-warn{margin-top:10px; padding:9px 11px; border:1px solid var(--amber-line); background:var(--amber-bg);
+    border-radius:10px; font-size:12.8px; line-height:1.55; color:var(--ink-2)}
   .chips{display:flex; flex-wrap:wrap; gap:7px; margin-top:-2px}
   .chips .chip{
     display:inline-flex; align-items:center; gap:5px; min-height:42px; padding:7px 13px;
@@ -490,7 +507,8 @@
         grid-template-areas:"head del" "body body"; column-gap:10px; row-gap:7px; padding:12px 12px}
     .ev-date{grid-area:head; width:auto; flex-direction:row; align-items:baseline; gap:6px; padding-top:6px}
     .ev-date b{display:inline}
-    .ev-del{grid-area:del; align-self:start; width:38px; height:38px}
+    .ev-acts{grid-area:del; align-self:start}
+    .ev-del{width:38px; height:38px}
     .ev-body{grid-area:body}
   }
   #printDoc{display:none}
@@ -768,16 +786,20 @@
 
   /* ── 오픈 기념 12월 무료·후기 팝업(레이어) ─────────────
      닫기 = 이번 화면에서만(저장 없음) · '오늘 하루 다시 보지 않기' = 이 기기에 날짜만 */
+  /* 비모달 팝업: 상단 112 안내 바(z-index:60)가 팝업·배경 위에 항상 보이도록 한다 */
+  #fp-backdrop{position:fixed; inset:0; z-index:39; background:rgba(6,15,29,.66)}
+  #fp-backdrop[hidden]{display:none}
   dialog.free-pop{
-    width:min(472px, calc(100% - 28px)); max-width:472px; max-height:calc(100vh - 40px);
-    margin:auto; padding:0; border:1px solid rgba(200,169,97,.52); border-radius:20px;
+    position:fixed; left:0; right:0; bottom:0; top:auto; z-index:40;
+    width:min(472px, calc(100% - 28px)); max-width:472px;
+    max-height:calc(100vh - var(--notice-h, 84px) - 24px);
+    margin:0 auto; padding:0; border:1px solid rgba(200,169,97,.52); border-radius:20px 20px 0 0;
     overflow:auto; -webkit-overflow-scrolling:touch;
     background:
       radial-gradient(120% 80% at 100% 0%, rgba(200,169,97,.22) 0%, rgba(200,169,97,0) 58%),
       linear-gradient(164deg, #12294A 0%, var(--navy-900) 48%, var(--navy-950) 100%);
     color:#E7EDF5; box-shadow:0 36px 96px -30px rgba(4,10,20,.82);
   }
-  dialog.free-pop::backdrop{background:rgba(6,15,29,.66)}
   dialog.free-pop[open]{animation:fpPop .24s cubic-bezier(.22,.85,.3,1) both}
   @keyframes fpPop{from{opacity:0; transform:translateY(10px) scale(.988)} to{opacity:1; transform:none}}
   dialog.free-pop .fp-inner{position:relative; padding:20px 21px 18px}
@@ -817,8 +839,9 @@
   dialog.free-pop .fp-grab{display:none}
   @media (max-width:480px){
     dialog.free-pop{
-      width:100%; max-width:none; margin:auto 0 0; border-radius:22px 22px 0 0;
-      border-left:0; border-right:0; border-bottom:0; max-height:92vh;
+      width:100%; max-width:none; margin:0; border-radius:22px 22px 0 0;
+      border-left:0; border-right:0; border-bottom:0;
+      max-height:calc(100vh - var(--notice-h, 84px) - 12px);
       background:linear-gradient(180deg,#12294A 0%, var(--navy-900) 42%, var(--navy-950) 100%);
     }
     dialog.free-pop[open]{animation:fpSheet .26s cubic-bezier(.22,.85,.3,1) both}
@@ -868,22 +891,24 @@
     </p>
     <div class="free-line" id="free-line">
       <span class="fl-badge">오픈 기념</span>
-      <b>정가 4,900원 · 12월 한정 전 기능 무료 개방</b>
-      <a href="#export">제출용 서식 7종 무료로 받기 →</a>
+      <b>정가 4,900원 · 2026년 12월 31일까지 전 기능 무료 개방</b>
+      <a href="#export">파일 저장 단계에서 서식 확인하기 →</a>
     </div>
     <div class="pills">
+      <span class="pill ok">회원가입·로그인 없이 바로 시작</span>
       <span class="pill ok">7개 유형 카테고리</span>
       <span class="pill ok">입력 내용 서버 전송 없음</span>
       <span class="pill ok">자동 저장 없음 · 저장은 직접</span>
       <span class="pill">법률 자문 아님 · 112 우선</span>
     </div>
+    <p class="hero-operator">운영: 올뉴철거 · 신변보호 상담은 ㈜와이드가드의 제휴 서비스이며, 비용은 상담 시 안내됩니다.</p>
   </header>
 
   <!-- ══ 이용자 유형(카테고리) 선택 ══ -->
   <section class="modes" id="modes" aria-labelledby="modes-title" style="margin-top:20px">
     <div class="modes-head">
       <h2 id="modes-title">어떤 상황인가요? 유형을 하나 골라 주세요</h2>
-      <p>고른 유형만 화면에 열립니다 · 언제든 바꿀 수 있어요</p>
+      <p>내 상황에 맞는 유형을 하나 고르세요 · 고른 유형만 화면에 열리고, 언제든 바꿀 수 있어요</p>
     </div>
     <div class="mode-grid" id="mode-grid" role="group" aria-label="이용자 유형 선택"></div>
     <p class="mode-lead" id="mode-lead"></p>
@@ -1037,6 +1062,7 @@
             </div>
             <ul class="attach-list" id="attach-list" aria-live="polite"></ul>
             <p class="attach-empty" id="attach-empty">첨부한 사진·영상·음성은 이 사건 카드와 요약표·백업 파일에 함께 기록됩니다. 원본 지문(SHA-256)도 함께 기록됩니다.</p>
+            <p class="attach-warn"><b>⚠ 영상·음성 원본은 저장 파일에 들어가지 않습니다.</b> 파일 정보와 SHA-256 지문만 기록되니, 원본은 기기에 그대로 보관하세요.</p>
             <p class="attach-note" id="attach-note">사진은 요약표·백업 파일에 함께 저장되며, 대용량 영상·음성은 파일 정보(파일명·시각·용량·재생 길이)만 기록되고 원본은 내 기기에 보관됩니다. 사진·영상·음성 모두 원본 바이트의 SHA-256 지문을 함께 계산하며, 100MB를 넘는 파일은 앞·끝 1MB 샘플로 지문을 계산합니다. 음성 원본 파일도 기기에서 삭제하지 말고 함께 보관·제출하세요.</p>
           </div>
         </div>
@@ -1044,6 +1070,7 @@
           <button type="submit" class="btn btn-primary" id="btn-add">
             <span aria-hidden="true">＋</span> 사건 추가
           </button>
+          <button type="button" class="btn btn-ghost" id="btn-edit-cancel" hidden>수정 취소</button>
           <button type="button" class="btn btn-ghost" id="btn-sample">샘플 예시 불러오기</button>
           <button type="button" class="btn btn-ghost" id="btn-reset">전체 초기화</button>
         </div>
@@ -1081,9 +1108,9 @@
       <div class="free-badge" id="free-badge">
         <div class="fb-main">
           <span class="fb-price">정가 <s>4,900원</s></span>
-          <b>오픈 기념 12월 한정 · 전 기능 무료 개방</b>
+          <b>오픈 기념 · 2026년 12월 31일까지 전 기능 무료 개방</b>
         </div>
-        <p class="fb-sub">결제 연동 전이라 <b>7종 제출용 서식 · 증거 목록표(SHA-256) · 백업 · 인쇄/PDF</b>를 지금 모두 무료로 쓸 수 있습니다. 12월 이후 유료 전환 시에도 이번에 저장한 파일은 그대로 남습니다.</p>
+        <p class="fb-sub">결제 연동 전이라 <b>7종 제출용 서식 · 증거 목록표(SHA-256) · 백업 · 인쇄/PDF</b>를 2026년 12월 31일까지 모두 무료로 쓸 수 있습니다. 이후 유료로 전환되더라도 이미 저장한 파일은 그대로 남고, 계속 열어볼 수 있습니다.</p>
       </div>
       <p>
         자동 저장은 하지 않습니다. <b>저장 버튼을 누를 때만</b> 이 기기의 다운로드 폴더로 파일이 내려받아지고, 서버로는 아무것도 전송되지 않습니다.
@@ -1111,19 +1138,20 @@
         <button type="button" class="btn btn-ghost btn-sm" id="btn-preview">미리보기</button>
         <input type="file" id="f-import" accept=".json,application/json" hidden>
       </div>
+      <p class="save-warn"><b>⚠ 백업 파일은 암호화되지 않습니다.</b> 기록 내용이 그대로 담기니, 다른 사람이 볼 수 없는 곳에 보관하세요. 영상·음성 원본도 파일에 들어가지 않으니 기기에 함께 보관하세요.</p>
       <div class="review-cta" id="review-cta">
         <div class="rc-txt">
-          <b>⭐ 10초 익명 후기 남기기</b>
+          <b>⭐ 10초 후기 남기기</b>
           <span>서식이 도움이 됐다면 별점 한 번만 남겨 주세요. 사건 내용·이름·연락처는 적지 않습니다.</span>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-review">10초 익명 후기</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-review">10초 후기</button>
       </div>
       <div class="review-nudge" id="review-nudge" hidden>
-        <span>파일이 저장되었습니다. 10초 익명 후기를 남겨 주시면 다음 업데이트에 큰 도움이 됩니다.</span>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-review-2">⭐ 익명 후기 남기기</button>
+        <span>파일이 저장되었습니다. 10초 후기를 남겨 주시면 다음 업데이트에 큰 도움이 됩니다.</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-review-2">⭐ 후기 남기기</button>
       </div>
       <p class="hintline" id="export-hint">
-        선택한 유형의 <b>제출용 정식 서식</b>(피해 경위서·학폭 사안 정리서·괴롭힘 확인서·임대차 통지서·소음 일지·사이버 피해 정리서·현장 경위 일지)과 <b>증거 목록표</b>가 담깁니다. 첨부한 사진은 요약표 파일에 썸네일·파일명·일시·SHA-256 지문과 함께 들어가고, 영상은 원본을 기기에 둔 채 파일 정보만 기록됩니다. 원본 증거(캡처·녹음·CCTV)는 별도로 보관하고, 제출할 때 “원본 보관 중”이라고 함께 알리면 됩니다.
+        선택한 유형의 <b>제출용 정리 서식</b>(기관 공식 양식이 아닌, 제출을 돕는 정리 서식입니다)(피해 경위서·학폭 사안 정리서·괴롭힘 확인서·임대차 통지서·소음 일지·사이버 피해 정리서·현장 경위 일지)과 <b>증거 목록표</b>가 담깁니다. 첨부한 사진은 요약표 파일에 썸네일·파일명·일시·SHA-256 지문과 함께 들어가고, 영상은 원본을 기기에 둔 채 파일 정보만 기록됩니다. 원본 증거(캡처·녹음·CCTV)는 별도로 보관하고, 제출할 때 “원본 보관 중”이라고 함께 알리면 됩니다.
       </p>
     </div>
   </section>
@@ -1579,10 +1607,10 @@
   </div>
 </dialog>
 
-<!-- ══ 10초 익명 후기 (피해 기록과 완전 분리 · 자동 전송 없음) ══ -->
+<!-- ══ 10초 후기 (피해 기록과 완전 분리 · 자동 전송 없음) ══ -->
 <dialog class="legal review" id="dlg-review" aria-labelledby="dlg-review-title">
   <div class="dlg-head">
-    <h3 id="dlg-review-title">10초 익명 후기</h3>
+    <h3 id="dlg-review-title">10초 후기</h3>
     <button type="button" class="dlg-close">닫기</button>
   </div>
   <div class="dlg-body">
@@ -1607,37 +1635,38 @@
     </div>
 
     <label class="rv-row">
-      <span class="rv-l">③ 한 줄 익명 소감 <span class="hint">(사건 내용·이름 금지 · 최대 120자)</span></span>
+      <span class="rv-l">③ 한 줄 소감 <span class="hint">(사건 내용·이름 금지 · 최대 120자)</span></span>
       <textarea id="rv-text" maxlength="120" rows="3" placeholder="예) 학폭 사안 정리할 때 순서가 잡혀서 좋았어요."></textarea>
     </label>
 
     <div class="rv-box">
-      <p class="rv-note"><b>입력하신 피해 기록은 절대 전송되지 않습니다.</b> 이 후기는 서버로 자동 전송되지 않습니다. 아래 버튼으로 직접 복사해 보내시거나, 메일 앱으로 보내 주세요.</p>
+      <p class="rv-note"><b>입력하신 피해 기록은 절대 전송되지 않습니다.</b> 이 후기는 서버로 자동 전송되지 않습니다. 아래 버튼으로 직접 복사해 보내시거나, 메일 앱으로 보내 주세요. 메일로 보내면 보내는 분의 메일 주소가 함께 보입니다.</p>
       <div class="rv-actions">
-        <button type="button" class="btn btn-primary" id="rv-copy">익명 후기 복사</button>
+        <button type="button" class="btn btn-primary" id="rv-copy">후기 복사</button>
         <a class="btn btn-ghost" id="rv-mail" href="mailto:rokmc520331@naver.com?subject=%5B%EC%95%88%EC%8B%AC%EB%A1%9C%EA%B7%B8%20%EC%9D%B5%EB%AA%85%ED%9B%84%EA%B8%B0%5D">메일로 보내기</a>
       </div>
-      <p class="rv-fine">받는 곳 rokmc520331@naver.com · 제목 <b>[안심로그 익명후기]</b> · 익명 의견으로만 활용합니다.</p>
+      <p class="rv-fine">받는 곳 rokmc520331@naver.com · 제목 <b>[안심로그 후기]</b> · 후기 의견으로만 활용합니다.</p>
     </div>
   </div>
 </dialog>
 
 <!-- ══ 오픈 기념 12월 무료 안내 팝업 (닫기 = 이번 화면만 · '오늘 하루 다시 보지 않기' = 이 기기에 날짜만) ══ -->
+<div id="fp-backdrop" hidden></div>
 <dialog class="legal free-pop" id="dlg-free" aria-labelledby="dlg-free-title">
   <div class="fp-inner">
     <span class="fp-grab" aria-hidden="true"></span>
     <button type="button" class="fp-close" aria-label="팝업 닫기">✕</button>
     <span class="fp-kicker">OPEN 기념</span>
-    <h2 class="fp-title" id="dlg-free-title">🎁 12월 한정, 전 기능 무료</h2>
+    <h2 class="fp-title" id="dlg-free-title">🎁 12월 31일까지, 전 기능 무료</h2>
     <p class="fp-sub">정가 <s>4,900원</s> → 지금 <b>0원</b></p>
     <ul class="fp-list">
-      <li><span class="fp-ic" aria-hidden="true">✓</span><span>제출용 정식 서식 7종(경찰·학교·회사·집주인 제출용)</span></li>
+      <li><span class="fp-ic" aria-hidden="true">✓</span><span>제출용 정리 서식 7종(경찰·학교·회사·집주인 제출용)</span></li>
       <li><span class="fp-ic" aria-hidden="true">✓</span><span>증거 목록표 + 원본 SHA-256 지문</span></li>
       <li><span class="fp-ic" aria-hidden="true">✓</span><span>인쇄/PDF · 이어쓰기 백업까지 무료</span></li>
     </ul>
     <div class="fp-actions">
-      <button type="button" class="fp-btn fp-btn-primary" id="fp-start" autofocus>무료로 시작하기</button>
-      <button type="button" class="fp-btn fp-btn-ghost" id="fp-review">10초 익명 후기</button>
+      <button type="button" class="fp-btn fp-btn-primary" id="fp-start">무료로 시작하기</button>
+      <button type="button" class="fp-btn fp-btn-ghost" id="fp-review">10초 후기</button>
     </div>
     <p class="fp-fine">사건 기록은 서버로 전송되지 않고 자동 저장도 하지 않습니다.</p>
     <p class="fp-fine"><b>'닫기'</b>는 이번 화면에서만, <b>'오늘 하루 다시 보지 않기'</b>는 이 기기에 날짜만 기억합니다. 사건 기록은 저장하거나 전송하지 않습니다.</p>
@@ -1755,7 +1784,7 @@ stalking: {
         '출력한 요약표와 원본 증거를 경찰서에 제출하고, 필요하면 현장 동행 보호를 상담하세요.'
       ], actions:['112','1366','guard','timeline'] }
   },
-  checkNote:'각 항목은 이해를 돕기 위한 요약입니다. 개정안은 2026년 12월 7일 국회 법제사법위원회 법안심사소위원회를 통과한 단계로, <b>최종 의결·시행 내용은 달라질 수 있습니다.</b> 정확한 법 조항과 처벌 가능성은 경찰·검찰·변호사 등 전문가에게 확인하세요.',
+  checkNote:'각 항목은 이해를 돕기 위한 요약입니다. 개정안은 2026년 12월 7일 국회 법제사법위원회 법안심사소위원회를 통과한 단계로, <b>최종 의결·시행 내용은 달라질 수 있습니다.</b> 정확한 법 조항과 처벌 가능성은 경찰·검찰·변호사 등 전문가에게 확인하세요. <a href="https://www.yna.co.kr/view/AKR20261207156700001" target="_blank" rel="noopener noreferrer">소위 통과 보도(연합뉴스)</a>',
   cats:[
     { v:'접근·따라다니기', crit:false },
     { v:'진로 막기·붙잡기', crit:false },
@@ -1786,7 +1815,23 @@ stalking: {
       cat:'주거지 침입·손괴', place:'자택',
       memo:'[ ]월 [ ]일 [ ]시경, 집 출입문을 [ ]회 두드리고 [ ](행동)을 했습니다. 문 손잡이가 [ ] 상태가 되었고, 현관 앞에 [ ]이(가) 놓여 있었습니다. 당시 집에 [ ](가족·본인)이 있었고, 112에 [ ]시 [ ]분에 신고했습니다.',
       evid:'현장 사진(날짜·시간 보이게) · 112 신고 접수번호 · 수리 견적서',
-      ask:['문을 두드린 시각과 횟수는?','파손된 부분과 수리 견적은?','112 신고 접수번호는?'] }
+      ask:['문을 두드린 시각과 횟수는?','파손된 부분과 수리 견적은?','112 신고 접수번호는?'] }    ,
+    { group:'연락·접근', title:'관계 재개 강요',
+      cat:'관계 형성·재개 강요', place:'집·직장 근처',
+      memo:'[ ]월 [ ]일 [ ]시경, 헤어진 상대방이 [ ](장소)에서 만남을 요구했습니다. 거절하자 「[ ]」라고 말했고, 같은 요구가 [ ]일 동안 [ ]회 반복됐습니다. 연락하지 말라고 [ ]월 [ ]일에 알렸지만 계속되고 있습니다.',
+      evid:'요구 메시지 캡처 [ ]장 · 거절을 알린 기록 · 목격자',
+      ask:['요구가 있었던 날짜와 횟수는?','거절을 알린 날짜와 방법은?','주변에 본 사람이 있는가?'] },
+    { group:'연락·접근', title:'위치 추적·감시 의심',
+      cat:'위치추적·감시', place:'자택·차량',
+      memo:'[ ]월 [ ]일, 상대방이 제가 [ ](장소)에 있었던 사실을 알고 있었습니다. 제 동선을 알 수 있는 경로는 [ ](앱·계정·차량 등)으로 의심되며, [ ]월 [ ]일에 [ ](조치)를 했습니다.',
+      evid:'동선을 언급한 메시지 캡처 · 앱·계정 접속 기록 · 조치 기록',
+      ask:['상대방이 알고 있던 동선과 날짜는?','의심되는 경로는 무엇인가?','비밀번호 변경 등 조치는 했는가?'] },
+    { group:'주거·신체', title:'신체 접촉·폭행·협박',
+      cat:'신체 접촉·폭행·협박', place:'자택·직장 근처',
+      memo:'[ ]월 [ ]일 [ ]시경, [ ](장소)에서 상대방이 저를 [ ](붙잡음·밀침 등) 했고 「[ ]」라고 협박했습니다. 당시 [ ](목격자)이 있었고, 112에 [ ]시 [ ]분에 신고했습니다. 다친 곳은 [ ]입니다.',
+      evid:'112 신고 접수번호 · 상처 사진 · 진료 기록 · 목격자',
+      ask:['접촉·협박의 구체적 내용은?','112 신고 접수번호는?','진료를 받았다면 병원과 날짜는?'] }
+
   ],
   evidence:[
     { group:'꼭 챙길 증거', items:[
@@ -1796,7 +1841,9 @@ stalking: {
       'CCTV 보존 요청 기록(관리사무소·건물주, 통상 2~4주 보관)',
       '목격자 이름 대신 “이웃 1명” 등으로 메모',
       '112 신고 접수번호·1366 상담일',
-      '연락하지 말라고 알린 문자·메시지'
+      '연락하지 말라고 알린 문자·메시지',
+      '상대방 차량 번호·인상착의 메모(안전한 범위에서)',
+      '귀가 경로·비밀번호 변경 등 조치 기록'
     ]}
   ],
   sample:[
@@ -2053,7 +2100,7 @@ school: {
     label:'학교·교육지원청 제출 참고자료',
     sub:'보호자가 작성한 시간순 기록 정리 자료입니다.',
     writer:'보호자',
-    nameLabel:'보호자 성명(선택)',
+    nameLabel:'보호자 성명',
     extraMeta:[{ k:'student', l:'피해 학생 표시명', v:'○○ (익명)' }],
     columns:[
       { k:'date', l:'일시', cls:'when' },
@@ -2168,7 +2215,23 @@ workplace: {
     { group:'부당 징계·불이익', title:'신고 후 불이익', cat:'부당 징계·전보', place:'인사·평가',
       memo:'[ ]월 [ ]일 [ ](신고·거절) 이후, [ ]월 [ ]일에 [ ](징계·전보·평가) 처분을 받았습니다. 처분 사유로 통보받은 내용은 [ ]이고, 이전 평가·근무 기록은 [ ]입니다.',
       evid:'인사 발령·평가 문서 사본 · 신고 접수 기록 · 이전 근무·평가 자료',
-      ask:['신고·거절은 언제 했는가?','처분은 언제, 어떤 내용이었나?','이전과 무엇이 달라졌나?'] }
+      ask:['신고·거절은 언제 했는가?','처분은 언제, 어떤 내용이었나?','이전과 무엇이 달라졌나?'] }    ,
+    { group:'업무·관계', title:'부당 지시·사적 심부름',
+      cat:'부당 지시·사적 심부름', place:'사무실',
+      memo:'[ ]월 [ ]일부터 [ ](상급자)가 업무와 무관한 [ ](심부름·개인 일)을 [ ]회 지시했습니다. 거절하거나 사정을 말하자 「[ ]」라는 반응이 있었고, 같은 지시가 계속되고 있습니다.',
+      evid:'지시 메시지·메일 캡처 · 업무분장표 · 목격한 동료',
+      ask:['지시 내용과 날짜·횟수는?','업무분장과 어떻게 다른가?','거절했을 때 반응은?'] },
+    { group:'업무·관계', title:'성희롱·사적 요구',
+      cat:'성희롱·사적 요구', place:'사무실·회식 자리',
+      memo:'[ ]월 [ ]일 [ ]시경, [ ](장소)에서 [ ](상대방)이 「[ ]」라는 성적 발언을 했고, [ ](신체 접촉·사적 만남 요구)이 있었습니다. 당시 [ ](목격자)이 있었고, 이후에도 [ ]회 반복됐습니다.',
+      evid:'발언·요구 메시지 캡처 · 목격자 · 상담·신고 기록',
+      ask:['발언·행동의 구체적 내용은?','목격자는 누구인가?','회사에 알린 날짜와 답변은?'] },
+    { group:'신고·불이익', title:'차별·퇴사 압박',
+      cat:'차별·퇴사 압박', place:'사무실·면담실',
+      memo:'[ ]월 [ ]일 면담에서 [ ](상급자)가 「[ ]」라며 퇴사를 권유했습니다. 같은 말이 [ ]회 반복됐고, [ ](평가·업무 변경 등)도 함께 있었습니다. 제가 서명한 문서는 [ ]입니다.',
+      evid:'면담 기록·녹취 메모 · 평가표 · 사직 관련 문서 사본',
+      ask:['퇴사 권유 발언과 날짜는?','서명을 요구받은 문서는?','평가·업무 변경 내역은?'] }
+
   ],
   evidence:[
     { group:'꼭 챙길 증거', items:[
@@ -2179,7 +2242,9 @@ workplace: {
       '회사 규정·취업규칙·고충처리 절차 자료',
       '신고·상담 접수 기록(사내 접수, 1350 상담일)',
       '진료 기록(수면·불안 등, 별도 보관)',
-      '본인이 참여한 대화의 녹음은 제출 전 법률 상담(132)으로 확인'
+      '본인이 참여한 대화의 녹음은 제출 전 법률 상담(132)으로 확인',
+      '인사·고충처리 신청 접수 기록',
+      '병원 진료·상담 기록(날짜만이라도)'
     ]}
   ],
   sample:[
@@ -2304,7 +2369,23 @@ neighbor: {
     { group:'협박·보복', title:'협박·보복성 행동', cat:'협박·위협', place:'현관·주차장',
       memo:'[ ]월 [ ]일 [ ]시경, [ ](장소)에서 「[ ]」라고 말하며 [ ](행동)을 했습니다. 이전에 [ ](민원·신고)를 한 뒤 있었던 일입니다. 112에 [ ]시 [ ]분 신고했습니다.',
       evid:'112 신고 접수번호 · 현장 사진·영상 · 관리사무소 민원 기록',
-      ask:['무슨 말과 행동이 있었나?','그 전에 민원·신고를 했는가?','112 신고 접수번호는?'] }
+      ask:['무슨 말과 행동이 있었나?','그 전에 민원·신고를 했는가?','112 신고 접수번호는?'] }    ,
+    { group:'소음·생활', title:'문 두드림·초인종',
+      cat:'문 두드림·초인종', place:'자택 현관',
+      memo:'[ ]월 [ ]일 [ ]시경, 현관문을 [ ]회 두드리고 초인종을 [ ]회 눌렀습니다. 문을 열지 않자 [ ](행동)을 했고, 같은 일이 [ ]일 동안 [ ]회 반복됐습니다. 당시 집에는 [ ]이 있었습니다.',
+      evid:'현관 CCTV·인터폰 기록 · 관리사무소 민원 접수번호 · 녹음',
+      ask:['두드린 시각과 횟수는?','관리사무소에 알린 날짜는?','CCTV 보존을 요청했는가?'] },
+    { group:'소음·생활', title:'주차·공용공간 분쟁',
+      cat:'주차·공용공간', place:'주차장·복도',
+      memo:'[ ]월 [ ]일부터 [ ](차량·물건)이 [ ](장소)를 막아 출입이 어려웠습니다. [ ]월 [ ]일에 이동을 요청하자 「[ ]」라는 답이 있었고, 이후 [ ](행동)이 있었습니다.',
+      evid:'현장 사진(날짜 보이게) · 관리사무소 민원 기록 · 차량 번호 메모',
+      ask:['막힌 기간과 불편 내용은?','이동 요청 날짜와 답변은?','관리사무소 조치 결과는?'] },
+    { group:'소음·생활', title:'시설 훼손·오물',
+      cat:'시설 훼손·오물', place:'자택 현관·복도',
+      memo:'[ ]월 [ ]일 [ ]시경, 현관 앞에 [ ](오물·훼손 상태)를 발견했습니다. 전날 [ ]시에는 없었고, 같은 일이 [ ]회 반복됐습니다. 청소·수리 비용은 [ ]원 들었습니다.',
+      evid:'현장 사진 · CCTV 보존 요청 기록 · 청소·수리 영수증',
+      ask:['발견 시각과 상태는?','반복 횟수와 날짜는?','CCTV 보존을 요청했는가?'] }
+
   ],
   evidence:[
     { group:'꼭 챙길 증거', items:[
@@ -2315,7 +2396,9 @@ neighbor: {
       '이웃사이센터 상담 기록',
       '112 신고 접수번호(협박·보복)',
       '시설 훼손·오물 사진(날짜 보이게)',
-      '주고받은 문자·메시지 캡처'
+      '주고받은 문자·메시지 캡처',
+      '소음 측정 앱 기록(날짜·시각·데시벨)',
+      '관리사무소·이웃사이센터 상담 접수번호'
     ]}
   ],
   sample:[
@@ -2442,7 +2525,23 @@ housing: {
     { group:'퇴거', title:'부당 퇴거·명도 요구', cat:'부당 퇴거 요구', place:'자택',
       memo:'[ ]월 [ ]일, 계약 기간이 [ ]월 [ ]일까지 남아 있는데 [ ](방법)로 나가라고 요구받았습니다. 요구 내용은 [ ]이고, [ ](통보 방식)으로 받았습니다.',
       evid:'계약서(기간·특약) · 요구 문자·통지서 · 대화 녹음·메모',
-      ask:['계약 기간과 남은 기간은?','어떤 방식으로 요구받았나?','요구 내용은 무엇인가?'] }
+      ask:['계약 기간과 남은 기간은?','어떤 방식으로 요구받았나?','요구 내용은 무엇인가?'] }    ,
+    { group:'계약·퇴거', title:'갱신 거절·증액 요구',
+      cat:'갱신 거절·증액', place:'자택',
+      memo:'[ ]월 [ ]일, 임대인이 계약 갱신을 거절하며 [ ](증액 금액·퇴거 요구)을 통보했습니다. 통보 방법은 [ ](문자·전화·내용증명)이고, 계약 만료일은 [ ]월 [ ]일입니다. 제가 답한 내용은 [ ]입니다.',
+      evid:'임대차계약서 사본 · 통보 문자·내용증명 · 답변 기록',
+      ask:['통보 날짜와 방법은?','계약 만료일과 갱신 요구권 사용 여부는?','임대인 답변은 무엇인가?'] },
+    { group:'계약·퇴거', title:'무단 출입',
+      cat:'무단 출입', place:'자택',
+      memo:'[ ]월 [ ]일 [ ]시경, 임대인이 사전 연락 없이 집에 들어왔거나 문을 열려고 했습니다. 당시 저는 [ ](재실·부재) 상태였고, 확인한 경위는 [ ]입니다. 이후 항의하자 「[ ]」라는 답이 있었습니다.',
+      evid:'현관 CCTV·도어록 기록 · 항의 문자 캡처 · 목격자',
+      ask:['출입 시각과 확인 경위는?','사전 연락이 있었는가?','항의 후 임대인 답변은?'] },
+    { group:'비용·수리', title:'원상복구·수리비 분쟁',
+      cat:'원상복구·수리비', place:'자택',
+      memo:'퇴거 점검에서 임대인이 [ ](항목)에 대해 수리비 [ ]원을 요구했습니다. 입주 당시 상태는 [ ](사진·계약 특약)이고, 제가 동의한 항목은 [ ]입니다. 보증금에서 공제하겠다고 한 금액은 [ ]원입니다.',
+      evid:'입주·퇴거 사진 · 계약서 특약 · 수리 견적서 · 주고받은 문자',
+      ask:['요구 항목과 금액은?','입주 당시 사진이 있는가?','동의한 항목과 아닌 항목은?'] }
+
   ],
   evidence:[
     { group:'꼭 챙길 증거', items:[
@@ -2453,7 +2552,9 @@ housing: {
       '수리 요청 문자·통화기록·답변 캡처',
       '관리비·공과금 고지서',
       '내용증명 발송 기록(우체국 접수증)',
-      '중개사 설명·광고 캡처(해당 시)'
+      '중개사 설명·광고 캡처(해당 시)',
+      '전입신고·확정일자 확인 서류',
+      '임대인과의 통화 메모(날짜·시각·내용)'
     ]}
   ],
   sample:[
@@ -2579,7 +2680,23 @@ online: {
     { group:'사기', title:'중고거래 사기', cat:'중고·투자 사기', place:'중고거래 플랫폼',
       memo:'[ ]월 [ ]일 [ ](플랫폼)에서 [ ](물건)을 [ ]원에 구매하기로 하고 [ ](수단)으로 송금했습니다. 이후 [ ](상황)이 있었고, 판매자 연락은 [ ]입니다.',
       evid:'판매글·프로필 캡처 · 송금 내역 · 대화 원본 · 182 신고 접수번호',
-      ask:['어떤 물건을 얼마에 사기로 했나?','어떻게 송금했나?','판매자와 연락은 어떻게 됐나?'] }
+      ask:['어떤 물건을 얼마에 사기로 했나?','어떻게 송금했나?','판매자와 연락은 어떻게 됐나?'] }    ,
+    { group:'유포·협박', title:'신상·사진 유포',
+      cat:'신상·사진 유포', place:'SNS·커뮤니티',
+      memo:'[ ]월 [ ]일, [ ](사이트·계정)에 제 [ ](이름·연락처·사진)이 게시된 것을 알게 됐습니다. 게시 주소는 [ ]이고, 삭제 요청을 [ ](곳)에 [ ]월 [ ]일 접수했습니다. 이후 연락이 [ ]건 왔습니다.',
+      evid:'게시 화면 캡처(주소·시각 보이게) · 삭제 요청 접수번호 · 받은 연락 캡처',
+      ask:['게시 주소와 발견 날짜는?','삭제 요청 접수번호는?','유포 후 온 연락은 몇 건인가?'] },
+    { group:'유포·협박', title:'불법촬영·딥페이크',
+      cat:'불법촬영·딥페이크', place:'SNS·메신저',
+      memo:'[ ]월 [ ]일, 제 얼굴이 합성된 것으로 보이는 [ ](사진·영상)이 [ ](경로)에 올라온 것을 알게 됐습니다. 유포 주소는 [ ]이고, 삭제 지원을 [ ](기관)에 [ ]월 [ ]일 요청했습니다. 세부 내용은 최소한으로만 기록합니다.',
+      evid:'유포 주소·게시 시각 캡처 · 삭제 지원 요청 기록 · 신고 접수번호',
+      ask:['알게 된 날짜와 경로는?','삭제 지원 요청 기관과 접수번호는?','경찰 신고는 했는가?'] },
+    { group:'계정·사기', title:'사칭·해킹',
+      cat:'사칭·해킹', place:'SNS·메신저',
+      memo:'[ ]월 [ ]일, 제 사진과 이름을 쓴 계정 [ ](계정명)이 지인들에게 [ ](돈 요구·링크 전송 등)을 한 것을 알게 됐습니다. 실제 피해가 생긴 지인은 [ ]명이고, 플랫폼에 [ ]월 [ ]일 신고했습니다.',
+      evid:'사칭 계정 캡처(계정명·주소) · 지인이 받은 메시지 · 플랫폼 신고 접수 기록',
+      ask:['사칭 계정명과 주소는?','피해가 생긴 지인과 금액은?','플랫폼 신고 결과는?'] }
+
   ],
   evidence:[
     { group:'꼭 챙길 증거', items:[
@@ -2590,7 +2707,9 @@ online: {
       '판매글·광고 캡처',
       '플랫폼 신고·삭제 요청 접수번호',
       '182 신고 접수번호',
-      '삭제 지원 요청 기록(불법촬영물)'
+      '삭제 지원 요청 기록(불법촬영물)',
+      '게시 주소(URL)와 계정명 목록',
+      '플랫폼 신고·삭제 요청 접수번호'
     ]}
   ],
   sample:[
@@ -2716,7 +2835,23 @@ scene: {
     { group:'점유·이주', title:'이주·퇴거 충돌', cat:'이주·퇴거 충돌', place:'현장',
       memo:'[ ]월 [ ]일 [ ]시경, 이주·퇴거 과정에서 [ ](상황)이 발생했습니다. 상대방은 [ ](주장)하며 [ ](행동)을 했고, 현장 인원 [ ]명이 있었습니다. 112 신고는 [ ](여부)입니다.',
       evid:'현장 사진·영상 · 통지서·공문 · 목격자 진술 · 112 신고 기록',
-      ask:['언제, 어떤 상황이었나?','상대방의 주장과 행동은?','112 신고를 했는가?'] }
+      ask:['언제, 어떤 상황이었나?','상대방의 주장과 행동은?','112 신고를 했는가?'] }    ,
+    { group:'현장 충돌', title:'시설 훼손',
+      cat:'시설 훼손', place:'현장 출입구·상가',
+      memo:'[ ]월 [ ]일 [ ]시경, [ ](시설·집기)이 훼손된 것을 발견했습니다. 전날 [ ]시 점검 때는 정상이었고, 수리 견적은 [ ]원입니다. CCTV가 있는 위치는 [ ]입니다.',
+      evid:'훼손 부위 사진(날짜 보이게) · 수리 견적서 · CCTV 보존 요청 기록',
+      ask:['발견 시각과 훼손 범위는?','마지막 정상 점검 시각은?','CCTV 보존을 요청했는가?'] },
+    { group:'현장 충돌', title:'위협·폭행',
+      cat:'위협·폭행', place:'현장·주차장',
+      memo:'[ ]월 [ ]일 [ ]시경, [ ](장소)에서 [ ](상대방)이 「[ ]」라고 위협하고 [ ](밀침·물건 던짐 등)을 했습니다. 당시 [ ](목격자)이 있었고, 112에 [ ]시 [ ]분에 신고했습니다.',
+      evid:'112 신고 접수번호 · 현장 영상 · 목격자 · 진료 기록',
+      ask:['위협·행동의 구체적 내용은?','112 신고 접수번호는?','목격자는 누구인가?'] },
+    { group:'점유·출입', title:'무단 점유·전대',
+      cat:'무단 점유·전대', place:'상가·현장',
+      memo:'[ ]월 [ ]일 확인한 결과, 계약 상대방이 아닌 [ ](점유자)이 [ ](장소)를 사용하고 있었습니다. 계약서상 전대 금지 조항은 [ ]이고, 확인 경위는 [ ]입니다. 퇴거 요청을 [ ]월 [ ]일에 했습니다.',
+      evid:'계약서 사본 · 현장 사진 · 퇴거 요청 기록 · 사업자·간판 사진',
+      ask:['점유자와 확인 날짜는?','계약서 전대 조항은?','퇴거 요청 방법과 답변은?'] }
+
   ],
   evidence:[
     { group:'꼭 챙길 증거', items:[
@@ -2726,7 +2861,9 @@ scene: {
       '통지서·공문·내용증명 사본',
       '목격 직원·현장 인원 진술 메모',
       '112 신고 접수번호',
-      '시설 피해 견적·수리 내역'
+      '시설 피해 견적·수리 내역',
+      '현장 출입기록·근무일지',
+      '수리·복구 견적서와 영수증'
     ]}
   ],
   sample:[
@@ -3229,20 +3366,45 @@ scene: {
     if(typeof d.close === 'function'){ if(d.open) d.close(); }
     else d.removeAttribute('open');
   }
-  var confirmCb = null;
-  function askConfirm(title, msg, okLabel, cb){
+  var confirmCb = null, confirmCancelCb = null;
+  function askConfirm(title, msg, okLabel, cb, onCancel){
     $('cf-title').textContent = title;
     $('cf-msg').textContent = msg;
     $('cf-ok').textContent = okLabel || '확인';
     confirmCb = cb;
+    confirmCancelCb = onCancel || null;
     openDlg($('dlg-confirm'));
     $('cf-cancel').focus();
   }
-  $('cf-cancel').addEventListener('click', function(){ confirmCb = null; shutDlg($('dlg-confirm')); });
-  $('cf-ok').addEventListener('click', function(){
-    var cb = confirmCb; confirmCb = null;
+  $('cf-cancel').addEventListener('click', function(){
+    var cb = confirmCancelCb;
+    confirmCb = null; confirmCancelCb = null;
     shutDlg($('dlg-confirm'));
     if(cb) cb();
+  });
+  $('cf-ok').addEventListener('click', function(){
+    var cb = confirmCb; confirmCb = null; confirmCancelCb = null;
+    shutDlg($('dlg-confirm'));
+    if(cb) cb();
+  });
+
+  /* ── 새로고침·닫기 시 기록 소실 경고 ── */
+  function hasUnsaved(){
+    var dirty = false;
+    MODE_ORDER.forEach(function(id){
+      var ms = state.modes[id];
+      if(ms && (ms.events.length || Object.keys(ms.checks).length || Object.keys(ms.evidence).length)) dirty = true;
+    });
+    if((pendingPhotos && pendingPhotos.length) || (pendingVideos && pendingVideos.length) ||
+       (pendingAudio && pendingAudio.length)) dirty = true;
+    if(fMemo.value.trim() || fEvid.value.trim() || fPlace.value.trim() || fName.value.trim()) dirty = true;
+    return dirty;
+  }
+  window.addEventListener('beforeunload', function(e){
+    if(!hasUnsaved()) return;
+    e.preventDefault();
+    e.returnValue = '입력한 기록이 아직 파일로 저장되지 않았습니다. 페이지를 떠나면 사라집니다.';
+    return e.returnValue;
   });
 
   var HOTLINKS = {
@@ -3297,6 +3459,7 @@ scene: {
   function setMode(id, silent){
     if(!MODES[id]) return;
     var changed = state.mode !== id;
+    if(changed && editingId) endEdit(true);
     state.mode = id;
     renderMode();
     if(!silent && changed) toast(MODES[id].label + ' 카테고리로 전환했습니다. 이 카테고리의 기록은 그대로 남아 있습니다.');
@@ -3471,8 +3634,8 @@ scene: {
       else if(score <= 2) level = 1;
       else if(score <= 5) level = 2;
       else level = 3;
-      if(crit >= 1) level = Math.max(level, 2);
-      if(crit >= 2 || amend >= 3) level = 3;
+      /* 긴급 표시 항목(침입·폭행·협박 등)은 1개만 있어도 최고 등급 */
+      if(crit >= 1 || amend >= 3) level = 3;
     } else {
       if(crit >= 1) step = 'now';
       else if(cnt >= 2) step = 'today';
@@ -3528,7 +3691,12 @@ scene: {
       lvlWhy.innerHTML = '체크 <b>' + r.cnt + '개</b>' +
         (m.id === 'stalking' && r.amend ? ' (개정안 유형 <b>' + r.amend + '개</b>)' : '') +
         ' · 점수 <b>' + r.score + '</b>' +
-        (r.crit ? ' · <b>긴급 표시 항목 ' + r.crit + '개</b>' : '');
+        (r.crit ? ' · <b>긴급 표시 항목 ' + r.crit + '개</b>' : '') +
+        '<br><span style="font-size:12px;color:var(--muted)">' +
+        (m.levelMode === 'levels'
+          ? '등급 기준: 긴급 표시 항목이 1개라도 있으면 최고 등급(🔴 고위험)입니다. 그 외에는 점수 합계(현행 유형 1점 · 개정안 유형 2점)로 정합니다.'
+          : '등급 기준: 긴급 표시 항목이 1개라도 있으면 지금 조치 단계로 표시합니다.') +
+        '</span>';
     }
     lvlGuide.innerHTML = cfg.guide.map(function(g){ return '<li>' + esc(g) + '</li>'; }).join('');
     lvlActions.innerHTML = '';
@@ -3657,6 +3825,30 @@ scene: {
     return false;
   }
 
+  /* ── 기록 수정 ── */
+  var editingId = null;
+  function startEdit(ev){
+    editingId = ev.id;
+    fDate.value = ev.date; fTime.value = ev.time || ''; fPlace.value = ev.place || '';
+    fCat.value = ev.cat; fMemo.value = ev.memo; fEvid.value = ev.evid || '';
+    if(state.mode === 'school') fReport.value = ev.report || '';
+    $('btn-add').innerHTML = '<span aria-hidden="true">✎</span> 수정 완료';
+    $('btn-edit-cancel').hidden = false;
+    $('ev-form').scrollIntoView({ behavior:'smooth', block:'start' });
+    fMemo.focus();
+    toast('기록을 불러왔습니다. 고친 뒤 "수정 완료"를 누르세요. 기존 첨부는 그대로 유지됩니다.');
+  }
+  function endEdit(clearForm){
+    editingId = null;
+    $('btn-add').innerHTML = '<span aria-hidden="true">＋</span> 사건 추가';
+    $('btn-edit-cancel').hidden = true;
+    if(clearForm){ fMemo.value = ''; fEvid.value = ''; }
+  }
+  $('btn-edit-cancel').addEventListener('click', function(){
+    endEdit(true);
+    toast('수정을 취소했습니다. 기록은 그대로입니다.');
+  });
+
   function renderTimeline(){
     var rows = sortedEvents();
     tlCount.textContent = rows.length + '건';
@@ -3679,7 +3871,10 @@ scene: {
         '<div class="ev-body">' +
           '<span class="tag' + (isCritCat(ev.cat) ? ' crit' : '') + '">' + esc(ev.cat) + '</span>' +
         '</div>' +
-        '<button type="button" class="ev-del" aria-label="이 사건 삭제" title="삭제">✕</button>';
+        '<div class="ev-acts">' +
+          '<button type="button" class="ev-edit" aria-label="이 사건 수정">✎ 수정</button>' +
+          '<button type="button" class="ev-del" aria-label="이 사건 삭제" title="삭제">✕</button>' +
+        '</div>';
       var body = li.querySelector('.ev-body');
       if(ev.place){
         var pl = document.createElement('div');
@@ -3772,13 +3967,20 @@ scene: {
         ameta.textContent = '음성 원본 파일도 기기에서 삭제하지 말고 함께 보관·제출하세요. 저장 파일에는 파일 정보와 SHA-256 지문만 기록됩니다.';
         body.appendChild(ameta);
       }
+      li.querySelector('.ev-edit').addEventListener('click', function(){ startEdit(ev); });
       li.querySelector('.ev-del').addEventListener('click', function(){
-        var s = S();
-        (ev.videos || []).forEach(function(v){ if(v.url) URL.revokeObjectURL(v.url); });
-        (ev.audios || []).forEach(function(a){ if(a.url) URL.revokeObjectURL(a.url); });
-        s.events = s.events.filter(function(x){ return x.id !== ev.id; });
-        renderTimeline();
-        toast('사건을 삭제했습니다.');
+        askConfirm('기록 삭제',
+          fmtDay(ev.date) + (ev.time ? ' ' + ev.time : '') + ' 기록을 삭제합니다. 되돌릴 수 없습니다.',
+          '삭제',
+          function(){
+            var s = S();
+            (ev.videos || []).forEach(function(v){ if(v.url) URL.revokeObjectURL(v.url); });
+            (ev.audios || []).forEach(function(a){ if(a.url) URL.revokeObjectURL(a.url); });
+            s.events = s.events.filter(function(x){ return x.id !== ev.id; });
+            if(editingId === ev.id) endEdit(true);
+            renderTimeline();
+            toast('사건을 삭제했습니다.');
+          });
       });
       tlList.appendChild(li);
     });
@@ -4354,19 +4556,57 @@ scene: {
     if(cur){ for(var i=0;i<fCat.options.length;i++){ if(fCat.options[i].value===cur){ fCat.value=cur; break; } } }
   }
 
+  var submitWarnOk = false;
   $('ev-form').addEventListener('submit', function(e){
     e.preventDefault();
     if(rec.active){ toast('녹음을 정지한 뒤 사건을 추가해 주세요. 정지하면 바로 첨부 목록으로 들어갑니다.'); return; }
     var d = fDate.value, m = fMemo.value.trim();
     if(!d){ toast('사건 날짜를 선택해 주세요.'); fDate.focus(); return; }
     if(!m){ toast('있었던 일 메모를 적어 주세요.'); fMemo.focus(); return; }
+    var warns = [];
+    if(/\[\s*\]/.test(m) || /\[\s*\]/.test(fEvid.value)){
+      warns.push('메모에 아직 [ ] 빈칸이 남아 있습니다. 예시 문장을 실제 내용으로 고치는 것이 좋습니다.');
+    }
+    if(d > todayStr()){
+      warns.push('사건 날짜가 미래(' + fmtDay(d) + ')입니다. 날짜를 잘못 고른 것은 아닌지 확인해 주세요.');
+    } else if(d === todayStr() && fTime.value && fTime.value > nowTimeStr()){
+      warns.push('사건 시각(' + fTime.value + ')이 지금보다 미래입니다.');
+    }
+    if(warns.length && !submitWarnOk){
+      askConfirm(editingId ? '수정 전 확인' : '추가 전 확인',
+        warns.join(' ') + ' 이대로 ' + (editingId ? '수정' : '추가') + '할까요?',
+        '이대로 ' + (editingId ? '수정' : '추가'),
+        function(){
+          submitWarnOk = true;
+          $('ev-form').dispatchEvent(new Event('submit', { cancelable:true, bubbles:true }));
+        });
+      return;
+    }
+    submitWarnOk = false;
+    if(editingId){
+      var target = null;
+      S().events.forEach(function(x){ if(x.id === editingId) target = x; });
+      if(target){
+        target.date = d; target.time = fTime.value; target.place = fPlace.value.trim();
+        target.cat = fCat.value; target.memo = m; target.evid = fEvid.value.trim();
+        if(state.mode === 'school') target.report = fReport.value;
+        target.photos = (target.photos || []).concat(pendingPhotos).slice(0, PHOTO_MAX);
+        target.videos = (target.videos || []).concat(pendingVideos).slice(0, VIDEO_MAX);
+        target.audios = (target.audios || []).concat(pendingAudio).slice(0, AUDIO_MAX);
+      }
+      pendingPhotos = []; pendingVideos = []; pendingAudio = []; renderAttach();
+      endEdit(true);
+      renderTimeline();
+      toast('기록을 수정했습니다. 시간순으로 다시 정렬했습니다.');
+      return;
+    }
     addEvent({ date:d, time:fTime.value, place:fPlace.value.trim(), cat:fCat.value, memo:m,
                evid:fEvid.value.trim(), report: (state.mode === 'school' ? fReport.value : ''),
                photos: pendingPhotos.slice(), videos: pendingVideos.slice(), audios: pendingAudio.slice() });
     pendingPhotos = []; pendingVideos = []; pendingAudio = []; renderAttach();
     fMemo.value = ''; fEvid.value = '';
     renderTimeline();
-    toast('사건 1건을 추가했습니다. 시간순으로 정렬했습니다.');
+    toast('사건 1건을 추가했습니다. 날짜·장소는 다음 기록을 위해 그대로 뒀으니, 다르면 바꿔 주세요.');
     fMemo.focus();
   });
 
@@ -4414,6 +4654,7 @@ scene: {
         pendingPhotos = []; pendingVideos = []; pendingAudio = []; renderAttach();
         if(recPanel) recPanel.hidden = true;
         s.events = []; s.checks = {}; s.evidence = {}; s.guardian = false;
+        endEdit(false);
         fMemo.value = ''; fEvid.value = ''; fPlace.value = ''; fTime.value = ''; fName.value = '';
         fDate.value = todayStr();
         renderMode();
@@ -4820,10 +5061,12 @@ scene: {
     guardianBox.scrollIntoView({ behavior:'smooth', block:'center' });
     return true;
   }
-  function blankDraftBlocks(){
+  function blankDraftThen(cb){
     var n = S().events.filter(function(ev){ return /\[\s*\]/.test(ev.memo) || /\[\s*\]/.test(ev.evid || ''); }).length;
-    if(!n) return false;
-    return !window.confirm('아직 [ ] 빈칸이 남은 기록이 ' + n + '건 있습니다. 예시 문장을 실제 내용으로 고치는 것이 좋습니다.\n\n이대로 계속할까요?');
+    if(!n){ cb(); return; }
+    askConfirm('빈칸이 남은 기록',
+      '아직 [ ] 빈칸이 남은 기록이 ' + n + '건 있습니다. 예시 문장을 실제 내용으로 고치는 것이 좋습니다. 이대로 계속할까요?',
+      '이대로 계속', cb);
   }
   function saveBlobFile(blob, filename){
     var url = URL.createObjectURL(blob);
@@ -5113,17 +5356,19 @@ scene: {
 
   $('btn-save-html').addEventListener('click', function(){
     if(needGuardian() || nothingToSave()) return;
-    if(blankDraftBlocks()) return;
-    saveFile(buildDocFile(), 'text/html;charset=utf-8', '안심로그-' + F().shortName + '-' + stamp() + '.html');
-    toast('제출용 서식을 파일로 저장했습니다. 다운로드 폴더를 확인하세요.');
-    nudgeReview();
+    blankDraftThen(function(){
+      saveFile(buildDocFile(), 'text/html;charset=utf-8', '안심로그-' + F().shortName + '-' + stamp() + '.html');
+      toast('제출용 서식을 파일로 저장했습니다. 다운로드 폴더를 확인하세요.');
+      nudgeReview();
+    });
   });
   $('btn-save-txt').addEventListener('click', function(){
     if(needGuardian() || nothingToSave()) return;
-    if(blankDraftBlocks()) return;
-    saveFile(buildTxtFile(), 'text/plain;charset=utf-8', '안심로그-기록-' + stamp() + '.txt');
-    toast('기록 텍스트 파일을 저장했습니다. 다운로드 폴더를 확인하세요.');
-    nudgeReview();
+    blankDraftThen(function(){
+      saveFile(buildTxtFile(), 'text/plain;charset=utf-8', '안심로그-기록-' + stamp() + '.txt');
+      toast('기록 텍스트 파일을 저장했습니다. 다운로드 폴더를 확인하세요.');
+      nudgeReview();
+    });
   });
   $('btn-save-json').addEventListener('click', function(){
     if(nothingToSave()) return;
@@ -5133,12 +5378,17 @@ scene: {
 
   $('btn-print').addEventListener('click', function(){
     if(needGuardian()) return;
-    if(!S().events.length){
-      if(!window.confirm('기록된 사건이 없습니다. 자가점검 결과만 담아 인쇄할까요?')) return;
+    function doPrint(){
+      blankDraftThen(function(){
+        renderPrintDoc();
+        window.print();
+      });
     }
-    if(blankDraftBlocks()) return;
-    renderPrintDoc();
-    window.print();
+    if(!S().events.length){
+      askConfirm('인쇄 확인', '기록된 사건이 없습니다. 자가점검 결과만 담아 인쇄할까요?', '인쇄', doPrint);
+      return;
+    }
+    doPrint();
   });
 
   $('btn-preview').addEventListener('click', function(){
@@ -5192,21 +5442,27 @@ scene: {
       }
       var crossMode = b.mode !== state.mode;
       var dirty = S().events.length || hasAnyCheck() || fName.value.trim();
-      if(crossMode){
-        if(!window.confirm('이 백업은 「' + MODES[b.mode].label + '」 카테고리 기록입니다. 그 카테고리로 전환해 불러옵니다. 계속할까요?')){
-          toast('불러오기를 취소했습니다. 화면은 그대로입니다.');
-          fImport.value = '';
-          return;
-        }
-      } else if(dirty && !window.confirm('지금 화면의 기록 ' + S().events.length + '건을 백업 파일 내용으로 바꿉니다. 계속할까요?')){
+      function doApply(){
+        applyBackup(b);
+        toast('백업을 불러왔습니다 — ' + MODES[b.mode].label + ' · 사건 ' + b.events.length + '건 · 체크 ' + b.checkCount + '개 복원' +
+          (b.skipped ? ' (읽을 수 없는 항목 ' + b.skipped + '건 제외)' : ''));
+        fImport.value = '';
+      }
+      function cancelImport(){
         toast('불러오기를 취소했습니다. 화면은 그대로입니다.');
         fImport.value = '';
-        return;
       }
-      applyBackup(b);
-      toast('백업을 불러왔습니다 — ' + MODES[b.mode].label + ' · 사건 ' + b.events.length + '건 · 체크 ' + b.checkCount + '개 복원' +
-        (b.skipped ? ' (읽을 수 없는 항목 ' + b.skipped + '건 제외)' : ''));
-      fImport.value = '';
+      if(crossMode){
+        askConfirm('백업 불러오기',
+          '이 백업은 「' + MODES[b.mode].label + '」 카테고리 기록입니다. 그 카테고리로 전환해 불러옵니다. 계속할까요?',
+          '불러오기', doApply, cancelImport);
+      } else if(dirty){
+        askConfirm('백업 불러오기',
+          '지금 화면의 기록 ' + S().events.length + '건을 백업 파일 내용으로 바꿉니다. 계속할까요?',
+          '불러오기', doApply, cancelImport);
+      } else {
+        doApply();
+      }
     };
     reader.readAsText(file, 'utf-8');
   });
@@ -5251,10 +5507,10 @@ scene: {
     if(el) document.documentElement.style.setProperty('--notice-h', Math.round(el.getBoundingClientRect().height) + 'px');
   }
 
-  /* ── 오픈 기념 10초 익명 후기 (피해 기록과 완전 분리 · 서버 전송 없음) ── */
+  /* ── 오픈 기념 10초 후기 (피해 기록과 완전 분리 · 서버 전송 없음) ── */
   var rvRating = 0;
   function reviewBody(){
-    return '[안심로그 익명후기]' + '\n' +
+    return '[안심로그 후기]' + '\n' +
       '- 이용 유형: ' + M().label + '\n' +
       '- 별점: ' + (rvRating ? rvRating + ' / 5' : '미선택') + '\n' +
       '- 소감: ' + (rvText.value.trim() || '(없음)') + '\n' +
@@ -5263,7 +5519,7 @@ scene: {
   }
   function syncReview(){
     if(!rvMail) return;
-    var subj = '[안심로그 익명후기] ' + M().label + ' ' + (rvRating ? rvRating + '점' : '');
+    var subj = '[안심로그 후기] ' + M().label + ' ' + (rvRating ? rvRating + '점' : '');
     rvMail.href = 'mailto:rokmc520331@naver.com?subject=' + encodeURIComponent(subj) +
                   '&body=' + encodeURIComponent(reviewBody());
   }
@@ -5295,7 +5551,7 @@ scene: {
   if(rvText) rvText.addEventListener('input', syncReview);
   if(rvCopy) rvCopy.addEventListener('click', function(){
     var text = reviewBody();
-    function done(){ toast('익명 후기를 복사했습니다. 원하는 곳에 붙여넣어 보내 주세요.'); }
+    function done(){ toast('후기를 복사했습니다. 원하는 곳에 붙여넣어 보내 주세요.'); }
     function fallback(){
       var ta = document.createElement('textarea');
       ta.value = text;
@@ -5338,6 +5594,8 @@ scene: {
     if(!freeDlg) return;
     if(freeDlg.open && typeof freeDlg.close === 'function') freeDlg.close();
     else freeDlg.removeAttribute('open');
+    var bd = $('fp-backdrop');
+    if(bd) bd.hidden = true;
   }
   function freePopMaybe(){
     if(!freeDlg || freeDlg.open) return;
@@ -5347,15 +5605,20 @@ scene: {
     if(document.querySelector('dialog[open]')) return;
     if(!freePopInPeriod()) return;
     if(freePopDayStored() === freePopToday()) return;
-    try {
-      if(typeof freeDlg.showModal === 'function') freeDlg.showModal();
-      else freeDlg.setAttribute('open', '');
-    } catch(e){ /* 다른 창이 열려 있으면 조용히 넘어간다 */ }
+    /* showModal(최상위 레이어)을 쓰면 112 안내 바까지 가려지므로 비모달로 연다 */
+    freeDlg.setAttribute('open', '');
+    var bd = $('fp-backdrop');
+    if(bd) bd.hidden = false;
   }
   if(freeDlg){
     var fpStart = $('fp-start'), fpReview = $('fp-review'), fpHideToday = $('fp-hide-today');
     var fpClose = freeDlg.querySelector('.fp-close');
     if(fpClose) fpClose.addEventListener('click', freePopShut);   /* 닫기: 저장 없음 */
+    var fpBackdrop = $('fp-backdrop');
+    if(fpBackdrop) fpBackdrop.addEventListener('click', freePopShut);
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && freeDlg.open) freePopShut();
+    });
     freeDlg.addEventListener('click', function(e){ if(e.target === freeDlg) freePopShut(); });
     if(fpStart) fpStart.addEventListener('click', function(){
       freePopShut();
