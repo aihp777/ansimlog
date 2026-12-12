@@ -477,6 +477,12 @@
   .dlg-body th{background:var(--paper-2); font-weight:700; width:92px; color:var(--navy-900)}
   .dlg-body .eff{margin-top:20px; padding-top:11px; border-top:1px solid var(--line); font-size:12.3px; color:var(--muted)}
   @media print{ dialog.legal{display:none !important} }
+  dialog.preview{width:min(880px, calc(100% - 12px)); max-height:94vh}
+  dialog.preview .dlg-body{padding:0; max-height:calc(94vh - 76px); overflow:hidden}
+  #preview-frame{display:block; width:100%; height:calc(94vh - 76px); border:0; background:#E9EEF5}
+  dialog.confirm{width:min(440px, calc(100% - 24px))}
+  dialog.confirm .cf-acts{display:flex; gap:8px; padding:0 18px 18px}
+  dialog.confirm .cf-acts .btn{flex:1; min-height:48px}
 
   /* ── 인쇄 문서 ───────────────────────────── */
   @media (max-width:560px){
@@ -1636,6 +1642,27 @@
     <p class="fp-fine">사건 기록은 서버로 전송되지 않고 자동 저장도 하지 않습니다.</p>
     <p class="fp-fine"><b>'닫기'</b>는 이번 화면에서만, <b>'오늘 하루 다시 보지 않기'</b>는 이 기기에 날짜만 기억합니다. 사건 기록은 저장하거나 전송하지 않습니다.</p>
     <button type="button" class="fp-today" id="fp-hide-today">오늘 하루 다시 보지 않기</button>
+  </div>
+</dialog>
+
+<dialog class="legal preview" id="dlg-preview" aria-labelledby="dlg-preview-title">
+  <div class="dlg-head">
+    <div><h2 id="dlg-preview-title">제출 문서 미리보기</h2>
+    <p>파일로 저장·인쇄하면 이 모습 그대로 나옵니다.</p></div>
+    <button type="button" class="dlg-close" aria-label="미리보기 닫기">✕</button>
+  </div>
+  <div class="dlg-body"><iframe id="preview-frame" title="제출 문서 미리보기"></iframe></div>
+</dialog>
+
+<dialog class="legal confirm" id="dlg-confirm" aria-labelledby="cf-title">
+  <div class="dlg-head">
+    <div><h2 id="cf-title">확인</h2></div>
+    <button type="button" class="dlg-close" aria-label="닫기">✕</button>
+  </div>
+  <div class="dlg-body"><p id="cf-msg"></p></div>
+  <div class="cf-acts">
+    <button type="button" class="btn btn-ghost" id="cf-cancel">취소</button>
+    <button type="button" class="btn btn-red" id="cf-ok">확인</button>
   </div>
 </dialog>
 
@@ -3191,6 +3218,33 @@ scene: {
     toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 3000);
   }
 
+  /* ── 화면 안 확인창·미리보기 (인앱 브라우저에서 window.confirm/window.open이 막히는 문제 대응) ── */
+  function openDlg(d){
+    if(!d) return;
+    if(typeof d.showModal === 'function'){ if(!d.open) d.showModal(); }
+    else d.setAttribute('open', '');
+  }
+  function shutDlg(d){
+    if(!d) return;
+    if(typeof d.close === 'function'){ if(d.open) d.close(); }
+    else d.removeAttribute('open');
+  }
+  var confirmCb = null;
+  function askConfirm(title, msg, okLabel, cb){
+    $('cf-title').textContent = title;
+    $('cf-msg').textContent = msg;
+    $('cf-ok').textContent = okLabel || '확인';
+    confirmCb = cb;
+    openDlg($('dlg-confirm'));
+    $('cf-cancel').focus();
+  }
+  $('cf-cancel').addEventListener('click', function(){ confirmCb = null; shutDlg($('dlg-confirm')); });
+  $('cf-ok').addEventListener('click', function(){
+    var cb = confirmCb; confirmCb = null;
+    shutDlg($('dlg-confirm'));
+    if(cb) cb();
+  });
+
   var HOTLINKS = {
     '112':{ tel:'112', label:'📞 112 신고', cls:'btn-red' },
     '1366':{ tel:'1366', label:'☎ 1366 상담(24시간)', cls:'btn-ghost' },
@@ -4342,18 +4396,29 @@ scene: {
 
   $('btn-reset').addEventListener('click', function(){
     var s = S();
-    if(!s.events.length && !pendingPhotos.length && !pendingVideos.length && !pendingAudio.length){ toast('초기화할 기록이 없습니다.'); return; }
-    if(!window.confirm('이 카테고리에 기록된 사건 ' + s.events.length + '건과 대기 중인 첨부 자료를 모두 지웁니다. 계속할까요?')) return;
-    if(rec.active) stopRecording();
-    s.events.forEach(function(ev){ (ev.videos || []).forEach(function(v){ if(v.url) URL.revokeObjectURL(v.url); });
-                                  (ev.audios || []).forEach(function(a){ if(a.url) URL.revokeObjectURL(a.url); }); });
-    pendingVideos.forEach(function(v){ if(v.url) URL.revokeObjectURL(v.url); });
-    pendingAudio.forEach(function(a){ if(a.url) URL.revokeObjectURL(a.url); });
-    pendingPhotos = []; pendingVideos = []; pendingAudio = []; renderAttach();
-    if(recPanel) recPanel.hidden = true;
-    s.events = [];
-    renderTimeline();
-    toast('모든 기록을 지웠습니다.');
+    var hasInput = fMemo.value.trim() || fEvid.value.trim() || fPlace.value.trim() || fName.value.trim();
+    if(!s.events.length && !pendingPhotos.length && !pendingVideos.length && !pendingAudio.length &&
+       !Object.keys(s.checks).length && !Object.keys(s.evidence).length && !hasInput){
+      toast('초기화할 기록이 없습니다.'); return;
+    }
+    askConfirm('전체 초기화',
+      '「' + M().label + '」 카테고리의 기록 ' + s.events.length + '건, 자가점검·증거 체크, 입력 중인 내용을 모두 지웁니다. ' +
+      '다른 카테고리 기록은 그대로 남습니다. 지운 내용은 되돌릴 수 없습니다.',
+      '모두 지우기',
+      function(){
+        if(rec.active) stopRecording();
+        s.events.forEach(function(ev){ (ev.videos || []).forEach(function(v){ if(v.url) URL.revokeObjectURL(v.url); });
+                                      (ev.audios || []).forEach(function(a){ if(a.url) URL.revokeObjectURL(a.url); }); });
+        pendingVideos.forEach(function(v){ if(v.url) URL.revokeObjectURL(v.url); });
+        pendingAudio.forEach(function(a){ if(a.url) URL.revokeObjectURL(a.url); });
+        pendingPhotos = []; pendingVideos = []; pendingAudio = []; renderAttach();
+        if(recPanel) recPanel.hidden = true;
+        s.events = []; s.checks = {}; s.evidence = {}; s.guardian = false;
+        fMemo.value = ''; fEvid.value = ''; fPlace.value = ''; fTime.value = ''; fName.value = '';
+        fDate.value = todayStr();
+        renderMode();
+        toast('이 카테고리의 기록과 체크를 모두 지웠습니다.');
+      });
   });
 
   /* ─────────────────────────── 인쇄용 문서 ─────────────────────────── */
@@ -5077,11 +5142,13 @@ scene: {
   });
 
   $('btn-preview').addEventListener('click', function(){
-    var w = window.open('', '_blank');
-    if(!w){ toast('팝업이 차단되었습니다. 인쇄 버튼을 사용해 주세요.'); return; }
+    if(!S().events.length && !hasAnyCheck()){
+      toast('미리볼 내용이 없습니다. 자가점검 항목을 체크하거나 사건을 먼저 추가해 주세요.');
+      return;
+    }
     renderPrintDoc();
     var css = document.querySelector('style').textContent;
-    w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
+    var previewHtml = '<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
       '<title>' + esc(M().print.title) + ' 미리보기</title><style>' + css + '</style>' +
       '<style>body{background:#E9EEF5; margin:0; padding:24px 12px 64px; font-family:\"Pretendard\",-apple-system,\"Malgun Gothic\",\"Noto Sans KR\",sans-serif; color:#101C2E; line-height:1.6} ' +
       '.form-doc{background:#fff; max-width:210mm; margin:0 auto 20px; padding:14mm 13mm; box-shadow:0 6px 24px rgba(10,26,47,.12); border:1px solid #E4E9F1; border-radius:4px}' +
@@ -5097,8 +5164,9 @@ scene: {
       '.form-doc table.evtable .sha{font-size:6.8pt; word-break:break-all} .form-doc .evsub{font-size:9pt; font-weight:700; margin-top:3mm}' +
       '.form-doc .deadline{border:.8pt solid #6E7A88; padding:4mm; font-size:10pt; line-height:1.7} .form-doc .sign{display:flex; gap:8mm; margin-top:12mm; font-size:10pt} .form-doc .sign div{flex:1; border-bottom:.8pt solid #33425A; padding-top:16mm; position:relative} .form-doc .sign span{position:absolute; left:0; right:0; bottom:-5.5mm; text-align:center; font-size:9pt; color:#4A5563}' +
       '.form-doc .pfoot{margin-top:8mm; border-top:.6pt solid #9AA5B2; padding-top:3mm; font-size:8.6pt; color:#33425A; line-height:1.65} .form-doc .dg-ev{border:.6pt solid #B9C4D2; border-radius:2mm; padding:2.5mm 3mm; margin:2mm 0 3mm} .form-doc .dg-h{font-size:9pt; font-weight:700} .form-doc .dg-photos{display:flex; flex-wrap:wrap; gap:2.5mm} .form-doc .dg-photos figure{margin:0; width:56mm} .form-doc .dg-photos img{width:56mm; height:40mm; object-fit:contain; border:.6pt solid #9AA5B2} .form-doc .dg-photos figcaption{font-size:7.6pt; color:#33425A; word-break:break-all}</style>' +
-      '</head><body>' + printDoc.innerHTML + '</body></html>');
-    w.document.close();
+      '</head><body>' + printDoc.innerHTML + '</body></html>';
+    $('preview-frame').srcdoc = previewHtml;
+    openDlg($('dlg-preview'));
   });
 
   window.addEventListener('beforeprint', function(){ renderPrintDoc(); });
