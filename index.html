@@ -920,10 +920,10 @@
       <h2 id="free-checklist-title" style="margin:0 0 8px">무료 기록 체크리스트 PDF</h2>
       <p class="sec-desc" style="margin:0 0 14px">이메일 입력 없이 바로 내려받을 수 있습니다. 기록할 항목, 증거 챙기기, 상담·신고 전 준비물을 A4 한 장으로 정리했습니다. 긴급하면 112 신고가 먼저입니다.</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
-        <a class="btn btn-ghost" href="checklist/stalking.pdf" download>스토킹 체크리스트</a>
-        <a class="btn btn-ghost" href="checklist/school.pdf" download>학교폭력 체크리스트</a>
-        <a class="btn btn-ghost" href="checklist/workplace.pdf" download>직장 괴롭힘 체크리스트</a>
-        <a class="btn btn-ghost" href="checklist/lease.pdf" download>전세 분쟁 체크리스트</a>
+        <a class="btn btn-ghost" href="checklist/stalking.pdf" download="안심로그-스토킹-기록체크리스트.pdf" onclick="return downloadChecklist(event,'stalking','안심로그-스토킹-기록체크리스트.pdf')">스토킹 체크리스트</a>
+        <a class="btn btn-ghost" href="checklist/school.pdf" download="안심로그-학교폭력-기록체크리스트.pdf" onclick="return downloadChecklist(event,'school','안심로그-학교폭력-기록체크리스트.pdf')">학교폭력 체크리스트</a>
+        <a class="btn btn-ghost" href="checklist/workplace.pdf" download="안심로그-직장괴롭힘-기록체크리스트.pdf" onclick="return downloadChecklist(event,'workplace','안심로그-직장괴롭힘-기록체크리스트.pdf')">직장 괴롭힘 체크리스트</a>
+        <a class="btn btn-ghost" href="checklist/lease.pdf" download="안심로그-전세분쟁-기록체크리스트.pdf" onclick="return downloadChecklist(event,'lease','안심로그-전세분쟁-기록체크리스트.pdf')">전세 분쟁 체크리스트</a>
       </div>
     </div>
   </section>
@@ -5117,7 +5117,23 @@ scene: {
       '<div class="docwrap">\n' + printDoc.innerHTML + '\n</div>\n' +
       '<div class="filebar"><button type="button" onclick="window.print()">인쇄 / PDF로 저장</button>' +
       '<span>안심로그에서 내 기기로 저장한 파일입니다. 인터넷 연결 없이 열리고, 인쇄할 수 있습니다.</span></div>\n' +
-      '</body>\n</html>\n';
+      '<script>
+async function downloadChecklist(ev,key,filename){
+  ev.preventDefault();
+  try{
+    const res=await fetch('checklist/'+key+'.pdf');
+    const b64=(await res.text()).trim();
+    const bin=atob(b64); const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+    const a=document.createElement('a'); a.href=url; a.download=filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }catch(e){ window.open('checklist/'+key+'.pdf','_blank'); }
+  return false;
+}
+</script>
+</body>\n</html>\n';
   }
 
   function buildTxtFile(){
